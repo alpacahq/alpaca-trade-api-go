@@ -6,13 +6,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log"
 	"net"
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/alpacahq/alpaca-trade-api-go/v3/internal/httptransport"
 )
 
 type StreamTradeUpdatesRequest struct {
@@ -32,9 +33,9 @@ func (c *Client) StreamTradeUpdates(
 			return d.DialContext(ctx, network, addr)
 		},
 	}
-	client := http.Client{
+	client := httptransport.CloneWithSafeRedirects(&http.Client{
 		Transport: &transport,
-	}
+	})
 	u, err := url.Parse(c.opts.BaseURL + "/v2/events/trades")
 	if err != nil {
 		return err
@@ -72,8 +73,7 @@ func (c *Client) StreamTradeUpdates(
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("%s (HTTP %d)", body, resp.StatusCode)
+		return APIErrorFromResponse(resp)
 	}
 
 	reader := bufio.NewReader(resp.Body)
@@ -113,10 +113,12 @@ func (c *Client) StreamTradeUpdatesInBackground(ctx context.Context, handler fun
 				lastMessage = tu.At
 				handler(tu)
 			}, req)
-			if err == nil || errors.Is(err, context.Canceled) {
+			if ctx.Err() != nil {
 				return
 			}
-			log.Printf("alpaca stream trade updates error: %v", err)
+			if err != nil {
+				log.Printf("alpaca stream trade updates error: %v", err)
+			}
 		}
 	}()
 }
