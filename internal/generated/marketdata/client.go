@@ -307,10 +307,22 @@ func parameterToJson(obj interface{}) (string, error) {
 // callAPI do the request.
 func (c *APIClient) callAPI(request *http.Request) (*http.Response, error) {
 	if c.cfg.Debug {
-		sanitizedRequest := request.Clone(request.Context())
-		sanitizedRequest.Header = request.Header.Clone()
+		var sanitizedURL *url.URL
+		if request.URL != nil {
+			sanitizedURL = &url.URL{
+				Scheme: request.URL.Scheme,
+				Host:   request.URL.Host,
+				Path:   request.URL.Path,
+			}
+		}
+		sanitizedRequest := &http.Request{
+			Method: request.Method,
+			URL:    sanitizedURL,
+			Header: make(http.Header),
+			Host:   request.Host,
+		}
 		for _, header := range []string{"APCA-API-KEY-ID", "APCA-API-SECRET-KEY", "Authorization"} {
-			if sanitizedRequest.Header.Get(header) != "" {
+			if request.Header.Get(header) != "" {
 				sanitizedRequest.Header.Set(header, "[REDACTED]")
 			}
 		}

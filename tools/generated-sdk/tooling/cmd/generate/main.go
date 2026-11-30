@@ -838,10 +838,22 @@ func applyGeneratedSourcePatches(root string) error {
 		log.Printf("\n%s\n", string(dump))
 	}`
 	requestAfter := `	if c.cfg.Debug {
-		sanitizedRequest := request.Clone(request.Context())
-		sanitizedRequest.Header = request.Header.Clone()
+		var sanitizedURL *url.URL
+		if request.URL != nil {
+			sanitizedURL = &url.URL{
+				Scheme: request.URL.Scheme,
+				Host:   request.URL.Host,
+				Path:   request.URL.Path,
+			}
+		}
+		sanitizedRequest := &http.Request{
+			Method: request.Method,
+			URL:    sanitizedURL,
+			Header: make(http.Header),
+			Host:   request.Host,
+		}
 		for _, header := range []string{"APCA-API-KEY-ID", "APCA-API-SECRET-KEY", "Authorization"} {
-			if sanitizedRequest.Header.Get(header) != "" {
+			if request.Header.Get(header) != "" {
 				sanitizedRequest.Header.Set(header, "[REDACTED]")
 			}
 		}
@@ -1222,13 +1234,14 @@ func TestDebugLoggingRedactsCredentialsAndBodies(t *testing.T) {
 		}, nil
 	})}
 	client := NewAPIClient(config)
-	request, err := http.NewRequest(http.MethodPost, "https://example.invalid/test", strings.NewReader("request-body-secret"))
+	request, err := http.NewRequest(http.MethodPost, "https://user:url-secret@example.invalid/test?token=query-secret", strings.NewReader("request-body-secret"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	request.Header.Set("APCA-API-KEY-ID", "key-id-secret")
 	request.Header.Set("APCA-API-SECRET-KEY", "key-secret")
 	request.Header.Set("Authorization", "Bearer authorization-secret")
+	request.Header.Set("Cookie", "session=cookie-secret")
 	response, err := client.callAPI(request)
 	if err != nil {
 		t.Fatal(err)
@@ -1241,6 +1254,9 @@ func TestDebugLoggingRedactsCredentialsAndBodies(t *testing.T) {
 		"key-id-secret",
 		"key-secret",
 		"authorization-secret",
+		"cookie-secret",
+		"url-secret",
+		"query-secret",
 		"request-body-secret",
 		"response-body-secret",
 	} {

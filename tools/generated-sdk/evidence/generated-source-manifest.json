@@ -42,8 +42,8 @@
     },
     {
       "path": "internal/generated/marketdata/client.go",
-      "sha256": "f2ef588deb1faf45400be5b3fe2619ead7c1eec5b680a0929792d5c0386b348e",
-      "size": 19540
+      "sha256": "1b8d862940ffebd69133dfcb806c2e065e99449dd98503601ad2683225c50efc",
+      "size": 19756
     },
     {
       "path": "internal/generated/marketdata/configuration.go",
@@ -762,8 +762,8 @@
     },
     {
       "path": "internal/generated/trading/client.go",
-      "sha256": "bd570eae47a8761ee7a17abf7f9a754feff87433e16ea0b8b1cfb86dda83947a",
-      "size": 19918
+      "sha256": "aaf90280446a5506d913081eb30849c760469b5ebecf1e568ae4beda6caa982e",
+      "size": 20134
     },
     {
       "path": "internal/generated/trading/configuration.go",
@@ -1607,7 +1607,7 @@
     }
   ],
   "generation_report_path": "tools/generated-sdk/evidence/generation.json",
-  "generation_report_sha256": "f096e6b999be7711ea1fd750a6fb18993b9d011f77e05f2113fc62c3f2d180f0",
+  "generation_report_sha256": "d235fd75060180c0b2ef5e833b4583b9a1cccc06072d274a08889606398288b7",
   "purpose": "complete-generated-source",
   "schema_version": 1,
   "status": "pass"

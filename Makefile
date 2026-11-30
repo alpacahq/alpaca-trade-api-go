@@ -9,7 +9,7 @@ help:  ## Display this help
 generated-sdk-help: ## Display advanced generated SDK maintenance goals
 	@grep -E '^[a-zA-Z_-]+:.*?## \[generated-sdk advanced\] .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## \\[generated-sdk advanced\\] "}; {printf "\033[36m%-44s\033[0m %s\n", $$1, $$2}'
 
-GOLANGCI_LINT_VERSION := $(shell sed -n '/golangci-lint-action/,/version:/s/.*version: \(v[0-9.]*\).*/\1/p' .github/workflows/go.yml | head -n 1)
+GOLANGCI_LINT_VERSION := v2.13.2
 GO_BIN_DIR := $(shell go env GOBIN)
 ifeq ($(GO_BIN_DIR),)
 GO_BIN_DIR := $(shell go env GOPATH)/bin

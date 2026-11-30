@@ -6,12 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"syscall"
 
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/generatortrust"
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/safetree"
@@ -19,17 +21,20 @@ import (
 )
 
 const (
-	installedGeneratedRelDir = "internal/generated"
-	generationReportRelPath  = "tools/generated-sdk/evidence/generation.json"
-	sourceManifestRelPath    = "tools/generated-sdk/evidence/generated-source-manifest.json"
-	installTransactionRelDir = "tools/generated-sdk/.transactions"
-	installLockRelPath       = "tools/generated-sdk/.transactions/generation-install.lock"
-	installJournalRelPath    = "tools/generated-sdk/.transactions/generation-install.json"
+	installedGeneratedRelDir  = "internal/generated"
+	generationReportRelPath   = "tools/generated-sdk/evidence/generation.json"
+	sourceManifestRelPath     = "tools/generated-sdk/evidence/generated-source-manifest.json"
+	installTransactionRelDir  = "tools/generated-sdk/.transactions"
+	installProcessLockRelPath = "tools/generated-sdk/.transactions/generation-install.flock"
+	installLockRelPath        = "tools/generated-sdk/.transactions/generation-install.lock"
+	installJournalRelPath     = "tools/generated-sdk/.transactions/generation-install.json"
 )
 
 var (
-	installTokenRegex = regexp.MustCompile(`^[0-9a-f]{12}$`)
-	sha256HexRegex    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	errAbandonedInstallTransaction = errors.New("an incomplete generated SDK installation transaction exists; run make generated-sdk-generation-rollback")
+	errLiveInstallTransaction      = errors.New("another generated SDK installation or recovery process is currently active; wait for it to finish")
+	installTokenRegex              = regexp.MustCompile(`^[0-9a-f]{12}$`)
+	sha256HexRegex                 = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
 
 type generationReport struct {
@@ -263,21 +268,85 @@ func toolingDigest(repoRoot string) (string, error) {
 	}
 	files[goModRel] = digestBytes(goModData)
 
-	toolingDir := filepath.Join(repoRoot, "tools", "generated-sdk", "tooling")
-	if err := safetree.Validate(toolingDir); err != nil {
-		return "", err
+	const goSumRel = "tools/generated-sdk/go.sum"
+	goSumPath := filepath.Join(repoRoot, filepath.FromSlash(goSumRel))
+	if _, statErr := os.Lstat(goSumPath); statErr == nil {
+		goSumData, readErr := safetree.ReadRegular(goSumPath)
+		if readErr != nil {
+			return "", readErr
+		}
+		files[goSumRel] = digestBytes(goSumData)
+	} else if !os.IsNotExist(statErr) {
+		return "", statErr
 	}
-	toolingFiles, err := fileDigests(toolingDir)
+
+	toolingDir := filepath.Join(repoRoot, "tools", "generated-sdk", "tooling")
+	toolingFiles, err := toolingInputDigests(toolingDir)
 	if err != nil {
 		return "", err
-	}
-	if len(toolingFiles) == 0 {
-		return "", errors.New("generated SDK tooling directory contains no files")
 	}
 	for relative, digest := range toolingFiles {
 		files["tools/generated-sdk/tooling/"+relative] = digest
 	}
 	return digestManifest(files), nil
+}
+
+func toolingInputDigests(toolingDir string) (map[string]string, error) {
+	info, err := os.Lstat(toolingDir)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		return nil, fmt.Errorf("%s is not a contained directory", toolingDir)
+	}
+	digests := map[string]string{}
+	goFileCount := 0
+	walkErr := filepath.WalkDir(toolingDir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		relative, err := filepath.Rel(toolingDir, path)
+		if err != nil {
+			return err
+		}
+		if relative == "." {
+			return nil
+		}
+		slashRel := filepath.ToSlash(relative)
+		base := entry.Name()
+		if slashRel != ".golangci.yml" && (base == "vendor" || strings.HasPrefix(base, ".")) {
+			if entry.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if entry.Type()&os.ModeSymlink != 0 {
+			return fmt.Errorf("symlink not permitted in generated SDK tooling: %s", slashRel)
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		isGoSource := !strings.HasPrefix(base, ".") && filepath.Ext(base) == ".go"
+		if !isGoSource && slashRel != ".golangci.yml" {
+			return nil
+		}
+		data, err := safetree.ReadRegular(path)
+		if err != nil {
+			return err
+		}
+		if isGoSource {
+			goFileCount++
+		}
+		digests[slashRel] = digestBytes(data)
+		return nil
+	})
+	if walkErr != nil {
+		return nil, walkErr
+	}
+	if goFileCount == 0 {
+		return nil, errors.New("generated SDK tooling directory contains no Go source files")
+	}
+	return digests, nil
 }
 
 func digestManifest(files map[string]string) string {
@@ -460,7 +529,7 @@ func compileInstalledPackages(ctx context.Context, repoRoot string, toolchains [
 	return nil
 }
 
-func checkNoActiveInstallTransaction(repoRoot string) error {
+func checkNoActiveInstallTransaction(repoRoot string) (resultErr error) {
 	toolsSDKDir := filepath.Join(repoRoot, "tools", "generated-sdk")
 	info, err := os.Lstat(toolsSDKDir)
 	if os.IsNotExist(err) {
@@ -483,10 +552,37 @@ func checkNoActiveInstallTransaction(repoRoot string) error {
 	if !txInfo.IsDir() || txInfo.Mode()&os.ModeSymlink != 0 {
 		return errors.New("generated SDK transaction state is not a contained directory")
 	}
+	processLock, hadProcessLock, err := probeExistingInstallProcessLock(repoRoot)
+	if err != nil {
+		return err
+	}
+	if processLock != nil {
+		defer func() {
+			resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
+		}()
+	}
+	err = checkNoAbandonedInstallTransaction(repoRoot)
+	if err != nil && !hadProcessLock && errors.Is(err, errAbandonedInstallTransaction) {
+		// Re-probe once in case a live updater created the process lock concurrently.
+		recheckLock, _, recheckErr := probeExistingInstallProcessLock(repoRoot)
+		if recheckErr != nil {
+			return recheckErr
+		}
+		if recheckLock != nil {
+			defer func() {
+				resultErr = errors.Join(resultErr, releaseInstallProcessLock(recheckLock))
+			}()
+			return checkNoAbandonedInstallTransaction(repoRoot)
+		}
+	}
+	return err
+}
+
+func checkNoAbandonedInstallTransaction(repoRoot string) error {
 	for _, relative := range []string{installJournalRelPath, installLockRelPath} {
 		path := filepath.Join(repoRoot, filepath.FromSlash(relative))
 		if _, statErr := os.Lstat(path); statErr == nil {
-			return errors.New("an incomplete generated SDK installation transaction exists; run make generated-sdk-generation-rollback")
+			return errAbandonedInstallTransaction
 		} else if !os.IsNotExist(statErr) {
 			return statErr
 		}
@@ -503,7 +599,14 @@ func installGeneratedArtifacts(
 	if err := safetree.Validate(candidateDir); err != nil {
 		return err
 	}
-	if err := checkNoActiveInstallTransaction(repoRoot); err != nil {
+	processLock, err := acquireInstallProcessLock(repoRoot)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
+	}()
+	if err := checkNoAbandonedInstallTransaction(repoRoot); err != nil {
 		return err
 	}
 	lockPath := filepath.Join(repoRoot, filepath.FromSlash(installLockRelPath))
@@ -617,10 +720,24 @@ func installGeneratedArtifacts(
 	return nil
 }
 
-func rollbackInstall(repoRoot string) error {
+func rollbackInstall(repoRoot string) (resultErr error) {
 	if err := prepareInstallTransactionDir(repoRoot, false); err != nil {
 		return err
 	}
+	transactionDir := filepath.Join(repoRoot, filepath.FromSlash(installTransactionRelDir))
+	if _, err := os.Lstat(transactionDir); err != nil {
+		if os.IsNotExist(err) {
+			return errors.New("no generated SDK installation transaction exists")
+		}
+		return err
+	}
+	processLock, err := acquireInstallProcessLock(repoRoot)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
+	}()
 	journalPath := filepath.Join(repoRoot, filepath.FromSlash(installJournalRelPath))
 	if _, err := os.Lstat(journalPath); err != nil {
 		if os.IsNotExist(err) {
@@ -1078,13 +1195,94 @@ func prepareInstallTransactionDir(repoRoot string, create bool) error {
 	return syncDirectory(filepath.Dir(transactionDir))
 }
 
+func flockFD(file *os.File) (int, error) {
+	rawFD := file.Fd()
+	if rawFD > uintptr(math.MaxInt) {
+		return 0, errors.New("invalid process lock file descriptor")
+	}
+	return int(rawFD), nil
+}
+
+func lockOpenProcessLockFile(file *os.File) (*os.File, error) {
+	info, err := file.Stat()
+	if err != nil {
+		_ = file.Close()
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		_ = file.Close()
+		return nil, errors.New("generated SDK installation process lock is not a regular file")
+	}
+	fd, err := flockFD(file)
+	if err != nil {
+		_ = file.Close()
+		return nil, err
+	}
+	if err := syscall.Flock(fd, syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		_ = file.Close()
+		if errors.Is(err, syscall.EWOULDBLOCK) || errors.Is(err, syscall.EAGAIN) {
+			return nil, errLiveInstallTransaction
+		}
+		return nil, err
+	}
+	return file, nil
+}
+
+func acquireInstallProcessLock(repoRoot string) (*os.File, error) {
+	if err := prepareInstallTransactionDir(repoRoot, true); err != nil {
+		return nil, err
+	}
+	flockPath := filepath.Join(repoRoot, filepath.FromSlash(installProcessLockRelPath))
+	// #nosec G304 -- flockPath is constructed from a fixed repository-contained transaction path.
+	file, err := os.OpenFile(flockPath, os.O_RDWR|os.O_CREATE|syscall.O_NOFOLLOW, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	return lockOpenProcessLockFile(file)
+}
+
+func probeExistingInstallProcessLock(repoRoot string) (*os.File, bool, error) {
+	flockPath := filepath.Join(repoRoot, filepath.FromSlash(installProcessLockRelPath))
+	// #nosec G304 -- flockPath is constructed from a fixed repository-contained transaction path.
+	file, err := os.OpenFile(flockPath, os.O_RDWR|syscall.O_NOFOLLOW, 0)
+	if errors.Is(err, os.ErrPermission) || errors.Is(err, syscall.EROFS) {
+		// #nosec G304 -- flockPath is constructed from a fixed repository-contained transaction path.
+		file, err = os.OpenFile(flockPath, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	}
+	if os.IsNotExist(err) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, true, err
+	}
+	lockedFile, lockErr := lockOpenProcessLockFile(file)
+	if lockErr != nil {
+		return nil, true, lockErr
+	}
+	return lockedFile, true, nil
+}
+
+func releaseInstallProcessLock(file *os.File) error {
+	if file == nil {
+		return nil
+	}
+	fd, err := flockFD(file)
+	var unlockErr error
+	if err != nil {
+		unlockErr = err
+	} else {
+		unlockErr = syscall.Flock(fd, syscall.LOCK_UN)
+	}
+	return errors.Join(unlockErr, file.Close())
+}
+
 func acquireInstallLock(repoRoot, lockPath string) error {
 	if err := prepareInstallTransactionDir(repoRoot, true); err != nil {
 		return err
 	}
 	if err := writeExclusiveSynced(lockPath, []byte("generated-sdk-generation-install\n"), 0o600); err != nil {
 		if os.IsExist(err) {
-			return errors.New("a generated SDK installation transaction is already active; run make generated-sdk-generation-rollback")
+			return errAbandonedInstallTransaction
 		}
 		return err
 	}

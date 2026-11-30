@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/generatortrust"
@@ -95,6 +96,7 @@ func fixture() {
 		got := string(data)
 		for _, want := range []string{
 			"v.Type().Bits()",
+			"sanitizedRequest := &http.Request{",
 			`[]string{"APCA-API-KEY-ID", "APCA-API-SECRET-KEY", "Authorization"}`,
 			`sanitizedRequest.Header.Set(header, "[REDACTED]")`,
 			"httputil.DumpRequestOut(sanitizedRequest, false)",
@@ -102,6 +104,14 @@ func fixture() {
 		} {
 			if !strings.Contains(got, want) {
 				t.Errorf("%s does not contain %q", packageName, want)
+			}
+		}
+		for _, forbidden := range []string{
+			"request.Clone(",
+			"request.Header.Clone(",
+		} {
+			if strings.Contains(got, forbidden) {
+				t.Errorf("%s unexpectedly contains %q", packageName, forbidden)
 			}
 		}
 	}
@@ -1178,12 +1188,26 @@ func TestGenerationEvidenceIsCanonicalDeterministicAndPlatformIndependent(t *tes
 
 	// Mutating .cache does not change tooling_sha256, but mutating tooling Go source does.
 	writeRepoFile("tools/generated-sdk/.cache/ignored.jar", "different-cache-bytes")
+	writeRepoFile("tools/generated-sdk/tooling/coverage.out", "mode: set\n")
+	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/generate.test", "compiled-test-binary")
+	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/generate", "compiled-cli-binary")
+	writeRepoFile("tools/generated-sdk/tooling/.DS_Store", "finder-metadata")
+	writeRepoFile("tools/generated-sdk/tooling/.vscode/settings.json", "{}\n")
+	writeRepoFile("tools/generated-sdk/tooling/vendor/example.com/pkg/pkg.go", "package pkg\n")
 	reportBytes2, _, err := buildGenerationEvidence(root, candidate, trust, rawHash, rawHash, finalHash, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(reportBytes, reportBytes2) {
-		t.Fatal("generation.json changed when untracked .cache changed")
+		t.Fatal("generation.json changed when untracked cache or ignored tooling artifacts changed")
+	}
+	writeRepoFile("tools/generated-sdk/tooling/.golangci.yml", "version: \"2\"\n")
+	reportBytesLint, _, err := buildGenerationEvidence(root, candidate, trust, rawHash, rawHash, finalHash, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Equal(reportBytes, reportBytesLint) {
+		t.Fatal("generation.json tooling_sha256 did not change when .golangci.yml changed")
 	}
 	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/main.go", "package main\n// changed\n")
 	reportBytes3, _, err := buildGenerationEvidence(root, candidate, trust, rawHash, rawHash, finalHash, 2)
@@ -1654,4 +1678,183 @@ func TestWithoutEnvironment(t *testing.T) {
 			t.Fatalf("environment %v does not contain %q", got, want)
 		}
 	}
+}
+
+func TestInstallAndRollbackExclusiveOwnership(t *testing.T) {
+	t.Parallel()
+
+	t.Run("live install excludes rollback check and second install without suggesting rollback", func(t *testing.T) {
+		t.Parallel()
+		root := newTestRepoRoot(t)
+		candidate1 := writeFixtureCandidate(t, map[string]string{
+			"trading/client.go": "package trading\n\nconst Version = 1\n",
+		})
+		report1, manifest1 := fixtureEvidence(t, "v1")
+		if err := installGeneratedArtifacts(
+			context.Background(), root, candidate1, report1, manifest1,
+			func(context.Context, string) error { return nil },
+		); err != nil {
+			t.Fatal(err)
+		}
+
+		candidate2 := writeFixtureCandidate(t, map[string]string{
+			"trading/client.go": "package trading\n\nconst Version = 2\n",
+		})
+		report2, manifest2 := fixtureEvidence(t, "v2")
+		enteredValidate := make(chan struct{})
+		releaseValidate := make(chan struct{})
+		doneInstall := make(chan error, 1)
+
+		go func() {
+			doneInstall <- installGeneratedArtifacts(
+				context.Background(), root, candidate2, report2, manifest2,
+				func(context.Context, string) error {
+					close(enteredValidate)
+					<-releaseValidate
+					return nil
+				},
+			)
+		}()
+
+		<-enteredValidate
+
+		checkErr := checkNoActiveInstallTransaction(root)
+		if !errors.Is(checkErr, errLiveInstallTransaction) || strings.Contains(checkErr.Error(), "rollback") {
+			close(releaseValidate)
+			t.Fatalf("checkNoActiveInstallTransaction during live install = %v, want live transaction error without rollback advice", checkErr)
+		}
+
+		rollbackErr := rollbackInstall(root)
+		if !errors.Is(rollbackErr, errLiveInstallTransaction) {
+			close(releaseValidate)
+			t.Fatalf("rollbackInstall during live install = %v, want %v", rollbackErr, errLiveInstallTransaction)
+		}
+
+		secondErr := installGeneratedArtifacts(
+			context.Background(), root, candidate2, report2, manifest2,
+			func(context.Context, string) error { return nil },
+		)
+		if !errors.Is(secondErr, errLiveInstallTransaction) || strings.Contains(secondErr.Error(), "rollback") {
+			close(releaseValidate)
+			t.Fatalf("concurrent installGeneratedArtifacts = %v, want live transaction error without rollback advice", secondErr)
+		}
+
+		close(releaseValidate)
+		if err := <-doneInstall; err != nil {
+			t.Fatalf("live install failed after concurrent probes: %v", err)
+		}
+		if err := verifyInstalledArtifacts(
+			context.Background(), root, candidate2, report2, manifest2,
+			func(context.Context, string) error { return nil },
+		); err != nil {
+			t.Fatalf("verifyInstalledArtifacts after live install = %v", err)
+		}
+	})
+
+	t.Run("overlapping rollback calls preserve restored files", func(t *testing.T) {
+		t.Parallel()
+		root := newTestRepoRoot(t)
+		const token = "0123456789ab"
+		txDir := filepath.Join(root, filepath.FromSlash(installTransactionRelDir))
+		if err := os.MkdirAll(txDir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(installLockRelPath)), []byte("pid=1\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		entries := []installSwapEntry{
+			{
+				BackupPath:  installTransactionRelDir + "/generation-backup-00-" + token,
+				Destination: installedGeneratedRelDir,
+				HadFinal:    true,
+				IsDir:       true,
+				StagePath:   "internal/.generated-stage-" + token,
+			},
+			{
+				BackupPath:  installTransactionRelDir + "/generation-backup-01-" + token,
+				Destination: generationReportRelPath,
+				HadFinal:    true,
+				StagePath:   "tools/generated-sdk/evidence/.generation.json.stage-" + token,
+			},
+			{
+				BackupPath:  installTransactionRelDir + "/generation-backup-02-" + token,
+				Destination: sourceManifestRelPath,
+				HadFinal:    true,
+				StagePath:   "tools/generated-sdk/evidence/.generated-source-manifest.json.stage-" + token,
+			},
+		}
+		writeText := func(rel, content string) {
+			t.Helper()
+			full := filepath.Join(root, filepath.FromSlash(rel))
+			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		writeText(entries[0].BackupPath+"/a.go", "package old\n")
+		writeText(installedGeneratedRelDir+"/a.go", "package new\n")
+		writeText(entries[1].BackupPath, "old-report\n")
+		writeText(generationReportRelPath, "new-report\n")
+		writeText(entries[2].BackupPath, "old-manifest\n")
+		writeText(sourceManifestRelPath, "new-manifest\n")
+
+		journalBytes, err := spec.Canonical(installJournal{
+			Applied:       3,
+			Entries:       entries,
+			Phase:         "validating",
+			SchemaVersion: 1,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(installJournalRelPath)), journalBytes, 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		// Abandoned transaction (no live process lock held) still advises rollback.
+		abandonedErr := checkNoActiveInstallTransaction(root)
+		if !errors.Is(abandonedErr, errAbandonedInstallTransaction) {
+			t.Fatalf("checkNoActiveInstallTransaction on abandoned transaction = %v, want %v", abandonedErr, errAbandonedInstallTransaction)
+		}
+
+		const workers = 16
+		start := make(chan struct{})
+		errs := make(chan error, workers)
+		var wg sync.WaitGroup
+		wg.Add(workers)
+		for range workers {
+			go func() {
+				defer wg.Done()
+				<-start
+				errs <- rollbackInstall(root)
+			}()
+		}
+		close(start)
+		wg.Wait()
+		close(errs)
+
+		successCount := 0
+		for err := range errs {
+			switch {
+			case err == nil:
+				successCount++
+			case errors.Is(err, errLiveInstallTransaction):
+			case strings.Contains(err.Error(), "no generated SDK installation transaction exists"):
+			default:
+				t.Fatalf("unexpected concurrent rollback error: %v", err)
+			}
+		}
+		if successCount != 1 {
+			t.Fatalf("concurrent rollback success count = %d, want 1", successCount)
+		}
+		gotGo, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(installedGeneratedRelDir), "a.go"))
+		if err != nil || string(gotGo) != "package old\n" {
+			t.Fatalf("restored generated file = %q (%v), want %q", gotGo, err, "package old\n")
+		}
+		if err := checkNoActiveInstallTransaction(root); err != nil {
+			t.Fatalf("transaction artifact remained after concurrent rollback: %v", err)
+		}
+	})
 }
