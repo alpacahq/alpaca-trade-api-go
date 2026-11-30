@@ -690,7 +690,7 @@ func ValidateManifest(trust *TrustRoot) error {
 	}
 	expectedWrapper := Artifact{
 		Path:   "tools/generated-sdk/generator/run-pinned.sh",
-		SHA256: "70cbf141e09748aac15a5b7734d749acc535b8768753fe4af6e7dba760fb8980",
+		SHA256: "90a5de2bf5fe14fa92974d9ecc8fe83346fdb4730c292d296443ad77717347cd",
 	}
 	if trust.Wrapper != expectedWrapper {
 		return errors.New("generator wrapper differs from reviewed path or digest")

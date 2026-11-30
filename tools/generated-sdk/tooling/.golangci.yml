@@ -55,7 +55,7 @@ linters:
       - linters:
           - gosec
         text: "G306:"
-        path: "tooling/(cmd/(generate|templatecheck)/main\\.go|internal/(generatortrust/trust|specupdate/proposal)\\.go)$"
+        path: "tooling/(cmd/(generate/[^/]+|templatecheck/main)\\.go|internal/(generatortrust/trust|specupdate/proposal)\\.go)$"
 
 issues:
   max-same-issues: 50

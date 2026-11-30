@@ -1,3 +1,5 @@
-# Collapse large canonical OpenAPI inputs and generated feature policy in GitHub diffs.
+# Collapse large canonical OpenAPI inputs, generated policy, and generated internal clients in GitHub diffs.
 tools/generated-sdk/specs/*.openapi.json linguist-generated=true
 tools/generated-sdk/specs/feature-allowlist.json linguist-generated=true
+internal/generated/** linguist-generated=true
+tools/generated-sdk/evidence/generated-source-manifest.json linguist-generated=true

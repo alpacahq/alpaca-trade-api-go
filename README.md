@@ -174,7 +174,7 @@ The `make lint` target installs the linter version pinned by the repository work
 make generate
 ```
 
-Maintainers working from a repository checkout should follow the candidate-only [Trading and Market Data generator platform guide](https://github.com/alpacahq/alpaca-trade-api-go/blob/master/tools/generated-sdk/README.md). The tooling is intentionally excluded from the published root Go module, and its checks do not install generated source or alter the public SDK implementation.
+Maintainers working from a repository checkout should follow the [Trading and Market Data generator platform guide](https://github.com/alpacahq/alpaca-trade-api-go/blob/master/tools/generated-sdk/README.md) for maintaining `internal/generated` and `tools/generated-sdk/evidence`. The generator tooling under `tools/generated-sdk` is intentionally excluded from the published root Go module, and the public `alpaca` and `marketdata` packages continue to use their hand-written implementations.
 
 ## Support
 

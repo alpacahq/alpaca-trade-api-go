@@ -40,6 +40,37 @@ type candidateResult struct {
 	Toolchains  []string `json:"toolchains"`
 }
 
+type candidatePreparer func(
+	ctx context.Context,
+	root, requestedPlatform string,
+	proposedTrust *generatortrust.TrustRoot,
+	overrides map[string][]byte,
+	enforcePinnedCompatibility bool,
+	preflight func(context.Context, string, string) error,
+	consume func(preparedCandidate) error,
+) error
+
+type cliOptions struct {
+	bundleDir        string
+	jsonOutput       bool
+	mode             string
+	outputDir        string
+	platform         string
+	prepare          candidatePreparer
+	repoRoot         string
+	reviewSpecChange bool
+}
+
+type preparedCandidate struct {
+	candidateDir string
+	fileCount    int
+	finalSHA256  string
+	firstRaw     string
+	platform     string
+	secondRaw    string
+	trust        *generatortrust.TrustRoot
+}
+
 func main() {
 	if err := runMain(); err != nil {
 		fmt.Fprintln(os.Stderr, "generate:", err)
@@ -48,6 +79,7 @@ func main() {
 }
 
 func runMain() error {
+	modeFlag := flag.String("mode", "candidate", "candidate, check, check-tracked, update, or rollback")
 	rootFlag := flag.String("repo-root", ".", "repository root")
 	platformFlag := flag.String("platform", "", "generator platform: linux/amd64 or linux/arm64/v8")
 	bundleFlag := flag.String("input-bundle", "", "external finalized proposal bundle")
@@ -56,52 +88,133 @@ func runMain() error {
 	jsonFlag := flag.Bool("json", false, "write the candidate result as JSON")
 	flag.Parse()
 
-	root, err := filepath.Abs(*rootFlag)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return executeCLI(ctx, cliOptions{
+		bundleDir:        *bundleFlag,
+		jsonOutput:       *jsonFlag,
+		mode:             *modeFlag,
+		outputDir:        *outputFlag,
+		platform:         *platformFlag,
+		repoRoot:         *rootFlag,
+		reviewSpecChange: *reviewSpecChangeFlag,
+	}, os.Stdout)
+}
+
+func executeCLI(ctx context.Context, opts cliOptions, stdout io.Writer) error {
+	switch opts.mode {
+	case "candidate", "check", "check-tracked", "update", "rollback":
+	default:
+		return fmt.Errorf("unsupported mode %q", opts.mode)
+	}
+	if opts.mode != "candidate" {
+		if opts.bundleDir != "" || opts.outputDir != "" || opts.reviewSpecChange || opts.jsonOutput {
+			return fmt.Errorf("-input-bundle, -output-dir, -review-spec-change, and -json are only supported in candidate mode")
+		}
+	}
+	root, err := filepath.Abs(opts.repoRoot)
 	if err != nil {
+		return err
+	}
+	if opts.mode == "rollback" {
+		if err := rollbackInstall(root); err != nil {
+			return err
+		}
+		_, err = fmt.Fprintln(stdout, "generated SDK installation rolled back")
+		return err
+	}
+	if opts.mode == "update" && os.Getenv("CI") != "" {
+		return errors.New("generated SDK updates are forbidden in CI")
+	}
+	if err := checkNoActiveInstallTransaction(root); err != nil {
+		return err
+	}
+	if opts.mode == "check-tracked" {
+		if err := runCheckTracked(ctx, root); err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(
+			stdout,
+			"generated SDK tracked generation check: %s\n",
+			filepath.Join(root, filepath.FromSlash(generationReportRelPath)),
+		)
 		return err
 	}
 	if err := generatortrust.ValidateHostArchitecture(runtime.GOARCH); err != nil {
 		return err
 	}
-	platform := *platformFlag
+	platform := opts.platform
 	if platform == "" {
 		platform, err = generatortrust.DefaultPlatform(runtime.GOARCH)
 		if err != nil {
 			return err
 		}
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	var result candidateResult
-	if *bundleFlag == "" {
-		if *reviewSpecChangeFlag {
-			return errors.New("-review-spec-change requires -input-bundle")
-		}
-		result, err = runCandidateTo(ctx, root, platform, *outputFlag)
-	} else {
-		result, err = runCandidateFromBundle(
-			ctx, root, platform, *bundleFlag, *outputFlag, !*reviewSpecChangeFlag,
-		)
+	prepare := opts.prepare
+	if prepare == nil {
+		prepare = withPreparedCandidate
 	}
-	if err != nil {
-		return err
-	}
-	if *jsonFlag {
-		return json.NewEncoder(os.Stdout).Encode(result)
-	}
-	fmt.Printf(
-		"generated SDK candidate is deterministic and compiles: platform=%s raw_sha256=%s final_sha256=%s files=%d toolchains=%s\n",
-		result.Platform,
-		result.RawSHA256,
-		result.FinalSHA256,
-		result.FileCount,
-		strings.Join(result.Toolchains, ","),
-	)
-	return nil
-}
 
-func runCandidateTo(ctx context.Context, root, requestedPlatform, outputDir string) (candidateResult, error) {
-	return runCandidateWithOptions(ctx, root, requestedPlatform, outputDir, nil, nil, true, runGenerationPreflights)
+	switch opts.mode {
+	case "candidate":
+		var result candidateResult
+		if opts.bundleDir == "" {
+			if opts.reviewSpecChange {
+				return errors.New("-review-spec-change requires -input-bundle")
+			}
+			result, err = runCandidateWithPreparer(
+				ctx, root, platform, opts.outputDir, nil, nil, true, runGenerationPreflights, prepare,
+			)
+		} else {
+			result, err = runCandidateFromBundle(
+				ctx, root, platform, opts.bundleDir, opts.outputDir, !opts.reviewSpecChange, prepare,
+			)
+		}
+		if err != nil {
+			return err
+		}
+		if opts.jsonOutput {
+			return json.NewEncoder(stdout).Encode(result)
+		}
+		_, err = fmt.Fprintf(
+			stdout,
+			"generated SDK candidate is deterministic and compiles: platform=%s raw_sha256=%s final_sha256=%s files=%d toolchains=%s\n",
+			result.Platform,
+			result.RawSHA256,
+			result.FinalSHA256,
+			result.FileCount,
+			strings.Join(result.Toolchains, ","),
+		)
+		return err
+	case "check":
+		if err := runCheck(ctx, root, platform, prepare); err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(
+			stdout,
+			"generated SDK generation check: %s\n",
+			filepath.Join(root, filepath.FromSlash(generationReportRelPath)),
+		)
+		return err
+	case "update":
+		changes, err := runUpdate(ctx, root, platform)
+		if err != nil {
+			return err
+		}
+		for _, item := range changes {
+			if _, writeErr := fmt.Fprintf(stdout, "generated source %s: %s\n", item.Kind, item.Path); writeErr != nil {
+				return writeErr
+			}
+		}
+		_, err = fmt.Fprintf(
+			stdout,
+			"generated SDK generation update: %s\n",
+			filepath.Join(root, filepath.FromSlash(generationReportRelPath)),
+		)
+		return err
+	default:
+		return fmt.Errorf("unsupported mode %q", opts.mode)
+	}
 }
 
 func runCandidateWithPreflight(
@@ -109,63 +222,170 @@ func runCandidateWithPreflight(
 	root, requestedPlatform string,
 	preflight func(context.Context, string, string) error,
 ) (candidateResult, error) {
-	return runCandidateWithOptions(ctx, root, requestedPlatform, "", nil, nil, true, preflight)
+	return runCandidateWithPreparer(
+		ctx, root, requestedPlatform, "", nil, nil, true, preflight, withPreparedCandidate,
+	)
 }
 
-func runCandidateWithOptions(
+func runCandidateWithPreparer(
 	ctx context.Context,
 	root, requestedPlatform, outputDir string,
 	proposedTrust *generatortrust.TrustRoot,
 	overrides map[string][]byte,
 	enforcePinnedCompatibility bool,
 	preflight func(context.Context, string, string) error,
+	prepare candidatePreparer,
 ) (candidateResult, error) {
 	if outputDir != "" {
 		if err := requireOutsideRepository(root, outputDir); err != nil {
 			return candidateResult{}, fmt.Errorf("candidate output: %w", err)
 		}
 	}
+	var result candidateResult
+	err := prepare(
+		ctx, root, requestedPlatform, proposedTrust, overrides,
+		enforcePinnedCompatibility, preflight,
+		func(prepared preparedCandidate) error {
+			if outputDir != "" {
+				if err := exportCandidate(prepared.candidateDir, outputDir); err != nil {
+					return err
+				}
+			}
+			result = candidateResult{
+				FileCount:   prepared.fileCount,
+				FinalSHA256: prepared.finalSHA256,
+				Platform:    prepared.platform,
+				RawSHA256:   prepared.firstRaw,
+				Toolchains:  append([]string(nil), prepared.trust.GoToolchains...),
+			}
+			return nil
+		},
+	)
+	return result, err
+}
+
+func runCheckTracked(ctx context.Context, root string) error {
+	if err := generatortrust.VerifyTracked(root); err != nil {
+		return err
+	}
+	return verifyTrackedArtifacts(
+		ctx, root, true,
+		func(compileCtx context.Context, repoRoot string, trust *generatortrust.TrustRoot) error {
+			return compileInstalledPackages(compileCtx, repoRoot, []string{trust.TestContainer.GoVersion})
+		},
+	)
+}
+
+func runCheck(ctx context.Context, root, requestedPlatform string, prepare candidatePreparer) error {
+	return prepare(
+		ctx, root, requestedPlatform, nil, nil, true, runGenerationPreflights,
+		func(prepared preparedCandidate) error {
+			reportBytes, manifestBytes, err := buildGenerationEvidence(
+				root, prepared.candidateDir, prepared.trust,
+				prepared.firstRaw, prepared.secondRaw, prepared.finalSHA256, prepared.fileCount,
+			)
+			if err != nil {
+				return err
+			}
+			return verifyInstalledArtifacts(
+				ctx, root, prepared.candidateDir, reportBytes, manifestBytes,
+				func(compileCtx context.Context, repoRoot string) error {
+					return compileInstalledPackages(compileCtx, repoRoot, prepared.trust.GoToolchains)
+				},
+			)
+		},
+	)
+}
+
+func runUpdate(ctx context.Context, root, requestedPlatform string) ([]sourceChange, error) {
+	var changes []sourceChange
+	err := withPreparedCandidate(
+		ctx, root, requestedPlatform, nil, nil, true, runGenerationPreflights,
+		func(prepared preparedCandidate) error {
+			before, err := optionalFileDigests(filepath.Join(root, filepath.FromSlash(installedGeneratedRelDir)))
+			if err != nil {
+				return err
+			}
+			after, err := fileDigests(prepared.candidateDir)
+			if err != nil {
+				return err
+			}
+			changes = classifySourceChanges(before, after)
+
+			reportBytes, manifestBytes, err := buildGenerationEvidence(
+				root, prepared.candidateDir, prepared.trust,
+				prepared.firstRaw, prepared.secondRaw, prepared.finalSHA256, prepared.fileCount,
+			)
+			if err != nil {
+				return err
+			}
+			return installGeneratedArtifacts(
+				ctx, root, prepared.candidateDir, reportBytes, manifestBytes,
+				func(compileCtx context.Context, repoRoot string) error {
+					return compileInstalledPackages(compileCtx, repoRoot, prepared.trust.GoToolchains)
+				},
+			)
+		},
+	)
+	return changes, err
+}
+
+func withPreparedCandidate(
+	ctx context.Context,
+	root, requestedPlatform string,
+	proposedTrust *generatortrust.TrustRoot,
+	overrides map[string][]byte,
+	enforcePinnedCompatibility bool,
+	preflight func(context.Context, string, string) error,
+	consume func(preparedCandidate) error,
+) error {
 	if err := preflight(ctx, root, requestedPlatform); err != nil {
-		return candidateResult{}, err
+		return err
 	}
 	trust := proposedTrust
 	if trust == nil {
 		var err error
 		trust, err = generatortrust.Load(root)
 		if err != nil {
-			return candidateResult{}, err
+			return err
 		}
 	}
 	platform, err := generatortrust.SelectPlatform(trust, requestedPlatform)
 	if err != nil {
-		return candidateResult{}, err
+		return err
 	}
 	if err := generatortrust.VerifyImageJDK(ctx, trust, platform); err != nil {
-		return candidateResult{}, err
+		return err
 	}
 	testPlatform, err := generatortrust.SelectTestPlatform(trust, requestedPlatform)
 	if err != nil {
-		return candidateResult{}, err
+		return err
 	}
 	if err := generatortrust.VerifyTestImageGo(ctx, trust, testPlatform); err != nil {
-		return candidateResult{}, err
+		return err
 	}
-	return withTemporaryWorkspace("generated-sdk-candidate-", func(workspace string) (candidateResult, error) {
+	_, err = withTemporaryWorkspace("generated-sdk-candidate-", func(workspace string) (candidateResult, error) {
 		snapshot := filepath.Join(workspace, "verified-inputs")
 		if err := generatortrust.SnapshotInputsWithOverrides(root, snapshot, trust, overrides); err != nil {
 			return candidateResult{}, err
 		}
-		return prepareCandidateTo(
-			ctx, snapshot, workspace, outputDir, trust, platform, testPlatform,
+		prepared, err := prepareCandidate(
+			ctx, snapshot, workspace, trust, platform, testPlatform,
 			enforcePinnedCompatibility,
 		)
+		if err != nil {
+			return candidateResult{}, err
+		}
+		return candidateResult{}, consume(prepared)
 	})
+	return err
 }
 
 func runCandidateFromBundle(
 	ctx context.Context,
 	root, requestedPlatform, bundleRoot, outputDir string,
 	enforcePinnedCompatibility bool,
+	prepare candidatePreparer,
 ) (candidateResult, error) {
 	if err := requireOutsideRepository(root, bundleRoot); err != nil {
 		return candidateResult{}, fmt.Errorf("proposal bundle: %w", err)
@@ -174,9 +394,9 @@ func runCandidateFromBundle(
 	if err != nil {
 		return candidateResult{}, err
 	}
-	return runCandidateWithOptions(
+	return runCandidateWithPreparer(
 		ctx, root, requestedPlatform, outputDir, trust, overrides,
-		enforcePinnedCompatibility, runProposalPreflights,
+		enforcePinnedCompatibility, runProposalPreflights, prepare,
 	)
 }
 
@@ -317,20 +537,28 @@ func generationPreflightCommands(root, platform string) []preflightCommand {
 }
 
 func runGenerationPreflights(ctx context.Context, root, platform string) error {
-	return runPreflightCommands(ctx, generationPreflightCommands(root, platform))
+	return runPreflightsForRepo(ctx, root, generationPreflightCommands(root, platform))
 }
 
 func runProposalPreflights(ctx context.Context, root, platform string) error {
 	commands := generationPreflightCommands(root, platform)
-	return runPreflightCommands(ctx, []preflightCommand{commands[0], commands[2]})
+	return runPreflightsForRepo(ctx, root, []preflightCommand{commands[0], commands[2]})
 }
 
-func runPreflightCommands(ctx context.Context, commands []preflightCommand) error {
-	goCommand := filepath.Join(runtime.GOROOT(), "bin", "go")
-	if info, err := os.Stat(goCommand); err != nil || !info.Mode().IsRegular() {
-		return errors.New("go is required for generated SDK preflights")
+func runPreflightsForRepo(ctx context.Context, root string, commands []preflightCommand) error {
+	trust, err := generatortrust.Load(root)
+	if err != nil {
+		return fmt.Errorf("generator trust preflight: %w", err)
 	}
-	environment := replaceEnvironment(os.Environ(), map[string]string{
+	goCommand, err := goBinaryForToolchain(ctx, trust.TestContainer.GoVersion)
+	if err != nil {
+		return err
+	}
+	return runPreflightCommandsWithGo(ctx, goCommand, commands)
+}
+
+func runPreflightCommandsWithGo(ctx context.Context, goCommand string, commands []preflightCommand) error {
+	environment := replaceEnvironment(withoutEnvironment(os.Environ(), "GOROOT"), map[string]string{
 		"GOTOOLCHAIN": "local",
 		"GOWORK":      "off",
 		"GOFLAGS":     "-mod=readonly",
@@ -338,6 +566,7 @@ func runPreflightCommands(ctx context.Context, commands []preflightCommand) erro
 		"GOSUMDB":     "off",
 	})
 	for _, preflight := range commands {
+		// #nosec G204 -- goCommand is verified by goBinaryForToolchain and preflight arguments are fixed.
 		command := exec.CommandContext(ctx, goCommand, preflight.args...)
 		command.Env = environment
 		command.Stdout = os.Stderr
@@ -349,81 +578,82 @@ func runPreflightCommands(ctx context.Context, commands []preflightCommand) erro
 	return nil
 }
 
-func prepareCandidateTo(
+func prepareCandidate(
 	ctx context.Context,
-	root, workspace, outputDir string,
+	root, workspace string,
 	trust *generatortrust.TrustRoot,
 	platform generatortrust.Platform,
 	testPlatform generatortrust.Platform,
 	enforcePinnedCompatibility bool,
-) (candidateResult, error) {
+) (preparedCandidate, error) {
 	input := filepath.Join(workspace, "input")
 	if err := os.MkdirAll(input, 0o755); err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	rules, err := overlay.Load(filepath.Join(root, "tools/generated-sdk/generator/overlays.json"))
 	if err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	if err := prepareInputs(root, input, rules); err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
+	}
+	gofmtCommand, err := gofmtBinaryForToolchain(ctx, trust.TestContainer.GoVersion)
+	if err != nil {
+		return preparedCandidate{}, err
 	}
 
 	rawRoots := []string{filepath.Join(workspace, "raw-1"), filepath.Join(workspace, "raw-2")}
 	finalRoots := []string{filepath.Join(workspace, "final-1"), filepath.Join(workspace, "final-2")}
 	for index := range rawRoots {
 		if err := generateRawTree(ctx, root, input, rawRoots[index], trust, platform); err != nil {
-			return candidateResult{}, err
+			return preparedCandidate{}, err
 		}
-		if err := buildFinalTree(rawRoots[index], finalRoots[index]); err != nil {
-			return candidateResult{}, err
+		if err := buildFinalTree(ctx, rawRoots[index], finalRoots[index], gofmtCommand); err != nil {
+			return preparedCandidate{}, err
 		}
 	}
 	firstRaw, err := treeDigest(rawRoots[0])
 	if err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	secondRaw, err := treeDigest(rawRoots[1])
 	if err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	if firstRaw != secondRaw {
-		return candidateResult{}, errors.New("raw generation is not deterministic")
+		return preparedCandidate{}, errors.New("raw generation is not deterministic")
 	}
 	firstFinal, err := treeDigest(finalRoots[0])
 	if err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	secondFinal, err := treeDigest(finalRoots[1])
 	if err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	if firstFinal != secondFinal {
-		return candidateResult{}, errors.New("post-processed candidate generation is not deterministic")
+		return preparedCandidate{}, errors.New("post-processed candidate generation is not deterministic")
 	}
 	if enforcePinnedCompatibility {
 		if err := validateCandidatePatterns(finalRoots[0]); err != nil {
-			return candidateResult{}, err
+			return preparedCandidate{}, err
 		}
 	}
 	if err := compileCandidate(ctx, root, finalRoots[0], trust, testPlatform); err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
 	files, err := fileDigests(finalRoots[0])
 	if err != nil {
-		return candidateResult{}, err
+		return preparedCandidate{}, err
 	}
-	if outputDir != "" {
-		if err := exportCandidate(finalRoots[0], outputDir); err != nil {
-			return candidateResult{}, err
-		}
-	}
-	return candidateResult{
-		FileCount:   len(files),
-		FinalSHA256: firstFinal,
-		Platform:    platform.Platform,
-		RawSHA256:   firstRaw,
-		Toolchains:  append([]string(nil), trust.GoToolchains...),
+	return preparedCandidate{
+		candidateDir: finalRoots[0],
+		fileCount:    len(files),
+		finalSHA256:  firstFinal,
+		firstRaw:     firstRaw,
+		platform:     platform.Platform,
+		secondRaw:    secondRaw,
+		trust:        trust,
 	}, nil
 }
 
@@ -549,7 +779,7 @@ func generate(
 	return nil
 }
 
-func buildFinalTree(rawRoot, finalRoot string) error {
+func buildFinalTree(ctx context.Context, rawRoot, finalRoot, gofmtCommand string) error {
 	for _, target := range []struct {
 		output      string
 		packageName string
@@ -567,7 +797,7 @@ func buildFinalTree(rawRoot, finalRoot string) error {
 	if err := applyGeneratedSourcePatches(finalRoot); err != nil {
 		return err
 	}
-	return format(finalRoot)
+	return format(ctx, finalRoot, gofmtCommand)
 }
 
 func copyGoFiles(source, destination string) error {
@@ -681,7 +911,7 @@ func replaceSourceExact(path, before, after string, want int) error {
 	return os.WriteFile(path, []byte(patched), 0o644)
 }
 
-func format(root string) error {
+func format(ctx context.Context, root, gofmtCommand string) error {
 	if err := safetree.Validate(root); err != nil {
 		return err
 	}
@@ -698,12 +928,48 @@ func format(root string) error {
 		return errors.New("generated source tree contains no Go files")
 	}
 	slices.Sort(files)
-	// #nosec G204 -- The executable is the active Go toolchain's gofmt and every argument passed safe-tree traversal.
-	command := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "gofmt"), append([]string{"-w"}, files...)...)
+	// #nosec G204 -- gofmtCommand is resolved from the pinned Go toolchain and every argument passed safe-tree traversal.
+	command := exec.CommandContext(ctx, gofmtCommand, append([]string{"-w"}, files...)...)
 	if output, err := command.CombinedOutput(); err != nil {
 		return fmt.Errorf("gofmt: %w: %s", err, strings.TrimSpace(string(output)))
 	}
 	return nil
+}
+
+func gofmtBinaryForToolchain(ctx context.Context, version string) (string, error) {
+	goCommand, err := goBinaryForToolchain(ctx, version)
+	if err != nil {
+		return "", err
+	}
+	offlineEnvironment := replaceEnvironment(withoutEnvironment(os.Environ(), "GOROOT"), map[string]string{
+		"GOTOOLCHAIN": "local",
+		"GOWORK":      "off",
+		"GOPROXY":     "off",
+		"GOSUMDB":     "off",
+	})
+	// #nosec G204 -- goCommand is verified by goBinaryForToolchain.
+	envCommand := exec.CommandContext(ctx, goCommand, "env", "GOROOT")
+	envCommand.Env = offlineEnvironment
+	output, err := envCommand.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("resolve Go %s GOROOT for gofmt: %w: %s", version, err, strings.TrimSpace(string(output)))
+	}
+	goRoot := strings.TrimSpace(string(output))
+	if !filepath.IsAbs(goRoot) {
+		return "", fmt.Errorf("go %s GOROOT is not absolute: %q", version, goRoot)
+	}
+	gofmtCommand := filepath.Join(goRoot, "bin", "gofmt")
+	if runtime.GOOS == "windows" {
+		gofmtCommand += ".exe"
+	}
+	info, err := os.Stat(gofmtCommand)
+	if err != nil {
+		return "", fmt.Errorf("resolve Go %s gofmt binary: %w", version, err)
+	}
+	if !info.Mode().IsRegular() {
+		return "", fmt.Errorf("go %s gofmt binary is not a regular file", version)
+	}
+	return gofmtCommand, nil
 }
 
 func validateCandidatePatterns(root string) error {
@@ -1143,19 +1409,7 @@ func treeDigest(root string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	keys := make([]string, 0, len(files))
-	for key := range files {
-		keys = append(keys, key)
-	}
-	slices.Sort(keys)
-	hash := sha256.New()
-	for _, key := range keys {
-		_, _ = hash.Write([]byte(key))
-		_, _ = hash.Write([]byte{0})
-		_, _ = hash.Write([]byte(files[key]))
-		_, _ = hash.Write([]byte{0})
-	}
-	return hex.EncodeToString(hash.Sum(nil)), nil
+	return digestManifest(files), nil
 }
 
 func loadObject(path string) (map[string]any, error) {
