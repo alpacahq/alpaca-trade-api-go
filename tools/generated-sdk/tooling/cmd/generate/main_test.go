@@ -5,17 +5,23 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/generatortrust"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/safetree"
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/spec"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/specupdate"
 )
 
 func TestLoadObjectPreservesJSONNumberIdentity(t *testing.T) {
@@ -1969,6 +1975,244 @@ func TestInstallAndRollbackExclusiveOwnership(t *testing.T) {
 		close(releasePrepare)
 		if err := <-doneUpdate; !errors.Is(err, prepareErr) {
 			t.Fatalf("first runUpdate error = %v, want %v", err, prepareErr)
+		}
+	})
+}
+
+func installGeneratedArtifacts(
+	ctx context.Context,
+	repoRoot, candidateDir string,
+	reportData, manifestData []byte,
+	compileInstalled func(context.Context, string) error,
+) (resultErr error) {
+	if err := safetree.Validate(candidateDir); err != nil {
+		return err
+	}
+	processLock, err := acquireInstallProcessLock(repoRoot)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
+	}()
+	return installGeneratedArtifactsLocked(
+		ctx, repoRoot, candidateDir, reportData, manifestData, compileInstalled,
+	)
+}
+
+func TestSpecUpdateTransactionGuardAcrossModes(t *testing.T) {
+	for _, artifact := range []string{specUpdateJournalRelPath, specUpdateLockRelPath} {
+		t.Run("non-candidate modes fail closed on "+filepath.Base(artifact), func(t *testing.T) {
+			t.Setenv("CI", "")
+			root := t.TempDir()
+			target := filepath.Join(root, filepath.FromSlash(artifact))
+			if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(target, []byte("dirty\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			for _, mode := range []string{"check", "check-tracked", "update"} {
+				var out bytes.Buffer
+				err := executeCLI(context.Background(), cliOptions{
+					mode:     mode,
+					repoRoot: root,
+				}, &out)
+				if !errors.Is(err, errActiveSpecUpdateTransaction) {
+					t.Fatalf("mode %q with %s error = %v, want %v", mode, artifact, err, errActiveSpecUpdateTransaction)
+				}
+				if !strings.Contains(err.Error(), "wait") || !strings.Contains(err.Error(), "generated-sdk-spec-update-rollback") {
+					t.Fatalf("mode %q error = %q, want wait and spec-update rollback guidance", mode, err.Error())
+				}
+			}
+			for _, untouched := range []string{"internal", "tools/generated-sdk/evidence"} {
+				if _, statErr := os.Lstat(filepath.Join(root, filepath.FromSlash(untouched))); !os.IsNotExist(statErr) {
+					t.Fatalf("refused CLI run unexpectedly created %s: %v", untouched, statErr)
+				}
+			}
+		})
+	}
+
+	t.Run("non-regular spec-update markers fail closed without rollback advice", func(t *testing.T) {
+		t.Parallel()
+		for _, kind := range []string{"symlink", "directory"} {
+			root := newTestRepoRoot(t)
+			txDir := filepath.Join(root, filepath.FromSlash(installTransactionRelDir))
+			if err := os.MkdirAll(txDir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			markerPath := filepath.Join(root, filepath.FromSlash(specUpdateLockRelPath))
+			switch kind {
+			case "symlink":
+				decoy := filepath.Join(t.TempDir(), "decoy")
+				if err := os.WriteFile(decoy, []byte("decoy\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(decoy, markerPath); err != nil {
+					t.Fatal(err)
+				}
+			case "directory":
+				if err := os.Mkdir(markerPath, 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			err := checkNoActiveSpecUpdateTransaction(root)
+			if err == nil || errors.Is(err, errActiveSpecUpdateTransaction) || !strings.Contains(err.Error(), "not a regular file") {
+				t.Fatalf("checkNoActiveSpecUpdateTransaction(%s) = %v, want non-regular-file error", kind, err)
+			}
+		}
+	})
+
+	t.Run("installGeneratedArtifactsLocked refuses active spec-update transaction", func(t *testing.T) {
+		t.Parallel()
+		for _, artifact := range []string{specUpdateJournalRelPath, specUpdateLockRelPath} {
+			root := newTestRepoRoot(t)
+			candidate := writeFixtureCandidate(t, map[string]string{
+				"trading/client.go":    "package trading\n",
+				"marketdata/client.go": "package marketdata\n",
+			})
+			report, manifest := fixtureEvidence(t, "v1")
+			target := filepath.Join(root, filepath.FromSlash(artifact))
+			if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(target, []byte("active\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			err := installGeneratedArtifacts(
+				context.Background(), root, candidate, report, manifest,
+				func(context.Context, string) error { return nil },
+			)
+			if !errors.Is(err, errActiveSpecUpdateTransaction) {
+				t.Fatalf("installGeneratedArtifacts with %s = %v, want %v", artifact, err, errActiveSpecUpdateTransaction)
+			}
+			for _, untouched := range []string{installedGeneratedRelDir, generationReportRelPath, sourceManifestRelPath, installLockRelPath, installJournalRelPath} {
+				if _, statErr := os.Lstat(filepath.Join(root, filepath.FromSlash(untouched))); !os.IsNotExist(statErr) {
+					t.Fatalf("refused install unexpectedly created %s: %v", untouched, statErr)
+				}
+			}
+		}
+	})
+
+	t.Run("candidate mode permits active spec-update transaction for post-adoption validation", func(t *testing.T) {
+		t.Parallel()
+		root, trust := newFixtureTrustedRepo(t)
+		platform, err := generatortrust.DefaultPlatform(runtime.GOARCH)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, artifact := range []string{specUpdateLockRelPath, specUpdateJournalRelPath} {
+			target := filepath.Join(root, filepath.FromSlash(artifact))
+			if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(target, []byte("in-progress\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		candidateDir := writeFixtureCandidate(t, map[string]string{
+			"trading/client.go":    "package trading\n",
+			"marketdata/client.go": "package marketdata\n",
+		})
+		digests, err := fileDigests(candidateDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		finalDigest := digestManifest(digests)
+		var stdout bytes.Buffer
+		if err := executeCLI(context.Background(), cliOptions{
+			jsonOutput: true,
+			mode:       "candidate",
+			platform:   platform,
+			prepare: func(
+				_ context.Context,
+				_, requestedPlatform string,
+				_ *generatortrust.TrustRoot,
+				_ map[string][]byte,
+				_ bool,
+				_ func(context.Context, string, string) error,
+				consume func(preparedCandidate) error,
+			) error {
+				return consume(preparedCandidate{
+					candidateDir: candidateDir,
+					fileCount:    len(digests),
+					finalSHA256:  finalDigest,
+					firstRaw:     digestBytes([]byte("raw")),
+					platform:     requestedPlatform,
+					secondRaw:    digestBytes([]byte("raw")),
+					trust:        trust,
+				})
+			},
+			repoRoot: root,
+		}, &stdout); err != nil {
+			t.Fatalf("candidate mode with active spec-update transaction failed: %v", err)
+		}
+		var result candidateResult
+		if err := decodeStrict(stdout.Bytes(), &result); err != nil {
+			t.Fatalf("decode candidate json output: %v", err)
+		}
+		if result.FileCount != len(digests) || result.FinalSHA256 != finalDigest {
+			t.Fatalf("unexpected candidate result: %+v", result)
+		}
+	})
+
+	t.Run("specupdate rollback clears spec-update lock and unblocks generate", func(t *testing.T) {
+		t.Parallel()
+		root := newTestRepoRoot(t)
+		lockPath := filepath.Join(root, filepath.FromSlash(specUpdateLockRelPath))
+		if err := os.MkdirAll(filepath.Dir(lockPath), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(lockPath, []byte("generated-sdk-spec-update\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := checkNoActiveSpecUpdateTransaction(root); !errors.Is(err, errActiveSpecUpdateTransaction) {
+			t.Fatalf("checkNoActiveSpecUpdateTransaction before rollback = %v, want %v", err, errActiveSpecUpdateTransaction)
+		}
+		if err := specupdate.Rollback(root); err != nil {
+			t.Fatalf("specupdate.Rollback failed: %v", err)
+		}
+		if err := checkNoActiveSpecUpdateTransaction(root); err != nil {
+			t.Fatalf("checkNoActiveSpecUpdateTransaction after rollback = %v, want nil", err)
+		}
+	})
+
+	t.Run("spec-update marker constants match internal/specupdate/adopt.go", func(t *testing.T) {
+		t.Parallel()
+		adoptPath := filepath.Join("..", "..", "internal", "specupdate", "adopt.go")
+		parsed, err := parser.ParseFile(token.NewFileSet(), adoptPath, nil, 0)
+		if err != nil {
+			t.Fatalf("parse %s: %v", adoptPath, err)
+		}
+		constants := map[string]string{}
+		for _, decl := range parsed.Decls {
+			genDecl, ok := decl.(*ast.GenDecl)
+			if !ok || genDecl.Tok != token.CONST {
+				continue
+			}
+			for _, specNode := range genDecl.Specs {
+				valueSpec, ok := specNode.(*ast.ValueSpec)
+				if !ok || len(valueSpec.Names) != len(valueSpec.Values) {
+					continue
+				}
+				for index, name := range valueSpec.Names {
+					lit, ok := valueSpec.Values[index].(*ast.BasicLit)
+					if !ok || lit.Kind != token.STRING {
+						continue
+					}
+					unquoted, unquoteErr := strconv.Unquote(lit.Value)
+					if unquoteErr != nil {
+						t.Fatalf("unquote %s: %v", name.Name, unquoteErr)
+					}
+					constants[name.Name] = unquoted
+				}
+			}
+		}
+		if got := constants["transactionLockPath"]; got != specUpdateLockRelPath {
+			t.Fatalf("specUpdateLockRelPath = %q, adopt.go transactionLockPath = %q", specUpdateLockRelPath, got)
+		}
+		if got := constants["transactionPath"]; got != specUpdateJournalRelPath {
+			t.Fatalf("specUpdateJournalRelPath = %q, adopt.go transactionPath = %q", specUpdateJournalRelPath, got)
 		}
 	})
 }

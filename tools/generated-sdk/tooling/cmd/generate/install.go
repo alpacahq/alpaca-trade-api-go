@@ -28,10 +28,13 @@ const (
 	installProcessLockRelPath = "tools/generated-sdk/.transactions/generation-install.flock"
 	installLockRelPath        = "tools/generated-sdk/.transactions/generation-install.lock"
 	installJournalRelPath     = "tools/generated-sdk/.transactions/generation-install.json"
+	specUpdateLockRelPath     = "tools/generated-sdk/.transactions/spec-update.lock"
+	specUpdateJournalRelPath  = "tools/generated-sdk/.transactions/spec-update.json"
 )
 
 var (
 	errAbandonedInstallTransaction = errors.New("an incomplete generated SDK installation transaction exists; run make generated-sdk-generation-rollback")
+	errActiveSpecUpdateTransaction = errors.New("a generated SDK specification adoption transaction is active; wait for it to finish, or run make generated-sdk-spec-update-rollback if it was interrupted")
 	errLiveInstallTransaction      = errors.New("another generated SDK installation or recovery process is currently active; wait for it to finish")
 	installTokenRegex              = regexp.MustCompile(`^[0-9a-f]{12}$`)
 	sha256HexRegex                 = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -590,25 +593,24 @@ func checkNoAbandonedInstallTransaction(repoRoot string) error {
 	return nil
 }
 
-func installGeneratedArtifacts(
-	ctx context.Context,
-	repoRoot, candidateDir string,
-	reportData, manifestData []byte,
-	compileInstalled func(context.Context, string) error,
-) (resultErr error) {
-	if err := safetree.Validate(candidateDir); err != nil {
+func checkNoActiveSpecUpdateTransaction(repoRoot string) error {
+	if err := validateOptionalContainedDir(repoRoot, installTransactionRelDir); err != nil {
 		return err
 	}
-	processLock, err := acquireInstallProcessLock(repoRoot)
-	if err != nil {
-		return err
+	for _, relative := range []string{specUpdateJournalRelPath, specUpdateLockRelPath} {
+		path := filepath.Join(repoRoot, filepath.FromSlash(relative))
+		info, statErr := os.Lstat(path)
+		switch {
+		case statErr == nil:
+			if !info.Mode().IsRegular() {
+				return fmt.Errorf("%s is not a regular file", relative)
+			}
+			return errActiveSpecUpdateTransaction
+		case !os.IsNotExist(statErr):
+			return statErr
+		}
 	}
-	defer func() {
-		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
-	}()
-	return installGeneratedArtifactsLocked(
-		ctx, repoRoot, candidateDir, reportData, manifestData, compileInstalled,
-	)
+	return nil
 }
 
 func installGeneratedArtifactsLocked(
@@ -621,6 +623,9 @@ func installGeneratedArtifactsLocked(
 		return err
 	}
 	if err := checkNoAbandonedInstallTransaction(repoRoot); err != nil {
+		return err
+	}
+	if err := checkNoActiveSpecUpdateTransaction(repoRoot); err != nil {
 		return err
 	}
 	lockPath := filepath.Join(repoRoot, filepath.FromSlash(installLockRelPath))

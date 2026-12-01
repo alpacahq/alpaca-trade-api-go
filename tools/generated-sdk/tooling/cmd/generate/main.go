@@ -129,6 +129,11 @@ func executeCLI(ctx context.Context, opts cliOptions, stdout io.Writer) error {
 	if err := checkNoActiveInstallTransaction(root); err != nil {
 		return err
 	}
+	if opts.mode != "candidate" {
+		if err := checkNoActiveSpecUpdateTransaction(root); err != nil {
+			return err
+		}
+	}
 	if opts.mode == "check-tracked" {
 		if err := runCheckTracked(ctx, root); err != nil {
 			return err
@@ -310,6 +315,9 @@ func runUpdate(
 		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
 	}()
 	if err := checkNoAbandonedInstallTransaction(root); err != nil {
+		return nil, err
+	}
+	if err := checkNoActiveSpecUpdateTransaction(root); err != nil {
 		return nil, err
 	}
 	err = prepare(
