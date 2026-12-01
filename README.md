@@ -168,7 +168,7 @@ make test
 make lint
 ```
 
-The `make lint` target installs the linter version pinned by the repository workflow before running it. When entity definitions change, regenerate easyjson files:
+The `make lint` target installs the linter version pinned in the `Makefile` before running it. When entity definitions change, regenerate easyjson files:
 
 ```sh
 make generate

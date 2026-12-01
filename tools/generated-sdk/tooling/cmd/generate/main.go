@@ -197,7 +197,7 @@ func executeCLI(ctx context.Context, opts cliOptions, stdout io.Writer) error {
 		)
 		return err
 	case "update":
-		changes, err := runUpdate(ctx, root, platform)
+		changes, err := runUpdate(ctx, root, platform, prepare)
 		if err != nil {
 			return err
 		}
@@ -297,9 +297,22 @@ func runCheck(ctx context.Context, root, requestedPlatform string, prepare candi
 	)
 }
 
-func runUpdate(ctx context.Context, root, requestedPlatform string) ([]sourceChange, error) {
-	var changes []sourceChange
-	err := withPreparedCandidate(
+func runUpdate(
+	ctx context.Context,
+	root, requestedPlatform string,
+	prepare candidatePreparer,
+) (changes []sourceChange, resultErr error) {
+	processLock, err := acquireInstallProcessLock(root)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
+	}()
+	if err := checkNoAbandonedInstallTransaction(root); err != nil {
+		return nil, err
+	}
+	err = prepare(
 		ctx, root, requestedPlatform, nil, nil, true, runGenerationPreflights,
 		func(prepared preparedCandidate) error {
 			before, err := optionalFileDigests(filepath.Join(root, filepath.FromSlash(installedGeneratedRelDir)))
@@ -319,7 +332,7 @@ func runUpdate(ctx context.Context, root, requestedPlatform string) ([]sourceCha
 			if err != nil {
 				return err
 			}
-			return installGeneratedArtifacts(
+			return installGeneratedArtifactsLocked(
 				ctx, root, prepared.candidateDir, reportBytes, manifestBytes,
 				func(compileCtx context.Context, repoRoot string) error {
 					return compileInstalledPackages(compileCtx, repoRoot, prepared.trust.GoToolchains)

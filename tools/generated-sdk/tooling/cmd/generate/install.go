@@ -606,6 +606,20 @@ func installGeneratedArtifacts(
 	defer func() {
 		resultErr = errors.Join(resultErr, releaseInstallProcessLock(processLock))
 	}()
+	return installGeneratedArtifactsLocked(
+		ctx, repoRoot, candidateDir, reportData, manifestData, compileInstalled,
+	)
+}
+
+func installGeneratedArtifactsLocked(
+	ctx context.Context,
+	repoRoot, candidateDir string,
+	reportData, manifestData []byte,
+	compileInstalled func(context.Context, string) error,
+) (resultErr error) {
+	if err := safetree.Validate(candidateDir); err != nil {
+		return err
+	}
 	if err := checkNoAbandonedInstallTransaction(repoRoot); err != nil {
 		return err
 	}
@@ -1190,7 +1204,17 @@ func prepareInstallTransactionDir(repoRoot string, create bool) error {
 		return nil
 	}
 	if err := os.Mkdir(transactionDir, 0o700); err != nil {
-		return err
+		if !os.IsExist(err) {
+			return err
+		}
+		racedInfo, statErr := os.Lstat(transactionDir)
+		if statErr != nil {
+			return statErr
+		}
+		if !racedInfo.IsDir() || racedInfo.Mode()&os.ModeSymlink != 0 {
+			return errors.New("generated SDK transaction state is not a contained directory")
+		}
+		return nil
 	}
 	return syncDirectory(filepath.Dir(transactionDir))
 }

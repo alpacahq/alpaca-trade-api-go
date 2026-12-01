@@ -1857,4 +1857,118 @@ func TestInstallAndRollbackExclusiveOwnership(t *testing.T) {
 			t.Fatalf("transaction artifact remained after concurrent rollback: %v", err)
 		}
 	})
+
+	t.Run("first-run process lock acquisition handles concurrent transaction directory creation", func(t *testing.T) {
+		t.Parallel()
+		root := newTestRepoRoot(t)
+		const workers = 16
+		start := make(chan struct{})
+		releaseWinner := make(chan struct{})
+		winnerAcquired := make(chan struct{})
+		errs := make(chan error, workers-1)
+		var losersWG sync.WaitGroup
+		var allWG sync.WaitGroup
+		allWG.Add(workers)
+		for range workers {
+			go func() {
+				defer allWG.Done()
+				<-start
+				file, err := acquireInstallProcessLock(root)
+				if err == nil {
+					close(winnerAcquired)
+					<-releaseWinner
+					if relErr := releaseInstallProcessLock(file); relErr != nil {
+						t.Errorf("releaseInstallProcessLock = %v", relErr)
+					}
+					return
+				}
+				errs <- err
+				losersWG.Done()
+			}()
+		}
+		losersWG.Add(workers - 1)
+		close(start)
+		<-winnerAcquired
+		losersWG.Wait()
+		close(releaseWinner)
+		allWG.Wait()
+		close(errs)
+
+		for err := range errs {
+			if !errors.Is(err, errLiveInstallTransaction) {
+				t.Fatalf("concurrent first-run acquireInstallProcessLock error = %v, want %v", err, errLiveInstallTransaction)
+			}
+		}
+	})
+
+	t.Run("runUpdate holds process lock during candidate preparation", func(t *testing.T) {
+		t.Parallel()
+		root, _ := newFixtureTrustedRepo(t)
+		enteredPrepare := make(chan struct{})
+		releasePrepare := make(chan struct{})
+		doneUpdate := make(chan error, 1)
+		prepareErr := errors.New("stop after prepare lock check")
+
+		go func() {
+			_, err := runUpdate(
+				context.Background(),
+				root,
+				"linux/arm64/v8",
+				func(
+					_ context.Context,
+					_, _ string,
+					_ *generatortrust.TrustRoot,
+					_ map[string][]byte,
+					_ bool,
+					_ func(context.Context, string, string) error,
+					_ func(preparedCandidate) error,
+				) error {
+					close(enteredPrepare)
+					<-releasePrepare
+					return prepareErr
+				},
+			)
+			doneUpdate <- err
+		}()
+
+		<-enteredPrepare
+
+		secondPrepareCalled := false
+		_, secondErr := runUpdate(
+			context.Background(),
+			root,
+			"linux/arm64/v8",
+			func(
+				_ context.Context,
+				_, _ string,
+				_ *generatortrust.TrustRoot,
+				_ map[string][]byte,
+				_ bool,
+				_ func(context.Context, string, string) error,
+				_ func(preparedCandidate) error,
+			) error {
+				secondPrepareCalled = true
+				return nil
+			},
+		)
+		if !errors.Is(secondErr, errLiveInstallTransaction) || secondPrepareCalled {
+			close(releasePrepare)
+			t.Fatalf("second runUpdate = %v (prepareCalled=%v), want %v without invoking prepare", secondErr, secondPrepareCalled, errLiveInstallTransaction)
+		}
+
+		if rollbackErr := rollbackInstall(root); !errors.Is(rollbackErr, errLiveInstallTransaction) {
+			close(releasePrepare)
+			t.Fatalf("rollbackInstall during runUpdate prepare = %v, want %v", rollbackErr, errLiveInstallTransaction)
+		}
+
+		if checkErr := checkNoActiveInstallTransaction(root); !errors.Is(checkErr, errLiveInstallTransaction) {
+			close(releasePrepare)
+			t.Fatalf("checkNoActiveInstallTransaction during runUpdate prepare = %v, want %v", checkErr, errLiveInstallTransaction)
+		}
+
+		close(releasePrepare)
+		if err := <-doneUpdate; !errors.Is(err, prepareErr) {
+			t.Fatalf("first runUpdate error = %v, want %v", err, prepareErr)
+		}
+	})
 }
