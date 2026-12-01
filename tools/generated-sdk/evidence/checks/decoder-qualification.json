@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "strict_object_count": 38,
+  "unknown_field_mutations": 38,
+  "trailing_json_mutations": 14,
+  "unqualified_mutations": 0,
+  "qualifications": [
+    {
+      "document_family": "requirements",
+      "object_family": "requirement-file",
+      "mutation": "unknown-field",
+      "mutation_sha256": "ef3732dac15f4b11aab6dbbfe86dcebde6dde973f0bc524594eb0ae4e15312bc",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "requirements",
+      "object_family": "requirement",
+      "mutation": "unknown-field",
+      "mutation_sha256": "6b35086e1c4b45e8975f33aad732094338344f3ddde1674f6d5814a0027876fc",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "semantic-deltas",
+      "object_family": "delta-file",
+      "mutation": "unknown-field",
+      "mutation_sha256": "995378df5da88e893d6c9ed541fff39436c888c6db791ed658271974cff42e73",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "semantic-deltas",
+      "object_family": "delta",
+      "mutation": "unknown-field",
+      "mutation_sha256": "1301e95ddf09a981fcb3e254374ff22d1c20e115112b3eeefba4252658a06a84",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "semantic-deltas",
+      "object_family": "evidence",
+      "mutation": "unknown-field",
+      "mutation_sha256": "666a6bd02ac63949c7b9068ef7a805759e881809999c289d86e5157565e68eaf",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "shared",
+      "object_family": "source-location",
+      "mutation": "unknown-field",
+      "mutation_sha256": "e3ffbf2c866bf411e8e85e0bb14278dbd10153bfd9e84fa9e3d21961c08f1e36",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "mapping-file",
+      "mutation": "unknown-field",
+      "mutation_sha256": "c790bf7c3506276686b54319b06e16ccd231cb4ba5cf9088eedf654059cfcb02",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "operation",
+      "mutation": "unknown-field",
+      "mutation_sha256": "6ff3bb7d9d73103f5580b9e5c770d067b580ed08df0c48baa7872146c4b3b68a",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "parameter",
+      "mutation": "unknown-field",
+      "mutation_sha256": "76e4600dac76ff11a0044458efbc22c9ab6d040062bcb3c830204c5f2a27685a",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "body",
+      "mutation": "unknown-field",
+      "mutation_sha256": "ed8a7dfc691f29fdc6dffccefb92357c96773ea9707870499e5bfe0cc88b7500",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "media",
+      "mutation": "unknown-field",
+      "mutation_sha256": "0400bb85a19123cb3f22aac6a0e9c8718a96eb8eca909846b8bcfaede770926e",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "header",
+      "mutation": "unknown-field",
+      "mutation_sha256": "6c5a8262bc90c8ccce47a7cb55beb53bcc10d7ba7459282c342417ad79d20981",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "response",
+      "mutation": "unknown-field",
+      "mutation_sha256": "02705b9ded5b2aea4c4f3e45f0c301cd62a41ae7a75469fdd06671b800b1c052",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "schema",
+      "mutation": "unknown-field",
+      "mutation_sha256": "b2cb70071d54cf4f9eab7d5f4c31d1c7fd629cb07441d4871091a86147466c8a",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "method-proof",
+      "mutation": "unknown-field",
+      "mutation_sha256": "b7f7d5d4c633aae3af84fe62f8e57d608974661eab543bd62a2a4d39fbf70a87",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "mapping-counts",
+      "mutation": "unknown-field",
+      "mutation_sha256": "cdbb3a356857e5d3ed272d4186df0319316e62941dd9229dc067af56f5c5f81f",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "openapi",
+      "object_family": "spec-document",
+      "mutation": "unknown-field",
+      "mutation_sha256": "ed6011485a75b7f1b56115b2a173d6e0a2f23c7c366a22a73cda1d0b3e8eabea",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "openapi",
+      "object_family": "spec-components",
+      "mutation": "unknown-field",
+      "mutation_sha256": "dc6e0d0dbbc047a5a1a267fa7f97b4e83d103052f762eb7295a8116f6899f623",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "request-fixture",
+      "object_family": "fixture-document",
+      "mutation": "unknown-field",
+      "mutation_sha256": "4115e585f65bc16d88a2fd0ad96965f26984c859099cd0fee55e68f17c028c3c",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "request-fixture",
+      "object_family": "fixture-request",
+      "mutation": "unknown-field",
+      "mutation_sha256": "a2f31fc7d0f9ed0154fde91dad26a4469ec879e322eda13bb1b97e365da2466f",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-registry",
+      "object_family": "registry-document",
+      "mutation": "unknown-field",
+      "mutation_sha256": "f3354995f6e4fa6701252530c15012dd66ee1c3f4207dca1581f8e299da93fc3",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-registry",
+      "object_family": "registry-entry",
+      "mutation": "unknown-field",
+      "mutation_sha256": "9905123b0fdd102a16804429091da0f59da73c3db57ffd39a9fd0fc8836e9124",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-cases",
+      "object_family": "case-manifest",
+      "mutation": "unknown-field",
+      "mutation_sha256": "82e66e03df1b4c1fd6f21b1dcd003cc964c9bb21bf36e270603268cca9c0c248",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-cases",
+      "object_family": "case-record",
+      "mutation": "unknown-field",
+      "mutation_sha256": "7f178ed42dd42dee458101276b7ad4f1cd91d7b9a9cfacd6d87a425f047204dc",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-results",
+      "object_family": "results-document",
+      "mutation": "unknown-field",
+      "mutation_sha256": "00cbc2d07abe37c345f03190300227fc0a5f342b2b1ba2a58c5941d3b8f1815b",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-results",
+      "object_family": "result-counts",
+      "mutation": "unknown-field",
+      "mutation_sha256": "13a948f32e75c93559062667cb73eaf1f32c4f90820f947e29b43b935ee4ccce",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-results",
+      "object_family": "integration-counts",
+      "mutation": "unknown-field",
+      "mutation_sha256": "218fdcaca99daecdde07737f2a7d298acac1c8e0a13d0c67a0be98209e15bedc",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-results",
+      "object_family": "total-counts",
+      "mutation": "unknown-field",
+      "mutation_sha256": "aaeacbb9931cbeb5a6d180e152ee551dafdee4dc2bf5cc0835c7a296c3cf81b7",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-results",
+      "object_family": "adr6-reachability-counts",
+      "mutation": "unknown-field",
+      "mutation_sha256": "49e89b471d7b86f6411a86c9574c3ee03e46c265e4d68eb333c9dad320a57f44",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-deltas",
+      "object_family": "delta-observation-document",
+      "mutation": "unknown-field",
+      "mutation_sha256": "f6d58c16fbf7f5798752c353b633e51f80b27904aa313de4efe15801548e6f16",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-deltas",
+      "object_family": "delta-observation-entry",
+      "mutation": "unknown-field",
+      "mutation_sha256": "bd455125ded9d33955024a950be83762b11a70ca2840eb4091936710f4a3e60a",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-mutations",
+      "object_family": "mutation-document",
+      "mutation": "unknown-field",
+      "mutation_sha256": "8b225d73653dab96dff14153ec671c7124960a401702663f447864b7117a994e",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-mutations",
+      "object_family": "mutation-result",
+      "mutation": "unknown-field",
+      "mutation_sha256": "81bde49affdc74ae349a6f471d7f73e74483c9f61a4ff0c26534a82f8faa378b",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "decoder-qualification",
+      "object_family": "decoder-report",
+      "mutation": "unknown-field",
+      "mutation_sha256": "deb86008b97c02ed299a2ac78bd4f1d9b415ad2886f749282114a4d9290f249b",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "decoder-qualification",
+      "object_family": "decoder-result",
+      "mutation": "unknown-field",
+      "mutation_sha256": "c50ab2422762841c4c6a99702e0d97eb38996e39f6eb2e510737405fc62a6dcc",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "publisher-qualification",
+      "object_family": "publisher-report",
+      "mutation": "unknown-field",
+      "mutation_sha256": "94d7b97b4b34bd3896d5b4dbb0396e4a21cb8c8ca217a8c27c8f57f0d82e384a",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "publisher-qualification",
+      "object_family": "transition-record",
+      "mutation": "unknown-field",
+      "mutation_sha256": "49cd8e709dd7288986f9beb5229797fb215da5c78b2cda5bd29c1f24d575b4b7",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "publication",
+      "object_family": "journal",
+      "mutation": "unknown-field",
+      "mutation_sha256": "1a5dafe2c0c2536084866dae82c0aa6500543503185fc53dafef75883f2682d3",
+      "detector": "json.Decoder.DisallowUnknownFields: wire_unknown_field",
+      "result": "rejected"
+    },
+    {
+      "document_family": "decoder-qualification",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "0e31a41fcecbd8db1867b89f8945d36fd18491b20619fb724b43a05550432afe",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "openapi",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "ac818423d6a498a4cb3a988adf8763b5be4f00e8207ab1f7fe62b81eae00b6c8",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "publication",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "31ce8a3dca20a081d6bc8ca8c8449cceb11b7e2677569e346fe85298352213af",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "publisher-qualification",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "7bf5a8efa127f52414d489325db09d4e8ab1fcccf1fdeffb153326a467f281b8",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "request-fixture",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "6706f0ecfc19f57454516cbfde95560b4ae0eb354446eb083b810e373d76c3f2",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "requirements",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "62550917ae9fa07f4d013783ffe7b8f3212498b0611baad050f85b6b703a2c60",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "semantic-deltas",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "13d8c960f4db34a9e18198b0ef1ddb1d0e893bc701223935989d8fd504df3e3a",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "shared",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "a5d96340544c6b066817d0623092180fe01118adef003908d2cf4ae18d5d77e0",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "spec-mapping",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "39e6516589e01dde62d06876337156db0def70b5b48b2a08f3a2b832a18adf5c",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-cases",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "5870ca8062e1f97d4b1c2289bb067c8c4e9bf1b15b989ec59b55d78b62866d20",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-deltas",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "0c585fe08b1d768697344344ba1d1e51500d5f5920baf80a2d04560f09000630",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-mutations",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "7a0676c7f9ddfb044794478b0824ec74ab1203088d91b43ebdea17ecb3e38233",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-registry",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "b0beac183ad7584ab24650f2f7a648f7a4bbcfb946a85d3244dbec14cf9a6be1",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    },
+    {
+      "document_family": "wire-results",
+      "object_family": "top-level",
+      "mutation": "trailing-json",
+      "mutation_sha256": "9580815a64a86a560b95661f1701c2b5d6e4b177b69e8a86ff3af3170bdef0b7",
+      "detector": "strict EOF check",
+      "result": "rejected"
+    }
+  ]
+}

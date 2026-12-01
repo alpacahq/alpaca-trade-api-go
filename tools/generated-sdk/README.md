@@ -10,8 +10,14 @@ The public `alpaca` and `marketdata` packages are not yet routed through `intern
 
 - `specs/`: canonical pinned OpenAPI documents, acquisition provenance, and the reviewed feature policy
 - `generator/`: generator trust root, configurations, templates, overlays, template deltas, fixture locks, and the pinned wrapper script
-- `evidence/`: canonical `generation.json` and `generated-source-manifest.json` attesting that `internal/generated` matches the pinned inputs
-- `go.mod` and `tooling/`: a separate Go module for trust, specification, template, deterministic generation, installation, and reviewed specification-adoption checks
+- `inventory/`: canonical `spec-to-generated.json` operation registry plus derived `generated-semantic-deltas.json` and `wire-semantic-requirements.json` inventories
+- `go.mod` and `wire/`: a local-only Go submodule (`replace => ../..`) that fences `wire/` and retained artifacts out of the published root Go module while running generated-client wire-fidelity, strict-decoder, publication, and mutation checks against `internal/generated/{trading,marketdata}`
+- `evidence/`: canonical `generation.json` and `generated-source-manifest.json` attesting that `internal/generated` matches the pinned inputs, plus `evidence/wire/` and `evidence/checks/` wire and mutation verification artifacts
+- `source-manifest.json`, `source_manifest.py`, and `registry_sync.py`: content-addressed manifest of `cmd/alpaca-generated-conformance` and `internal/generated/{trading,marketdata}` plus synchronization between the canonical and embedded operation registries
+- `QUALIFICATION.md` and `qualification-contract.json`: SDK capability contract and process-boundary discovery for external qualification
+- `tooling/go.mod` and `tooling/`: a separate zero-dependency Go module for trust, specification, template, deterministic generation, installation, operation-inventory, and reviewed specification-adoption checks
+
+At the repository root, `cmd/alpaca-generated-conformance` provides a loopback-only process boundary over `internal/generated/trading` and `internal/generated/marketdata` with an embedded byte-identical copy of `inventory/spec-to-generated.json`. Server-sent event (SSE) streaming operations in the pinned OpenAPI specifications are recorded as not applicable to unary REST generated-client execution under decision identifier `ADR6`.
 
 The trust root binds OpenAPI Generator 7.27.0, the generator JAR digest, digest-pinned Eclipse Temurin generator images and official Go behavior-test images for `linux/amd64` and `linux/arm64/v8`, Go toolchains, configurations, specifications, policy files, templates, fixture locks, overlays, and the pinned wrapper script. Unsupported host architectures and requested platforms fail closed.
 
@@ -19,7 +25,7 @@ The trust root binds OpenAPI Generator 7.27.0, the generator JAR digest, digest-
 
 This maintainer-only platform is available from a repository checkout and is intentionally excluded from the published root Go module. It is not a separately published module.
 
-Maintenance commands support Linux and macOS hosts on amd64 or arm64. They require Bash, Make, Go with toolchain selection enabled, Docker with a local Linux-container daemon, and sufficient cache space for both pinned Go toolchains, the generator JAR, and the selected generator and behavior-test images. Host Java is neither required nor executed.
+Maintenance commands support Linux and macOS hosts on amd64 or arm64. They require Bash, Make, Go with toolchain selection enabled, Python 3 (3.9+) for registry synchronization and source-manifest checks, Docker with a local Linux-container daemon, and sufficient cache space for both pinned Go toolchains, the generator JAR, and the selected generator and behavior-test images. Host Java is neither required nor executed.
 
 Pinned OpenAPI inputs are canonical JSON. YAML specifications are intentionally unsupported.
 
@@ -55,6 +61,10 @@ make generated-sdk-generator-trust-check
 make generated-sdk-template-check
 make generated-sdk-spec-check
 make generated-sdk-generation-check
+make generated-sdk-registry-check
+make generated-sdk-command-check
+make generated-sdk-wire-check
+make generated-sdk-source-manifest-check
 ```
 
 `make generated-sdk-generation-check` runs generator trust, pinned specification, and template policy preflights internally. It copies the verified generator inputs into an immutable temporary snapshot, mounts only that snapshot into the generator container, generates two complete temporary candidates, rejects symlinks and non-regular output entries, applies the reviewed post-processing and pinned Go 1.27.3 `gofmt` independently to both, and requires byte-identical raw and final trees. Host validation compiles (and never executes) both the candidate and the installed `./internal/generated/...` packages with both supported Go toolchains. Runtime policy tests execute only as an unprivileged user in the digest-pinned Go container with no network, a read-only filesystem, dropped capabilities, no-new-privileges, resource limits, a minimal environment, and only the temporary candidate mounted read-only. Finally, the check requires exact byte equality between the regenerated candidate and `internal/generated`, `tools/generated-sdk/evidence/generation.json`, and `tools/generated-sdk/evidence/generated-source-manifest.json`. Temporary workspaces are removed on success, failure, and graceful interruption.
@@ -86,6 +96,16 @@ If an update process is interrupted before completing, subsequent generation com
 ```bash
 make generated-sdk-generation-rollback
 ```
+
+After updating `internal/generated`, pinned specifications, `cmd/alpaca-generated-conformance`, or wire checks, refresh the derived registries, wire evidence, and source manifest in dependency order (all update targets refuse to run when `CI` is set):
+
+```bash
+make generated-sdk-registry-update
+make generated-sdk-wire-update
+make generated-sdk-source-manifest-update
+```
+
+`make generated-sdk-registry-check` regenerates `inventory/spec-to-generated.json`, `inventory/generated-semantic-deltas.json`, and `inventory/wire-semantic-requirements.json` in memory and verifies byte equality with `cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json` and its recorded digests. `make generated-sdk-command-check` builds and tests `cmd/alpaca-generated-conformance` offline, `make generated-sdk-wire-check` runs the wire-fidelity, strict-decoder, publication, and overlay-mutation checks against `evidence/wire/` and `evidence/checks/`, and `make generated-sdk-source-manifest-check` verifies `source-manifest.json` against `cmd/alpaca-generated-conformance` and `internal/generated/{trading,marketdata}`.
 
 ## Public specification review
 
@@ -198,4 +218,4 @@ The custom templates deliberately preserve unknown enum values and exact union J
 
 `generator/fixtures/template-fixture.mod` and `.sum` are inactive locks for the exact module files emitted by the pinned generator during focused template tests. They are not SDK runtime dependencies, are not discovered by root-module dependency automation, and must be reviewed manually with generator upgrades. Their nonstandard filenames prevent the fixture from becoming an active nested module in the checkout.
 
-Repository CI lints both the root module and `tools/generated-sdk/tooling` in the lint job and runs the native `linux/amd64` and `linux/arm64/v8` `generated-sdk` verification matrix (`make generated-sdk-tooling-check`, `make generated-sdk-generator-trust-check`, `make generated-sdk-template-check`, `make generated-sdk-spec-check`, and `make generated-sdk-generation-check`) with zero dirty worktree changes permitted. Ordinary `make lint`, root tests, and root builds continue to validate the root Go module independently of the standalone tooling module under `tools/generated-sdk/`.
+Repository CI lints the root module, `tools/generated-sdk/tooling`, and `tools/generated-sdk` (`./wire/...`) in the lint job, tests the root module and `./wire/...` under both Go `1.26.10` and `1.27.3` in the test job, and runs the native `linux/amd64` and `linux/arm64/v8` `generated-sdk` verification matrix (`make generated-sdk-tooling-check`, `make generated-sdk-generator-trust-check`, `make generated-sdk-template-check`, `make generated-sdk-spec-check`, `make generated-sdk-generation-check`, `make generated-sdk-registry-check`, `make generated-sdk-command-check`, `make generated-sdk-wire-check`, and `make generated-sdk-source-manifest-check`) with zero dirty worktree changes permitted. Ordinary `make lint`, root tests, and root builds validate the root Go module (including `cmd/alpaca-generated-conformance`) independently of `tools/generated-sdk/go.mod` (`wire/`) and `tools/generated-sdk/tooling/go.mod` (`tooling/`). When updating root `go.mod` or `go.sum` (including Dependabot updates), refresh `tools/generated-sdk/source-manifest.json` with `make generated-sdk-source-manifest-update` and verify `go -C tools/generated-sdk mod tidy` remains a no-op. Cross-version compatibility, raw generated-client qualification, paper A/B probes, and release-gate policy belong to an external qualification project documented in [`QUALIFICATION.md`](QUALIFICATION.md) and [`qualification-contract.json`](qualification-contract.json).
