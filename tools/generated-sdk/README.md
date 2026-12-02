@@ -10,7 +10,7 @@ The public `alpaca` and `marketdata` packages are not yet routed through `intern
 
 - `specs/`: canonical pinned OpenAPI documents, acquisition provenance, and the reviewed feature policy
 - `generator/`: generator trust root, configurations, templates, overlays, template deltas, fixture locks, and the pinned wrapper script
-- `evidence/`: canonical `generation.json` and `generated-source-manifest.json` attesting that `internal/generated` matches the pinned inputs and tooling
+- `evidence/`: canonical `generation.json` and `generated-source-manifest.json` attesting that `internal/generated` matches the pinned inputs
 - `go.mod` and `tooling/`: a separate Go module for trust, specification, template, deterministic generation, installation, and reviewed specification-adoption checks
 
 The trust root binds OpenAPI Generator 7.27.0, the generator JAR digest, digest-pinned Eclipse Temurin generator images and official Go behavior-test images for `linux/amd64` and `linux/arm64/v8`, Go toolchains, configurations, specifications, policy files, templates, fixture locks, overlays, and the pinned wrapper script. Unsupported host architectures and requested platforms fail closed.

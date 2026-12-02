@@ -1,3 +1,5 @@
+//go:build unix
+
 package main
 
 import (
@@ -57,7 +59,6 @@ type generationReport struct {
 	SchemaVersion          int      `json:"schema_version"`
 	SecondRawTreeSHA256    string   `json:"second_raw_tree_sha256"`
 	Status                 string   `json:"status"`
-	ToolingSHA256          string   `json:"tooling_sha256"`
 	TradingSpecSHA256      string   `json:"trading_spec_sha256"`
 	TrustRootSHA256        string   `json:"trust_root_sha256"`
 	TrustedContainers      []string `json:"trusted_containers"`
@@ -196,10 +197,6 @@ func buildGenerationReport(
 		return generationReport{}, errors.New("generator trust root changed or is non-canonical relative to verified snapshot")
 	}
 	trustRootDigest := digestBytes(trustRootBytes)
-	toolingHash, err := toolingDigest(repoRoot)
-	if err != nil {
-		return generationReport{}, err
-	}
 
 	return generationReport{
 		CompileStatus:          "pass",
@@ -218,7 +215,6 @@ func buildGenerationReport(
 		SchemaVersion:          1,
 		SecondRawTreeSHA256:    secondRaw,
 		Status:                 "pass",
-		ToolingSHA256:          toolingHash,
 		TradingSpecSHA256:      tradingSpec,
 		TrustRootSHA256:        trustRootDigest,
 		TrustedContainers:      containers,
@@ -260,96 +256,6 @@ func buildGeneratedSourceManifest(generatedRoot, reportSHA256 string) (generated
 		SchemaVersion:          1,
 		Status:                 "pass",
 	}, nil
-}
-
-func toolingDigest(repoRoot string) (string, error) {
-	files := map[string]string{}
-	const goModRel = "tools/generated-sdk/go.mod"
-	goModData, err := safetree.ReadRegular(filepath.Join(repoRoot, filepath.FromSlash(goModRel)))
-	if err != nil {
-		return "", err
-	}
-	files[goModRel] = digestBytes(goModData)
-
-	const goSumRel = "tools/generated-sdk/go.sum"
-	goSumPath := filepath.Join(repoRoot, filepath.FromSlash(goSumRel))
-	if _, statErr := os.Lstat(goSumPath); statErr == nil {
-		goSumData, readErr := safetree.ReadRegular(goSumPath)
-		if readErr != nil {
-			return "", readErr
-		}
-		files[goSumRel] = digestBytes(goSumData)
-	} else if !os.IsNotExist(statErr) {
-		return "", statErr
-	}
-
-	toolingDir := filepath.Join(repoRoot, "tools", "generated-sdk", "tooling")
-	toolingFiles, err := toolingInputDigests(toolingDir)
-	if err != nil {
-		return "", err
-	}
-	for relative, digest := range toolingFiles {
-		files["tools/generated-sdk/tooling/"+relative] = digest
-	}
-	return digestManifest(files), nil
-}
-
-func toolingInputDigests(toolingDir string) (map[string]string, error) {
-	info, err := os.Lstat(toolingDir)
-	if err != nil {
-		return nil, err
-	}
-	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		return nil, fmt.Errorf("%s is not a contained directory", toolingDir)
-	}
-	digests := map[string]string{}
-	goFileCount := 0
-	walkErr := filepath.WalkDir(toolingDir, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		relative, err := filepath.Rel(toolingDir, path)
-		if err != nil {
-			return err
-		}
-		if relative == "." {
-			return nil
-		}
-		slashRel := filepath.ToSlash(relative)
-		base := entry.Name()
-		if slashRel != ".golangci.yml" && (base == "vendor" || strings.HasPrefix(base, ".")) {
-			if entry.IsDir() {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		if entry.Type()&os.ModeSymlink != 0 {
-			return fmt.Errorf("symlink not permitted in generated SDK tooling: %s", slashRel)
-		}
-		if entry.IsDir() {
-			return nil
-		}
-		isGoSource := !strings.HasPrefix(base, ".") && filepath.Ext(base) == ".go"
-		if !isGoSource && slashRel != ".golangci.yml" {
-			return nil
-		}
-		data, err := safetree.ReadRegular(path)
-		if err != nil {
-			return err
-		}
-		if isGoSource {
-			goFileCount++
-		}
-		digests[slashRel] = digestBytes(data)
-		return nil
-	})
-	if walkErr != nil {
-		return nil, walkErr
-	}
-	if goFileCount == 0 {
-		return nil, errors.New("generated SDK tooling directory contains no Go source files")
-	}
-	return digests, nil
 }
 
 func digestManifest(files map[string]string) string {

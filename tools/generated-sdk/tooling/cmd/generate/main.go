@@ -1,3 +1,5 @@
+//go:build unix
+
 package main
 
 import (
@@ -992,9 +994,6 @@ func gofmtBinaryForToolchain(ctx context.Context, version string) (string, error
 		return "", fmt.Errorf("go %s GOROOT is not absolute: %q", version, goRoot)
 	}
 	gofmtCommand := filepath.Join(goRoot, "bin", "gofmt")
-	if runtime.GOOS == "windows" {
-		gofmtCommand += ".exe"
-	}
 	info, err := os.Stat(gofmtCommand)
 	if err != nil {
 		return "", fmt.Errorf("resolve Go %s gofmt binary: %w", version, err)
@@ -1340,9 +1339,6 @@ func goBinaryForToolchain(ctx context.Context, version string) (string, error) {
 			"bin",
 			"go",
 		)
-	}
-	if runtime.GOOS == "windows" {
-		goCommand += ".exe"
 	}
 	info, err := os.Stat(goCommand)
 	if err != nil {

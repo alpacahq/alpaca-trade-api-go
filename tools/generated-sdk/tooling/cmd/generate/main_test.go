@@ -1,3 +1,5 @@
+//go:build unix
+
 package main
 
 import (
@@ -1172,9 +1174,9 @@ func TestGenerationEvidenceIsCanonicalDeterministicAndPlatformIndependent(t *tes
 	if err := json.Unmarshal(reportBytes, &reportMap); err != nil {
 		t.Fatal(err)
 	}
-	for _, forbiddenKey := range []string{"platform", "host", "timestamp", "generated_at"} {
+	for _, forbiddenKey := range []string{"platform", "host", "timestamp", "generated_at", "tooling_sha256"} {
 		if _, exists := reportMap[forbiddenKey]; exists {
-			t.Fatalf("generation.json unexpectedly contains host/time-dependent field %q", forbiddenKey)
+			t.Fatalf("generation.json unexpectedly contains excluded field %q", forbiddenKey)
 		}
 	}
 	var decodedReport generationReport
@@ -1192,7 +1194,7 @@ func TestGenerationEvidenceIsCanonicalDeterministicAndPlatformIndependent(t *tes
 		t.Fatalf("generation_report_sha256 mismatch")
 	}
 
-	// Mutating .cache does not change tooling_sha256, but mutating tooling Go source does.
+	// Mutating local caches, tooling configs, or tooling Go sources does not perturb generation evidence.
 	writeRepoFile("tools/generated-sdk/.cache/ignored.jar", "different-cache-bytes")
 	writeRepoFile("tools/generated-sdk/tooling/coverage.out", "mode: set\n")
 	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/generate.test", "compiled-test-binary")
@@ -1200,28 +1202,15 @@ func TestGenerationEvidenceIsCanonicalDeterministicAndPlatformIndependent(t *tes
 	writeRepoFile("tools/generated-sdk/tooling/.DS_Store", "finder-metadata")
 	writeRepoFile("tools/generated-sdk/tooling/.vscode/settings.json", "{}\n")
 	writeRepoFile("tools/generated-sdk/tooling/vendor/example.com/pkg/pkg.go", "package pkg\n")
+	writeRepoFile("tools/generated-sdk/tooling/.golangci.yml", "version: \"2\"\n")
+	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/main.go", "package main\n// changed\n")
+	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/main_test.go", "package main\n// test changed\n")
 	reportBytes2, _, err := buildGenerationEvidence(root, candidate, trust, rawHash, rawHash, finalHash, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(reportBytes, reportBytes2) {
-		t.Fatal("generation.json changed when untracked cache or ignored tooling artifacts changed")
-	}
-	writeRepoFile("tools/generated-sdk/tooling/.golangci.yml", "version: \"2\"\n")
-	reportBytesLint, _, err := buildGenerationEvidence(root, candidate, trust, rawHash, rawHash, finalHash, 2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if bytes.Equal(reportBytes, reportBytesLint) {
-		t.Fatal("generation.json tooling_sha256 did not change when .golangci.yml changed")
-	}
-	writeRepoFile("tools/generated-sdk/tooling/cmd/generate/main.go", "package main\n// changed\n")
-	reportBytes3, _, err := buildGenerationEvidence(root, candidate, trust, rawHash, rawHash, finalHash, 2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if bytes.Equal(reportBytes, reportBytes3) {
-		t.Fatal("generation.json tooling_sha256 did not change when tooling source changed")
+		t.Fatal("generation.json changed when untracked cache or tooling files changed")
 	}
 
 	// Concurrent TOCTOU input or trust-root mutation relative to the verified snapshot fails closed.
@@ -1486,18 +1475,49 @@ func TestVerifyTrackedArtifacts(t *testing.T) {
 		}
 	})
 
-	t.Run("stale tooling_sha256 fails closed", func(t *testing.T) {
+	t.Run("tooling source edits do not invalidate tracked generation evidence", func(t *testing.T) {
 		t.Parallel()
 		root := setupValid(t)
-		if err := os.WriteFile(
-			filepath.Join(root, "tools/generated-sdk/tooling/cmd/generate/main.go"),
-			[]byte("package main\n// edited after generation\n"),
-			0o644,
-		); err != nil {
+		for _, rel := range []string{
+			"tools/generated-sdk/tooling/cmd/generate/main.go",
+			"tools/generated-sdk/tooling/cmd/generate/main_test.go",
+			"tools/generated-sdk/tooling/.golangci.yml",
+		} {
+			target := filepath.Join(root, filepath.FromSlash(rel))
+			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(target, []byte("// edited after generation\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := verifyTrackedArtifacts(context.Background(), root, false, noopCompile); err != nil {
+			t.Fatalf("verifyTrackedArtifacts rejected non-output tooling edits: %v", err)
+		}
+	})
+
+	t.Run("stale generation report digest fails closed", func(t *testing.T) {
+		t.Parallel()
+		root := setupValid(t)
+		reportPath := filepath.Join(root, filepath.FromSlash(generationReportRelPath))
+		data, err := os.ReadFile(reportPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var report generationReport
+		if err := spec.DecodeStrict(data, &report); err != nil {
+			t.Fatal(err)
+		}
+		report.OverlaySHA256 = strings.Repeat("f", 64)
+		tampered, err := spec.Canonical(report)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(reportPath, tampered, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := verifyTrackedArtifacts(context.Background(), root, false, noopCompile); err == nil {
-			t.Fatal("verifyTrackedArtifacts unexpectedly accepted stale tooling_sha256")
+			t.Fatal("verifyTrackedArtifacts unexpectedly accepted tampered generation report")
 		}
 	})
 
