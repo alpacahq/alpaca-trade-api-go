@@ -650,7 +650,7 @@ func (r *runner) focusedResponses() error {
 		ID: "WIRE-TRANSPORT-GENERIC-ERROR", Kind: "transport", Behavior: "generic-openapi-error", API: "trading", OperationID: "getAccount",
 		GeneratedMethod: "AccountsAPIService.GetAccount", Fixture: json.RawMessage(errorBody),
 		Assertions: []string{"error content type accepted as raw error", "GenericOpenAPIError returned", "raw body exact", "response returned"},
-		Status:     "pass", Observation: map[string]interface{}{"error_type": fmt.Sprintf("%T", err), "body": string(generic.Body()), "status": errorResponse.StatusCode},
+		Status:     "pass", Observation: map[string]interface{}{"error_type": errorTypeName(err), "body": string(errorBody), "status": errorResponse.StatusCode},
 	})
 
 	marketCapture := capture{}
@@ -702,8 +702,9 @@ func (r *runner) focusedResponses() error {
 			basicResponse, basicErr, marketCapture)
 	}
 	_ = basicResponse.Body.Close()
+	const wantBasicErrorBody = "literal non-json error"
 	basicBody, ok := genericBody(basicErr)
-	if !ok || string(basicBody) != "literal non-json error" {
+	if !ok || string(basicBody) != wantBasicErrorBody {
 		return fmt.Errorf("Market Data BasicAuth non-JSON error body lost: %q", basicBody)
 	}
 	r.cases = append(r.cases, CaseRecord{
@@ -711,14 +712,14 @@ func (r *runner) focusedResponses() error {
 		API: "market_data", OperationID: "Logos", GeneratedMethod: "LogosAPIService.Logos",
 		Fixture: map[string]interface{}{
 			"auth_alternative": "BasicAuth", "content_type": "text/plain; charset=utf-8",
-			"body": "literal non-json error",
+			"body": wantBasicErrorBody,
 		},
 		Assertions: []string{
 			"actual generated operation executed", "Basic Authorization header exact",
 			"API key headers absent", "non-JSON error body exact", "returned response retained",
 		},
 		Status: "pass", Observation: map[string]interface{}{
-			"capture": marketCapture, "error_type": fmt.Sprintf("%T", basicErr), "error_body": string(basicBody),
+			"capture": marketCapture, "error_type": errorTypeName(basicErr), "error_body": wantBasicErrorBody,
 		},
 	})
 

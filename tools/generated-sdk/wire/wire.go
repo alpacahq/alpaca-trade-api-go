@@ -304,9 +304,24 @@ func assertResponseMedia(response *http.Response, expected string) error {
 
 func assertResponseBody(actual, expected []byte) error {
 	if !bytes.Equal(actual, expected) {
-		return fmt.Errorf("response body mismatch: got_sha256=%s want_sha256=%s", digest(actual), digest(expected))
+		return fmt.Errorf("response body mismatch: got_len=%d want_sha256=%s", len(actual), digest(expected))
 	}
 	return nil
+}
+
+func errorTypeName(err error) string {
+	if err == nil {
+		return "<nil>"
+	}
+	var tradingErr *trading.GenericOpenAPIError
+	if errors.As(err, &tradingErr) {
+		return "*trading.GenericOpenAPIError"
+	}
+	var marketErr *marketdata.GenericOpenAPIError
+	if errors.As(err, &marketErr) {
+		return "*marketdata.GenericOpenAPIError"
+	}
+	return "unexpected-error-type"
 }
 
 func assertExactStringSet(label string, actual, expected []string) error {

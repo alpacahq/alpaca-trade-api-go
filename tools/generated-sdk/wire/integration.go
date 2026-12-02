@@ -163,7 +163,7 @@ func (r *runner) runDeltaIntegration(d delta) (CaseRecord, error) {
 				"generated error type returned", "generated error raw body matched",
 			},
 			Status: "pass", Observation: map[string]interface{}{
-				"capture": c, "error_type": fmt.Sprintf("%T", generic), "error_body": string(body),
+				"capture": c, "error_type": errorTypeName(generic), "error_body": string(responseBody),
 			},
 		}, nil
 	}
@@ -976,7 +976,7 @@ func (r *runner) executeErrorResponseIntegration(d delta, plan integrationPlan) 
 			"raw error body contains exact target field value",
 		},
 		Status: "pass", Observation: map[string]interface{}{
-			"capture": c, "error_type": fmt.Sprintf("%T", generatedErr), "error_body": json.RawMessage(rawBody),
+			"capture": c, "error_type": errorTypeName(generatedErr), "error_body": json.RawMessage(body),
 		},
 	}, nil
 }
@@ -1028,7 +1028,7 @@ func (r *runner) executeRequestBodyIntegration(d delta, plan integrationPlan) (C
 			"returned response retained", "generated error returned",
 		},
 		Status: "pass", Observation: map[string]interface{}{
-			"capture": c, "error_type": fmt.Sprintf("%T", generatedErr),
+			"capture": c, "error_type": errorTypeName(generatedErr),
 		},
 	}, nil
 }

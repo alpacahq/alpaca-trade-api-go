@@ -258,7 +258,7 @@
       "status": "killed",
       "detector": "response body mismatch",
       "applied_input_sha256": "c4da1be22406c2575641e30c735c72ec13d72ae5ce578da83c07d4bdbf5d38a0",
-      "reason": "response body mismatch: got_sha256=c4da1be22406c2575641e30c735c72ec13d72ae5ce578da83c07d4bdbf5d38a0 want_sha256=4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+      "reason": "response body mismatch: got_len=16 want_sha256=4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
     },
     {
       "id": "WIRE-ORACLE-CASE-ID",
