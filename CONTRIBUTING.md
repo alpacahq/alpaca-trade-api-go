@@ -93,21 +93,24 @@ After running `make generate`, inspect the diff and commit expected generated ch
 
 ## Generated and hand-written code
 
-The currently installed SDK clients, requests, responses, streaming behavior, and public API are hand-written Go. Repository checkouts also contain a candidate-only [Trading and Market Data generator platform](https://github.com/alpacahq/alpaca-trade-api-go/blob/master/tools/generated-sdk/README.md), but it is excluded from the published root Go module and does not install generated client source or change public routing. [easyjson](https://github.com/mailru/easyjson) remains the only generator used by the installed SDK source.
+The public SDK clients, requests, responses, streaming behavior, and API under `alpaca/` and `marketdata/` remain hand-written Go. The repository also contains generated internal OpenAPI client packages under `internal/generated/` together with canonical generation evidence under `tools/generated-sdk/evidence/`, maintained by the standalone [Trading and Market Data generator platform](https://github.com/alpacahq/alpaca-trade-api-go/blob/master/tools/generated-sdk/README.md) (excluded from the published root Go module). Public SDK packages are not yet routed through `internal/generated/`.
 
 Do not edit these generated files directly:
 
 - `alpaca/entities_easyjson.go`
 - `marketdata/entities_easyjson.go`
 - `marketdata/stream/entities_easyjson.go`
+- `internal/generated/**`
+- `tools/generated-sdk/evidence/generation.json`
+- `tools/generated-sdk/evidence/generated-source-manifest.json`
 
-Edit the corresponding `entities.go` source and regenerate the output:
+For easyjson outputs, edit the corresponding `entities.go` source and regenerate the output:
 
 ```bash
 make generate
 ```
 
-Commit the regenerated files when they change. Generated output should be reproducible from the hand-written source.
+For generated internal OpenAPI packages, update the reviewed generator inputs and regenerate them locally using `make generated-sdk-generation-update`, then verify with `make generated-sdk-generation-check`. Commit regenerated files when they change. Generated output should be reproducible from the checked-in inputs.
 
 ## Documentation
 

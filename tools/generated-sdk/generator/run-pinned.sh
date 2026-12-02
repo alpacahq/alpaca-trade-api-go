@@ -2,12 +2,18 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $0 <linux/amd64|linux/arm64/v8>" >&2
+  echo "usage: $0 <candidate|check|update> <linux/amd64|linux/arm64/v8>" >&2
   exit 2
 }
 
-[[ $# -eq 1 ]] || usage
-platform=$1
+[[ $# -eq 2 ]] || usage
+mode=$1
+platform=$2
+
+case "$mode" in
+  candidate|check|update) ;;
+  *) usage ;;
+esac
 
 case "$platform" in
   linux/amd64|linux/arm64/v8) ;;
@@ -23,4 +29,4 @@ tool() {
     "$go_root/bin/go" -C "$repo_root/tools/generated-sdk/tooling" "$@"
 }
 
-tool run ./cmd/generate -platform "$platform" -repo-root "$repo_root"
+tool run ./cmd/generate -mode "$mode" -platform "$platform" -repo-root "$repo_root"

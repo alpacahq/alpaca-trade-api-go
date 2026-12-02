@@ -1,18 +1,19 @@
 # Generated SDK generator platform
 
-This directory contains pinned inputs and standalone tooling for reproducible Trading and Market Data client generation. It is the foundation for transitioning the internal Trading and Market Data REST implementations to OpenAPI-generated packages behind the existing v3 public facade. Landing the platform first lets maintainers review generator determinism, trust boundaries, and v3 compatibility rules separately from generated client source.
+This directory contains pinned inputs, canonical generation evidence, and standalone tooling for reproducible Trading and Market Data client generation. It maintains the generated internal packages under `internal/generated/trading` and `internal/generated/marketdata` for transitioning the internal Trading and Market Data REST implementations behind the existing v3 public facade.
 
 These assets are SDK-owned because stock OpenAPI Generator output against raw public specs cannot be used directly in Go without breaking v3 behavior: stock Go templates reject unknown future enum values, misdecode Alpaca union payloads, lose float64 precision, and log authentication headers in debug mode, while published documentation specs evolve without Go-level semver guarantees. Keeping the templates, compatibility overlays, and verification tooling in this repository makes generator changes reviewable beside the public contract they preserve.
 
-The candidate check currently generates and compiles clients only in temporary directories. It does not install generated source or change public SDK routing.
+The public `alpaca` and `marketdata` packages are not yet routed through `internal/generated` and continue to use their hand-written implementations until follow-up facade cutover changes land.
 
 ## Contents
 
 - `specs/`: canonical pinned OpenAPI documents, acquisition provenance, and the reviewed feature policy
-- `generator/`: generator trust root, configurations, templates, overlays, template deltas, fixture locks, and the candidate wrapper
-- `go.mod` and `tooling/`: a separate Go module for trust, specification, template, deterministic candidate, and reviewed specification-adoption checks
+- `generator/`: generator trust root, configurations, templates, overlays, template deltas, fixture locks, and the pinned wrapper script
+- `evidence/`: canonical `generation.json` and `generated-source-manifest.json` attesting that `internal/generated` matches the pinned inputs
+- `go.mod` and `tooling/`: a separate Go module for trust, specification, template, deterministic generation, installation, and reviewed specification-adoption checks
 
-The trust root binds OpenAPI Generator 7.27.0, the generator JAR digest, digest-pinned Eclipse Temurin generator images and official Go behavior-test images for `linux/amd64` and `linux/arm64/v8`, Go toolchains, configurations, specifications, policy files, templates, fixture locks, overlays, and the candidate wrapper. Unsupported host architectures and requested platforms fail closed.
+The trust root binds OpenAPI Generator 7.27.0, the generator JAR digest, digest-pinned Eclipse Temurin generator images and official Go behavior-test images for `linux/amd64` and `linux/arm64/v8`, Go toolchains, configurations, specifications, policy files, templates, fixture locks, overlays, and the pinned wrapper script. Unsupported host architectures and requested platforms fail closed.
 
 ## Prerequisites and support
 
@@ -45,7 +46,7 @@ make generated-sdk-tooling-check
 make generated-sdk-tooling-lint
 ```
 
-`make generated-sdk-tooling-check` runs the standalone tooling tests, `go vet`, tracked trust-root and template-artifact verification (`generatortrust -mode check-tracked`), and pinned specification verification offline.
+`make generated-sdk-tooling-check` runs the standalone tooling tests, `go vet`, tracked trust-root and template-artifact verification (`generatortrust -mode check-tracked`), pinned specification verification, and tracked `internal/generated` and `tools/generated-sdk/evidence` consistency verification (`generate -mode check-tracked`) offline.
 
 After bootstrap, these full checks run with module downloads disabled. Containerized generation also runs with networking disabled:
 
@@ -53,10 +54,38 @@ After bootstrap, these full checks run with module downloads disabled. Container
 make generated-sdk-generator-trust-check
 make generated-sdk-template-check
 make generated-sdk-spec-check
+make generated-sdk-generation-check
+```
+
+`make generated-sdk-generation-check` runs generator trust, pinned specification, and template policy preflights internally. It copies the verified generator inputs into an immutable temporary snapshot, mounts only that snapshot into the generator container, generates two complete temporary candidates, rejects symlinks and non-regular output entries, applies the reviewed post-processing and pinned Go 1.27.3 `gofmt` independently to both, and requires byte-identical raw and final trees. Host validation compiles (and never executes) both the candidate and the installed `./internal/generated/...` packages with both supported Go toolchains. Runtime policy tests execute only as an unprivileged user in the digest-pinned Go container with no network, a read-only filesystem, dropped capabilities, no-new-privileges, resource limits, a minimal environment, and only the temporary candidate mounted read-only. Finally, the check requires exact byte equality between the regenerated candidate and `internal/generated`, `tools/generated-sdk/evidence/generation.json`, and `tools/generated-sdk/evidence/generated-source-manifest.json`. Temporary workspaces are removed on success, failure, and graceful interruption.
+
+To verify the installed packages across both pinned container platforms when local Docker supports both:
+
+```bash
+make generated-sdk-generation-check-all
+```
+
+To run the isolated candidate build without reading or modifying `internal/generated` or `tools/generated-sdk/evidence`:
+
+```bash
 make generated-sdk-generation-candidate-check
 ```
 
-Candidate generation runs generator trust, pinned specification, and template policy preflights internally. It copies the verified generator inputs into an immutable temporary snapshot, mounts only that snapshot into the generator container, generates two complete temporary candidates, rejects symlinks and non-regular output entries, applies the reviewed post-processing independently to both, and requires byte-identical raw and final trees. Host validation compiles but never executes generated packages with both supported Go toolchains. Runtime policy tests execute only as an unprivileged user in the digest-pinned Go container with no network, a read-only filesystem, dropped capabilities, no-new-privileges, resource limits, a minimal environment, and only the temporary candidate mounted read-only. Temporary candidates are removed on success, failure, and graceful interruption.
+## Updating installed generated packages
+
+Never edit files under `internal/generated` or `tools/generated-sdk/evidence` by hand. After reviewing changes to pinned inputs, templates, or post-processing, regenerate and install them locally:
+
+```bash
+make generated-sdk-generation-update
+```
+
+`make generated-sdk-generation-update` refuses to run when `CI` is set. It performs the full deterministic generation, host dual-toolchain candidate compilation, and containerized behavior tests first, then stages `internal/generated`, `tools/generated-sdk/evidence/generation.json`, and `tools/generated-sdk/evidence/generated-source-manifest.json` under a journaled transaction in `tools/generated-sdk/.transactions`, swaps them into place, and verifies `./internal/generated/...` builds under both pinned Go toolchains before committing. Any ordinary failure rolls back automatically and restores the previous files (or removes newly created parent directories on first install).
+
+If an update process is interrupted before completing, subsequent generation commands refuse to run until recovery:
+
+```bash
+make generated-sdk-generation-rollback
+```
 
 ## Public specification review
 
@@ -74,7 +103,7 @@ Specification drift is a review signal, not an automatic update. Review upstream
 
 Specification adoption follows an acquire, review, finalize, and adopt lifecycle. It is modeled after the explicit additive and breaking adoption workflow used by Alpaca's Java SDK and the temporary deterministic generation used by Alpaca's Python SDK. Go retains digest-pinned generator artifacts, network-disabled generation, complete two-run determinism, and sandboxed generated-code behavior tests.
 
-The lifecycle remains candidate-only. It does not install generated source, change public SDK routing, stage or commit files, modify release policy, or approve a release.
+The specification adoption lifecycle itself updates only the pinned generator inputs and validates them via candidate generation. After adopting reviewed specification inputs, run `make generated-sdk-generation-update` to refresh `internal/generated` and `tools/generated-sdk/evidence`. Specification adoption does not stage or commit files, modify release policy, or approve a release.
 
 ### 1. Acquire and analyze
 
@@ -138,7 +167,7 @@ If a process is interrupted, new adoption attempts refuse to proceed until recov
 make generated-sdk-spec-update-rollback
 ```
 
-The adoption command does not run Git commands. Inspect and stage resulting input changes separately.
+The adoption command updates only the pinned generator inputs and does not run Git commands. Run `make generated-sdk-generation-update` and `make generated-sdk-generation-check` next to refresh and verify `internal/generated` and `tools/generated-sdk/evidence`, then inspect and stage the resulting changes separately.
 
 ## Other reviewed input updates
 
@@ -163,10 +192,10 @@ Updates must be separate reviewed changes:
 1. Use the specification adoption workflow above for public specification changes.
 2. For generator upgrades, review the JAR and container identities, stock templates, custom template deltas, fixture dependency graph, configurations, and post-processing matches together.
 3. Keep generator, container, toolchain, configuration, template, fixture, wrapper, path, and schema policy anchored in code. Only specification, provenance, feature-policy, and explicitly reviewed overlay digests rotate through the adoption workflow.
-4. Bootstrap the reviewed dependencies, run every offline check, run the candidate check twice, and confirm that the repository worktree is unchanged.
+4. Bootstrap the reviewed dependencies, run `make generated-sdk-generation-update` when generated output changes, and verify every offline check including `make generated-sdk-generation-check` leaves the repository worktree clean.
 
 The custom templates deliberately preserve unknown enum values and exact union JSON while applying required-field and discriminator policies. `generator/template-deltas.json` records each reviewed deviation from the pinned stock templates. Exact source post-processing fails closed when an upstream generator change no longer matches. Containerized generated-code tests exercise credential and body redaction, float64 formatting, unknown non-FILL activity fallback, and the template response-decoding policies.
 
 `generator/fixtures/template-fixture.mod` and `.sum` are inactive locks for the exact module files emitted by the pinned generator during focused template tests. They are not SDK runtime dependencies, are not discovered by root-module dependency automation, and must be reviewed manually with generator upgrades. Their nonstandard filenames prevent the fixture from becoming an active nested module in the checkout.
 
-Until dedicated generated-SDK CI is introduced, changes under this directory require `make generated-sdk-tooling-check`, `make generated-sdk-tooling-lint`, and the full bootstrapped offline validation sequence above. Ordinary `make lint`, root tests, root builds, and the installed SDK release lifecycle remain independent of this standalone module.
+Repository CI lints both the root module and `tools/generated-sdk/tooling` in the lint job and runs the native `linux/amd64` and `linux/arm64/v8` `generated-sdk` verification matrix (`make generated-sdk-tooling-check`, `make generated-sdk-generator-trust-check`, `make generated-sdk-template-check`, `make generated-sdk-spec-check`, and `make generated-sdk-generation-check`) with zero dirty worktree changes permitted. Ordinary `make lint`, root tests, and root builds continue to validate the root Go module independently of the standalone tooling module under `tools/generated-sdk/`.

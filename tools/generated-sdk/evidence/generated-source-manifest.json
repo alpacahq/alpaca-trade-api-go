@@ -1,0 +1,1614 @@
+{
+  "files": [
+    {
+      "path": "internal/generated/marketdata/api_corporate_actions.go",
+      "sha256": "faa80ec282c5e7eb7a6dd02b11642fd23db5c96d6fcbc68083fdce22f68d303a",
+      "size": 19555
+    },
+    {
+      "path": "internal/generated/marketdata/api_crypto.go",
+      "sha256": "534009df352f97aa747cf02825debfd821dfd84b105c6a54b9b66bbf49b43271",
+      "size": 45869
+    },
+    {
+      "path": "internal/generated/marketdata/api_fixed_income.go",
+      "sha256": "3b5a8588373643b974597eb44145fbb1f703a7b6d90d8ca84677f84ec5d0e713",
+      "size": 10042
+    },
+    {
+      "path": "internal/generated/marketdata/api_logos.go",
+      "sha256": "f4abd18f92918b08892a084e00ddcf2f949922363a9883892606a7c52ae2bf02",
+      "size": 5095
+    },
+    {
+      "path": "internal/generated/marketdata/api_news.go",
+      "sha256": "074309f91d03ec2c9db4baf4239f7dcf9261e77ed233b63fd17c5fb81b004ea1",
+      "size": 7384
+    },
+    {
+      "path": "internal/generated/marketdata/api_option.go",
+      "sha256": "c9cee9b0e1dae227d7effe1cfa445062430cbd126d74de882fcd1ca602f9a6bd",
+      "size": 49518
+    },
+    {
+      "path": "internal/generated/marketdata/api_screener.go",
+      "sha256": "b302aac24fab1fcc804d0322c5818a76ff0b593e55f0683c6c493ec91e47ed77",
+      "size": 10308
+    },
+    {
+      "path": "internal/generated/marketdata/api_stock.go",
+      "sha256": "edaba6bd4216ce0f90068e295a4e3acc5e382ad9b0e46c4dfac4228e7d6f518a",
+      "size": 126809
+    },
+    {
+      "path": "internal/generated/marketdata/client.go",
+      "sha256": "1b8d862940ffebd69133dfcb806c2e065e99449dd98503601ad2683225c50efc",
+      "size": 19756
+    },
+    {
+      "path": "internal/generated/marketdata/configuration.go",
+      "sha256": "b827259ba43dffde4205f1e9b9234366a843908ec803cd5b0963f3ea9ec89f7b",
+      "size": 7142
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_base.go",
+      "sha256": "24d856e0f25597fad3aa46e58c8831461fa2069fae73b3d92414454ebcecc90c",
+      "size": 5004
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_capital_gains_distribution.go",
+      "sha256": "a3f8f8c19344e38cef0d2912849a2c9f1b7d430bc6f3e61ea771ba8e8987f593",
+      "size": 15318
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+      "sha256": "ddde7edde46b1f0f434d4a003efc7154c02566bf4ed6ebe55fcb0e509ef3c225",
+      "size": 17618
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_cash_merger.go",
+      "sha256": "3f1f81692f48fe0f637ae42bba70ec2d244bd943ef8cdbe2ddc7ac1ad717d519",
+      "size": 15700
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+      "sha256": "8125e162722abc906f07c3c4f163d62f7afd8942b5a2bb62748ff936bb812647",
+      "size": 18072
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_forward_split.go",
+      "sha256": "6513c33bbcf601a170d8198cf453ba9833f3101374dc095caeda18e09e53aa26",
+      "size": 14838
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_name_change.go",
+      "sha256": "afe2b0a51163ff8a1c7f2e933232d7ffcf9bb19274dd0fb5de61fb417ceb163a",
+      "size": 11458
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_redemption.go",
+      "sha256": "e63ece0349f25a515e8c2eda795509d825f9dafea1f05f86111223a9ae9c7dcc",
+      "size": 10553
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_reorganization.go",
+      "sha256": "3a66d54866aa39e62c9caf2d1cf0b6d1a660d557c2b2a5c04f8842e94f63a55c",
+      "size": 13819
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_reorganization_stock_movement.go",
+      "sha256": "22593ead772ff0e7015b674c0b4b94090c778808f3d7228dbd0c0967fb04a4ca",
+      "size": 7793
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_reverse_split.go",
+      "sha256": "b32716665950f7bbf68f494d09b9bcbe0f7085b97aaa2f85fe42245c4c0bdcdd",
+      "size": 16651
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_rights_distribution.go",
+      "sha256": "eae30fdb11596318dd522b9bcb0a2e1614a85e68872727cc97d20aeab6cdb897",
+      "size": 17080
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_spin_off.go",
+      "sha256": "f1c06c98325d08635aa694643464e20d57862d3e9c3bb5a30d0dc3d700069895",
+      "size": 17552
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_stock_and_cash_merger.go",
+      "sha256": "f0dc3bd7f8b07381a08060d24253f2d8f995d0ab1ed4c11ec6df1e06826498d6",
+      "size": 17465
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_stock_dividend.go",
+      "sha256": "ca73b718e8adee1cdcb015e214c6acd51c68d6530084893a29d34a262c989b01",
+      "size": 12702
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_stock_merger.go",
+      "sha256": "cc32b076778b005157870d48f7e9c6ab61834a00d8d3b9a3e4da27bea09ed650",
+      "size": 16037
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_unit_split.go",
+      "sha256": "4e97b5db07da450bbc2a470a747d8862b37a84a46e6451bb4423f4227c279ab9",
+      "size": 18967
+    },
+    {
+      "path": "internal/generated/marketdata/model_ca_event_worthless_removal.go",
+      "sha256": "c31ec15432de8e4b59d6bd1b90871d47b6c3c87e44c714c6925243d5b863bc55",
+      "size": 8972
+    },
+    {
+      "path": "internal/generated/marketdata/model_capital_gains_distribution.go",
+      "sha256": "e42058b32b214d97f6b490eb8a477594200d1fdcff497e373c3bbc166e861705",
+      "size": 14612
+    },
+    {
+      "path": "internal/generated/marketdata/model_cash_dividend.go",
+      "sha256": "9f083aac1e54b3dcc597df7502d60869cfed576c4de2909deeb8d6ce9a961e24",
+      "size": 16447
+    },
+    {
+      "path": "internal/generated/marketdata/model_cash_merger.go",
+      "sha256": "a63a9457528e538c22e0d82ff9078a22974b09e7ba0220aafc176c2fef509c0e",
+      "size": 14660
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event.go",
+      "sha256": "de7b272ff5a94f002dffe16a0933d06f71af47d381dd69fe39576b5ac686dff6",
+      "size": 32959
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_action.go",
+      "sha256": "beead271c4b576940e0bce43eeb2fd88e52b39916d547ad1f8d157827f3cb50a",
+      "size": 3682
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_base.go",
+      "sha256": "3404c0e37ba13157e86ad3fbccec0ec90abdb05aec360fd476cfb536e6c1bb27",
+      "size": 7568
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_capital_gains_distribution.go",
+      "sha256": "156c01bea8c225de75dedcb45d07ab3bdd948b75504c116dd90ac24ea45b3f40",
+      "size": 10003
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_cash_dividend.go",
+      "sha256": "5d6516b4e2a06454bcba424b9e99ff00a61e7ce26c37499a43941f32f61079cf",
+      "size": 9238
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_cash_merger.go",
+      "sha256": "20a9760baacd916688409680ee5ea20533bd91c63bee48055cea5b561c091481",
+      "size": 9114
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_equity_partial_call.go",
+      "sha256": "6a7b45ba1625b60bd9411fdea7a981d606429e9aabc550f7e1323bb4ebb6e276",
+      "size": 9549
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_forward_split.go",
+      "sha256": "20a5d8d1924900d9afba3263a1dffbe4cfeb8f97bc97b234a32ab324bc7c18c7",
+      "size": 9238
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_name_change.go",
+      "sha256": "90a743036e46b6330db8d2bee0802b1c5db9f46d907b6284ac624798e0aa1674",
+      "size": 9114
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_redemption.go",
+      "sha256": "58a2b2730716d3f08a93d35103f25e8c7b2a997d8d6016d9d7ae22ac55447b79",
+      "size": 9113
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_region.go",
+      "sha256": "fc1bbb6d29f0591ffc65bf90350b91f05cb4dfdf3e7c4faccb5d2a66f7d461c5",
+      "size": 3417
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_reorganization.go",
+      "sha256": "74a797171bf28eca672100ce7f8ad25526cb977930a8f09a7a947c3abff77943",
+      "size": 9361
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_reverse_split.go",
+      "sha256": "bb54e05f8224c94cb0ea29c82e86117a7ae428ca74997e8bb42b35e9ec2202dc",
+      "size": 9238
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_rights_distribution.go",
+      "sha256": "8f612089caa052d28bc5f501e7b1eecbaea9e32cd1c6d6c3a9066cb29f00a4de",
+      "size": 9610
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_spin_off.go",
+      "sha256": "d9403a10d3a945a1b36ab82a29651cd73b2492ae7123d6388ecaa00084bb2afc",
+      "size": 8928
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_stock_and_cash_merger.go",
+      "sha256": "040fa609a9ed4693fda254f75645328e8a60ea939bbce0bfd997e5e553a495fa",
+      "size": 9612
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_stock_dividend.go",
+      "sha256": "9fd49de0afc31804aac2f8d5cd391ab8b69df4a1c065917e83f4395d69695545",
+      "size": 9300
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_stock_merger.go",
+      "sha256": "8707ed0f287b5079fd3946e48651d59a5b55f4bbbb40c55613a38f7308431861",
+      "size": 9176
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_type.go",
+      "sha256": "3a5bae05f3daca64ee79a9c5abc36bc1855b0d42028111516f0eadbbc56b57d0",
+      "size": 8020
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_unit_split.go",
+      "sha256": "a39b0398f9aa5d49931b604fd42f5a786aefa5b763c20a6435af307442bec3e4",
+      "size": 9052
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_action_event_worthless_removal.go",
+      "sha256": "adf071962d48e8ebd4b86c9cfff11467bcd5ce3bbde9a4ccbf5ee2e4d774e65b",
+      "size": 9486
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_actions.go",
+      "sha256": "f3c17c27369fad5aec07fe2d749990ea0593ff3ebfdb2ff157bd8b0b328ac99e",
+      "size": 23152
+    },
+    {
+      "path": "internal/generated/marketdata/model_corporate_actions_resp.go",
+      "sha256": "07989ee48543b5417297c8cc60b9b01b5d41b5784da12cc57c8a635b333e5b9a",
+      "size": 5456
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_bar.go",
+      "sha256": "e23fc43905dd0b364fdc1c7d6b90f704939564ea1729614b4b77018582538845",
+      "size": 7665
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_bars_resp.go",
+      "sha256": "ece1c81c5f0be43aa21c6b1271e0fbd791d93f84e4692c8f40ed3981f1704c51",
+      "size": 4997
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_historical_loc.go",
+      "sha256": "8d3f9e38a7b40536456429cdd44bef8ab97483b18cd33ee2ba5bb13d2e95b7ab",
+      "size": 3140
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_latest_bars_resp.go",
+      "sha256": "ac69109f99389c2273ac18f04cd01a2c830599a78d13c85d66c88ce726e590a8",
+      "size": 4144
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_latest_loc.go",
+      "sha256": "0d342e3c2c922a885251c92798a1c30a9480aa0f00d1bcb3ec24eb2fb5d4ed8d",
+      "size": 2956
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_latest_orderbooks_resp.go",
+      "sha256": "c071ef5441ce62fad9cf135de416717229ad1962507018cd827314b887bb8f36",
+      "size": 4546
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_latest_quotes_resp.go",
+      "sha256": "1a73d4968d243890e851eed44b8415db72b1911391af997bae94ff9bbbec742c",
+      "size": 4278
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_latest_trades_resp.go",
+      "sha256": "968dda686d25a790eeb7c38544e088a24a9c5bc24fa860fbdb8692dd5ebf8494",
+      "size": 4278
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_orderbook.go",
+      "sha256": "c963a31b734746cb2de62224872f968183eb2fb8da2af800a2d6bf7a5d0b31c1",
+      "size": 5191
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_orderbook_entry.go",
+      "sha256": "2ccf69f19dcd9ca44cd9dd6e0f33c8056f2bcb88b82c61d1c010d47ee54a9f20",
+      "size": 4619
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_quote.go",
+      "sha256": "ab21f85bded485b19298f7c5794d74e7c2a76a572d7a3d5eff180de949989b59",
+      "size": 6237
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_quotes_resp.go",
+      "sha256": "6aa8739420b199e6892f57956e6bfebf265dc70d0c3a95565d2ea41b7b2c3598",
+      "size": 5165
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_snapshot.go",
+      "sha256": "f4dccf3f3c81b0656709c4904f377f419af4bf2c3c3bc005e93035ed3a64332a",
+      "size": 8700
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_snapshots_resp.go",
+      "sha256": "ebbed50a340104912c4586c8267d709b7040a5226a2e052bc15633efb86e24be",
+      "size": 4227
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_trade.go",
+      "sha256": "486dc74e80698eeb1ed07d3d09479ccc7d2c998698f4f63be508ab4797f73acb",
+      "size": 6037
+    },
+    {
+      "path": "internal/generated/marketdata/model_crypto_trades_resp.go",
+      "sha256": "c8d093fdc04e9f3206e0d61c298524262fdfb39561aea04c2f15ee5246fbcc34",
+      "size": 5165
+    },
+    {
+      "path": "internal/generated/marketdata/model_data_quality.go",
+      "sha256": "675d899a7d8ed0dc6b84338b1aacb74cba23efa23e3c3c101a0a5650e634a097",
+      "size": 3008
+    },
+    {
+      "path": "internal/generated/marketdata/model_fixed_income_latest_prices_resp.go",
+      "sha256": "7229893409e54eda0a8496ec8878d439b85872008e7564e460cc1509d8a4f053",
+      "size": 4521
+    },
+    {
+      "path": "internal/generated/marketdata/model_fixed_income_latest_quotes_resp.go",
+      "sha256": "2144684f528b796782ccb4083b50b24cc3fb48b28f67022d4af349fe4c5cd141",
+      "size": 4538
+    },
+    {
+      "path": "internal/generated/marketdata/model_fixed_income_price.go",
+      "sha256": "c9dc5394d3eb502479424a61b3dd2d06ed937cee7c68143fa83ac1fd47f738fc",
+      "size": 6413
+    },
+    {
+      "path": "internal/generated/marketdata/model_fixed_income_quote.go",
+      "sha256": "18613e9d3f9c6dd1cf38bdc1594abc63db84bec453109d980002c076070855bf",
+      "size": 10534
+    },
+    {
+      "path": "internal/generated/marketdata/model_forward_split.go",
+      "sha256": "1b622a7d9ca95a2e88497de92a9dcd5854a2d3d71e4f1dd3e5fb8479df6105ea",
+      "size": 13884
+    },
+    {
+      "path": "internal/generated/marketdata/model_market_type.go",
+      "sha256": "f22068ad4ae292214964b0d8e8825ecf6c4cecdfeb5aa7aa580ed4d8ff885986",
+      "size": 2575
+    },
+    {
+      "path": "internal/generated/marketdata/model_most_active.go",
+      "sha256": "edf5bc8497ab5356148511e754832866a2c4ce03813041f3c0386d526247e65a",
+      "size": 5190
+    },
+    {
+      "path": "internal/generated/marketdata/model_most_actives_resp.go",
+      "sha256": "9975b2a59ceb169de0b458883e09ebef8beb7db4259ebfb22f8d81f28239d871",
+      "size": 4938
+    },
+    {
+      "path": "internal/generated/marketdata/model_mover.go",
+      "sha256": "e9572caf7442660f21b4003bf565358e08a67edcbf2b5c7c22e6421cb8f1cbd5",
+      "size": 5692
+    },
+    {
+      "path": "internal/generated/marketdata/model_movers_resp.go",
+      "sha256": "84ef4e1eb7aeaaa2c529d9bf32dff6092a467cd9847a417662bf93ac80748b6e",
+      "size": 6041
+    },
+    {
+      "path": "internal/generated/marketdata/model_name_change.go",
+      "sha256": "c97d6347756bce6ff3c046297b25d9228bc81a5276043a464d692ddec6387c8a",
+      "size": 10687
+    },
+    {
+      "path": "internal/generated/marketdata/model_news.go",
+      "sha256": "47cb4508ae64545638dbb8910b1bfe3e31c386b09a75bbb092eef1e5b1d82618",
+      "size": 11110
+    },
+    {
+      "path": "internal/generated/marketdata/model_news_image.go",
+      "sha256": "62c960c7ee5ae2bb6574662f4f74c9d56b5de2cfd92a79011017c90813cd3f85",
+      "size": 4399
+    },
+    {
+      "path": "internal/generated/marketdata/model_news_resp.go",
+      "sha256": "c86a62746db17a7df3f558ec972ccc7b08ebd50d9d1ef8819e0ae6f93032e886",
+      "size": 4610
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_bar.go",
+      "sha256": "6e3db86b648604b7c073951c14a58bf018df6bc51866c9e7120b0aee8a80dda0",
+      "size": 7653
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_bars_resp.go",
+      "sha256": "381e9fb960824d12e572cad01d091b560864a1f8441cdbe610ca0b9ebb802416",
+      "size": 6040
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_feed.go",
+      "sha256": "0551ac9906920454938fecd2ceab1c60ea333c7ccf99371f470690a31ad74038",
+      "size": 2578
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_greeks.go",
+      "sha256": "260e21b7e71e24f7a15cb56594c290012b56a5293b40f1ed179fa440e0f6bcc6",
+      "size": 6354
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_latest_quotes_resp.go",
+      "sha256": "e43cb1cc21f5bb8d23898fc9fd4663511220e9d2c3675ed98f0ca08680952ca5",
+      "size": 4278
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_latest_trades_resp.go",
+      "sha256": "055416d523934a89da5ca911f134ed0660741a7da864376972beac53641c4376",
+      "size": 4278
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_quote.go",
+      "sha256": "178da86783c897f3174b61e76eead249c698c5941a4b15db0ecaee02656b80cd",
+      "size": 7826
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_snapshot.go",
+      "sha256": "a463aafe22368dec02a1dfd3476a68a1ca403e6f682c07fd318ee5ec99a42905",
+      "size": 10964
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_snapshots_resp.go",
+      "sha256": "ef15e1e0c8058506386dc0392ca284c8fa6df6b2ab6f1aa51cb9b2d17d57ab28",
+      "size": 5343
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_trade.go",
+      "sha256": "45ff573192732b2e4248c10a35bad09e95a05f8b7310e940ca445347593127f9",
+      "size": 5981
+    },
+    {
+      "path": "internal/generated/marketdata/model_option_trades_resp.go",
+      "sha256": "09a7b3e53d568eb9c58d93dc7c3c03c523c719a56478183b6b3128184faa3478",
+      "size": 6197
+    },
+    {
+      "path": "internal/generated/marketdata/model_partial_call.go",
+      "sha256": "9cd26432c398e02f6e242152c2b548b210931fc9ccb42990e22dabd7804dfb38",
+      "size": 16307
+    },
+    {
+      "path": "internal/generated/marketdata/model_redemption.go",
+      "sha256": "53729cc1f4b9efdb21aca9f11504a9fd9ea66d8ac1f057af67154633f29adfcf",
+      "size": 9761
+    },
+    {
+      "path": "internal/generated/marketdata/model_region.go",
+      "sha256": "6b05a986bb95a5c2e2d0ebf6f5368bcebc52d6760b908e461da285fa84086e1d",
+      "size": 2581
+    },
+    {
+      "path": "internal/generated/marketdata/model_reorganization.go",
+      "sha256": "93f1ed6d2e96f4e9c3404a6242e9c8f097029b7c49958ec63a8773ff0e1b0f8b",
+      "size": 12579
+    },
+    {
+      "path": "internal/generated/marketdata/model_reorganization_stock_movement.go",
+      "sha256": "14f2422195e0fbaf90e5bd94317e3c72d291d92f1773c52de5b5ffd1d75f966e",
+      "size": 7627
+    },
+    {
+      "path": "internal/generated/marketdata/model_reverse_split.go",
+      "sha256": "0b22f51ff34ac76a8210e32faa448d76e4d8af99c07e37a5336f38e363b52ee8",
+      "size": 15672
+    },
+    {
+      "path": "internal/generated/marketdata/model_rights_distribution.go",
+      "sha256": "26ba668af78d366e09f8fe64f12039e443fdc7e6f756c75753c26f26d465f9a2",
+      "size": 16031
+    },
+    {
+      "path": "internal/generated/marketdata/model_sort.go",
+      "sha256": "3885aa5b64e6779f59a37276342def08a87ed23ce43a66f3095e319302fe5c77",
+      "size": 2337
+    },
+    {
+      "path": "internal/generated/marketdata/model_spin_off.go",
+      "sha256": "8804816348a2d3037982aec30eec9212da8edab716e613c36018d3d4910488c8",
+      "size": 16431
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_adjustment.go",
+      "sha256": "85a9a207553acf4fc1fc764d252ddb440e5a63ce012a1bbbf1d5b89e9a5acf54",
+      "size": 2977
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_and_cash_merger.go",
+      "sha256": "e40e306cf77bd13057e617980b4880e29300fa4d78b5a6acc21d355876cc44c1",
+      "size": 16289
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_auction.go",
+      "sha256": "134f0053ba5bc7568b3723cdbe159ba7e03a7d40184177bfd25db7cb5349e621",
+      "size": 6473
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_auctions_resp.go",
+      "sha256": "7634d1f3e10f358e9b702a25fc1305fa3d2576cfbeaebbd63a3926ab33b6080a",
+      "size": 6335
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_auctions_resp_single.go",
+      "sha256": "d803ce4c9a561431537223623e4bcdd4a4c75ba8953fe52cb0616139a5f109d0",
+      "size": 7230
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_bar.go",
+      "sha256": "2db911b42601c13b84642aa6317162853997383fd79f2efb008e19d9b259ad65",
+      "size": 7591
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_bars_resp.go",
+      "sha256": "e7214b0d6cb8b7d449ebe724f8f7251389cd3ab1da58057c62e6d97ef809712f",
+      "size": 5983
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_bars_resp_single.go",
+      "sha256": "d7d06dcffdb9212e425b8223cf845114b6229e0e9afe4203112dca9f56562e30",
+      "size": 6876
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_daily_auctions.go",
+      "sha256": "6b362b777f2c2cfcf569757c9143424b0cb92cbaa991fbce60dac7a4bb34ae21",
+      "size": 5333
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_dividend.go",
+      "sha256": "433298ba27dc91cec97ca42c78e0c07a617e1043e9f267e0f0b55a54482b855c",
+      "size": 11822
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_historical_feed.go",
+      "sha256": "3c07b5cd0eaac1164c574b585144f7f77547bb67473af6333660b9927afc03b6",
+      "size": 3044
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_bars_resp.go",
+      "sha256": "536b83f3ff5a5167eb690f4f3292f3d1988b242963acb50f5a3d43095cd1e926",
+      "size": 5164
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_bars_resp_single.go",
+      "sha256": "acfae2147d4ebdf5232d40f6eb015a9bc9ae0a7cb52a9de65c1e95e3325f1a85",
+      "size": 6052
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_feed.go",
+      "sha256": "3c5194083d20aeb5aa5c4afbf1fa8bc7a5f73a08e13e4ef526d977b930f14d8b",
+      "size": 3042
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_quotes_resp.go",
+      "sha256": "7ab0724e12269cb189e9b31bc5c0851bc315b085e61283e4ef301274641d2eff",
+      "size": 5308
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_quotes_resp_single.go",
+      "sha256": "e1fa56835767c414bb42d2f9f24b7677f878ac05ce2e4aa799e8e3c64031ac1a",
+      "size": 6204
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_trades_resp.go",
+      "sha256": "3ce337ace0189684ef65904c12a4590e9afd4b6601eb3cdec0092613d5a80bfb",
+      "size": 5308
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_latest_trades_resp_single.go",
+      "sha256": "1c7fe84eead0f01adfdad4337d53da175270440d493d53ba13ee367de44a2869",
+      "size": 6204
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_merger.go",
+      "sha256": "553003eb00ea84282b5807a078440df770b5cac286e4bcb6f83963da5c82ce40",
+      "size": 14986
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_quote.go",
+      "sha256": "da5f7c362f11ad7f6a81bfae2fbf06b069a54929e3923c5897a09a9c7a14f450",
+      "size": 8857
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_quotes_resp.go",
+      "sha256": "8ca8c7d641f8e414070bb7b20285449df106b85aae94cb49fbefdc88acae3e91",
+      "size": 6140
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_quotes_resp_single.go",
+      "sha256": "47088f9e589c093a4f186adb5f264a12602481daa9aa8066f9ac9b062e4f821e",
+      "size": 7041
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_snapshot.go",
+      "sha256": "b33b22b0977d07d9fd36484dafbf9c40d7b4d19e82dc035e410efb90776d4c9f",
+      "size": 8613
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_snapshots_resp_single.go",
+      "sha256": "abd8ec614449adddd29d8f78f2e7ec8d2cec78713bd53052b072bf7ab9d3bcc8",
+      "size": 11288
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_tape.go",
+      "sha256": "1adb954c427c67df87aa9b99e75f13cd59f8287abbf5f5a5b2992c964c10f403",
+      "size": 2699
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_trade.go",
+      "sha256": "cd21324ec627af75364fe1aa1ee429bbce1521740485eec151e392c89d377149",
+      "size": 8407
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_trades_resp.go",
+      "sha256": "d57a59c0f088cd6984a5255f9cb21a72ca6f321f2e917615c16415a785408893",
+      "size": 6140
+    },
+    {
+      "path": "internal/generated/marketdata/model_stock_trades_resp_single.go",
+      "sha256": "b442e2927601bd748ea0bc92c33da55f1c83eadac09a3a02a8e3d6bc9f98dd56",
+      "size": 7041
+    },
+    {
+      "path": "internal/generated/marketdata/model_unit_split.go",
+      "sha256": "8edccd18f66ece34e7960b15984a5ec14b80f3c0550da18ada07a17494495b5d",
+      "size": 17672
+    },
+    {
+      "path": "internal/generated/marketdata/model_worthless_removal.go",
+      "sha256": "f5ef167d17dd1b2c1f2254b09c19c70e1e18fea1e78b8dcac6f9fe9338cba1d3",
+      "size": 8330
+    },
+    {
+      "path": "internal/generated/marketdata/response.go",
+      "sha256": "5ec6b0c0f43b539671e7198d8347f9c200e7cb266a044f231c3875c60a358ac6",
+      "size": 1681
+    },
+    {
+      "path": "internal/generated/marketdata/utils.go",
+      "sha256": "ccd843158173a1316a33af3a03612f4f7e31c5bb93753e6578bfb51d90ba5c66",
+      "size": 7273
+    },
+    {
+      "path": "internal/generated/trading/api_account_activities.go",
+      "sha256": "31c3c1bd6701a4714b5f767b33a120b9da02ac008f484fe7d6f4e0e3783b3133",
+      "size": 16695
+    },
+    {
+      "path": "internal/generated/trading/api_account_configurations.go",
+      "sha256": "f25db92ed4c7ee13ee769be7e2ee7849b8f6eed26a8672458296af064e457d62",
+      "size": 8767
+    },
+    {
+      "path": "internal/generated/trading/api_accounts.go",
+      "sha256": "00f7794b31c222404a7be289a989f221cd8c0b2c2793f837b01c476a2cc56ee5",
+      "size": 4143
+    },
+    {
+      "path": "internal/generated/trading/api_assets.go",
+      "sha256": "10bb8456680ad23f852f586895ed5ef02c09efdd804de66d1dc5af21a8b17590",
+      "size": 26304
+    },
+    {
+      "path": "internal/generated/trading/api_calendar.go",
+      "sha256": "edfcb104cd38fdfce4a32c8fa773c3dcdaa607e13aabedf772c4d2ae1867a75b",
+      "size": 12411
+    },
+    {
+      "path": "internal/generated/trading/api_clock.go",
+      "sha256": "87cf614ce819f05c7602411fd8b4f14ab3b423a15bd9ac36a9d47822cbd68cd1",
+      "size": 10826
+    },
+    {
+      "path": "internal/generated/trading/api_corporate_actions.go",
+      "sha256": "f109321ff9b604b97129039ee19c9a88902b66d0300e50553856989b9f63a128",
+      "size": 12682
+    },
+    {
+      "path": "internal/generated/trading/api_crypto_funding.go",
+      "sha256": "1f8e16049f5990cea1cdc322c54a7c6bd3c0c02dd8d0f9ceaee348b2cca90011",
+      "size": 47098
+    },
+    {
+      "path": "internal/generated/trading/api_events.go",
+      "sha256": "c3c956458047060300724219206a53340a4f9441a7290581cc33c4e3a075de5b",
+      "size": 7179
+    },
+    {
+      "path": "internal/generated/trading/api_locates.go",
+      "sha256": "c94c7e678dcb11a625b3fe8e687aefaa6c41065e113259ca6746b913e92e22fc",
+      "size": 27637
+    },
+    {
+      "path": "internal/generated/trading/api_orders.go",
+      "sha256": "2e7aa6d77148557b0502645e24a5af092334becb368359b0db50e4cc5bb8b67e",
+      "size": 35564
+    },
+    {
+      "path": "internal/generated/trading/api_portfolio_history.go",
+      "sha256": "32ac5ea5cc047273e63cf0c0176cf72b2fdeceb9a5d24ac8722f5b590f3723b0",
+      "size": 14766
+    },
+    {
+      "path": "internal/generated/trading/api_positions.go",
+      "sha256": "30e28b1fdd1ebee309d138738e81708e78407fab01cd1a64ccc22e9d481b72c1",
+      "size": 29212
+    },
+    {
+      "path": "internal/generated/trading/api_tokenization.go",
+      "sha256": "588413f34de0dd5e4aa378fbdcf3a1771572ab2d38af62ad4b01ad35438517f2",
+      "size": 28729
+    },
+    {
+      "path": "internal/generated/trading/api_watchlists.go",
+      "sha256": "30db865bd03d8b0734964d05bd7a4bbc733706744944faad0d5aadb56684def0",
+      "size": 47793
+    },
+    {
+      "path": "internal/generated/trading/client.go",
+      "sha256": "aaf90280446a5506d913081eb30849c760469b5ebecf1e568ae4beda6caa982e",
+      "size": 20134
+    },
+    {
+      "path": "internal/generated/trading/configuration.go",
+      "sha256": "698a077e9bba224f800e8b3ac33f8697a5139c9e76f3464aa2e36b2e4970d70b",
+      "size": 6510
+    },
+    {
+      "path": "internal/generated/trading/model_acatc_activity_v2.go",
+      "sha256": "ebf79c3ec74ba817280b8a690550cb918a751d6a8ee1b8037dd8c0b4ed93f35b",
+      "size": 7527
+    },
+    {
+      "path": "internal/generated/trading/model_acats_activity_v2.go",
+      "sha256": "b3b3f7cbc8cb3e5dea6470f6f78219b357036d2469478898153eb4c56f729e72",
+      "size": 8251
+    },
+    {
+      "path": "internal/generated/trading/model_account.go",
+      "sha256": "78ad2f849465a1e9d619aa7528b3b7e50fd1ff24b28f4542919c8ca0dfbca7c8",
+      "size": 44242
+    },
+    {
+      "path": "internal/generated/trading/model_account_configurations.go",
+      "sha256": "d06446e563720852872fe9487e1b76610e50e764c5287e75086ebd9317173d5b",
+      "size": 14009
+    },
+    {
+      "path": "internal/generated/trading/model_account_status.go",
+      "sha256": "157c23b3774b2e05b39cadc34576e05085ed67263711af223c1a3fd66ffe4f92",
+      "size": 4286
+    },
+    {
+      "path": "internal/generated/trading/model_activity_event_v2.go",
+      "sha256": "4cdb0f177b3261f40ee498da5053bf275782df4f6e10d48a8b971dd24c952aec",
+      "size": 18996
+    },
+    {
+      "path": "internal/generated/trading/model_activity_event_v2_all_of_details.go",
+      "sha256": "159c779bd307b8441bc1aab7c02afa36ed15a489824be9413be7608949060e30",
+      "size": 6132
+    },
+    {
+      "path": "internal/generated/trading/model_activity_event_v2_asset.go",
+      "sha256": "305ab693aaaa17e297b3628ed7afaa4c4b71e44b55a0638be2c23ab367a334dd",
+      "size": 7356
+    },
+    {
+      "path": "internal/generated/trading/model_activity_event_v2_common_fields.go",
+      "sha256": "a832dcc63eb7a7f095bbb1ab6a07f1293a91b850891fbeb46d0ffab64be3aba1",
+      "size": 19272
+    },
+    {
+      "path": "internal/generated/trading/model_activity_type.go",
+      "sha256": "b04141307d2913154985cf483ccb9798bf504c03fe0d6d3dbc6b96660b722dcf",
+      "size": 7922
+    },
+    {
+      "path": "internal/generated/trading/model_activity_type_filter.go",
+      "sha256": "d4dee7eae9cc7d33f85a866127aef4c8584c9b8d0d203eddadd29fa143793c91",
+      "size": 6939
+    },
+    {
+      "path": "internal/generated/trading/model_activity_v2_detail_nta.go",
+      "sha256": "ba1d68d8857248f9efd6a0788ab7c0438d14422fd430427cf9d88313ca447dc5",
+      "size": 53180
+    },
+    {
+      "path": "internal/generated/trading/model_activity_v2_detail_trd.go",
+      "sha256": "7a6dd2c7849f519fdd0bca25376ee6544c484cafdb14ccefb3bd9e6849c76839",
+      "size": 14034
+    },
+    {
+      "path": "internal/generated/trading/model_add_asset_to_watchlist_request.go",
+      "sha256": "a61739c422681d8fd8c3aeb9f74edef99448c5df080f9a60febd1d6a43638afd",
+      "size": 4423
+    },
+    {
+      "path": "internal/generated/trading/model_advanced_instructions.go",
+      "sha256": "b708f83f1a8967e79c8feeb98e6dde486c6df60338c1e2a67d13f95eddad2c43",
+      "size": 10307
+    },
+    {
+      "path": "internal/generated/trading/model_asset_attribute.go",
+      "sha256": "4edf56699e92bd1c1f663239c426fe5d75659068706e2e211e14c009e3b7ebea",
+      "size": 4322
+    },
+    {
+      "path": "internal/generated/trading/model_asset_class.go",
+      "sha256": "1d5ec35a5af9a98b03b1a6d29ff7cddddda92c31304afc71309daf122f8a3ad2",
+      "size": 3277
+    },
+    {
+      "path": "internal/generated/trading/model_assets.go",
+      "sha256": "a8178beccba32b6db0c816ccd684aa19998a976ddba5185a9fc2df5e97044ab8",
+      "size": 21759
+    },
+    {
+      "path": "internal/generated/trading/model_calendar_day.go",
+      "sha256": "c1c30a124709cabbbcfc98cec21a4c8ec81ec316c87aa7afd4a9c0bc637160df",
+      "size": 12655
+    },
+    {
+      "path": "internal/generated/trading/model_canceled_order_response.go",
+      "sha256": "9ab84ee3bba30feea67056e851de3b6bc5c974e8f755af3e77697db7b90b4aff",
+      "size": 5092
+    },
+    {
+      "path": "internal/generated/trading/model_cdiv_activity_v2.go",
+      "sha256": "1dcf00f227b3c164cbc2e1822d843a84ecb824801e9e9cd50f6e02a24939f703",
+      "size": 19764
+    },
+    {
+      "path": "internal/generated/trading/model_cgd_activity_v2.go",
+      "sha256": "9be388d9cf98250e200415521a128be13f4d40d321c0c5513e2a67a07332f6a7",
+      "size": 18269
+    },
+    {
+      "path": "internal/generated/trading/model_clock.go",
+      "sha256": "e546853bfdfe7e5b970567f039826d3e5954a3edb9110d4eb87b79ff6cc402eb",
+      "size": 7916
+    },
+    {
+      "path": "internal/generated/trading/model_clock_resp.go",
+      "sha256": "87b89d9d98b3ce0e609311ec0767fb9e67615e6ec7f091c926991afc29af3bfd",
+      "size": 3416
+    },
+    {
+      "path": "internal/generated/trading/model_close_position_error.go",
+      "sha256": "1a710c78219301f271576df455f91959335c8e73d14bb3f8b27a75367221151b",
+      "size": 10935
+    },
+    {
+      "path": "internal/generated/trading/model_common_acat_activity_v2.go",
+      "sha256": "9aad21977017539a4700077d0f6fbdb5db2253493d05fdf05f9478dd21454198",
+      "size": 5878
+    },
+    {
+      "path": "internal/generated/trading/model_common_ca_activity_v2.go",
+      "sha256": "614c2b6727c48a24a551a5f116ca6cccb35348659bbbbc9e444c95e6714f2358",
+      "size": 7956
+    },
+    {
+      "path": "internal/generated/trading/model_common_cdiv_activity_v2.go",
+      "sha256": "f55dddef7128609f752b39e0b8d679d27782009f3af6afb15e553d4450be4080",
+      "size": 13810
+    },
+    {
+      "path": "internal/generated/trading/model_common_fixed_income_interest_activity_v2.go",
+      "sha256": "e1b637285ba58f9f95f21ea0ee1caf801cbc64cf194b82c779d73826e8b5172f",
+      "size": 17188
+    },
+    {
+      "path": "internal/generated/trading/model_common_journal_activity_v2.go",
+      "sha256": "9cf2a03c1a77e1f4566f37f8b9b7b3234efec77ffaeeac4c438b8970e0cb6820",
+      "size": 6370
+    },
+    {
+      "path": "internal/generated/trading/model_common_ma_activity_v2.go",
+      "sha256": "ebf8bd1815b063141f6b79868654a335ff6ba2c91f78a31c26758d922f3fa4f8",
+      "size": 13548
+    },
+    {
+      "path": "internal/generated/trading/model_common_nc_activity_v2.go",
+      "sha256": "675548dbcf1c099abcd138ade244c19f47b83aae5792eeeac7691ee166cd426d",
+      "size": 6159
+    },
+    {
+      "path": "internal/generated/trading/model_common_nta_activity_v2.go",
+      "sha256": "c81b0d98fd37257f272e52d8b1d5dc806498f53df0c8305d00bc1bf0e182fa55",
+      "size": 5078
+    },
+    {
+      "path": "internal/generated/trading/model_common_opca_activity_v2.go",
+      "sha256": "9fcf83d95fa2d63e7966c16c4fe8bad1bfcbcc453855ae632002c7d0bd89357b",
+      "size": 13243
+    },
+    {
+      "path": "internal/generated/trading/model_common_options_activity_v2.go",
+      "sha256": "2b2fdebe76d3b9f53fbcab34e56415cf1fe4ab157510e32622ab6bf2ddd73860",
+      "size": 8635
+    },
+    {
+      "path": "internal/generated/trading/model_common_reo_activity_v2.go",
+      "sha256": "1523594a1afc3a7585df63e19c142b20d23f8c04987cf3479e2156a18ffe1d7f",
+      "size": 18704
+    },
+    {
+      "path": "internal/generated/trading/model_common_sdiv_activity_v2.go",
+      "sha256": "3a811be22ebd706a3edd24298c1c853458e4a607f932e7a2725b539c6a32af8f",
+      "size": 9687
+    },
+    {
+      "path": "internal/generated/trading/model_common_spinoff_activity_v2.go",
+      "sha256": "55ada8c521c8aa353df390d07df5317344c451fb263a7d0717027f0754d33f76",
+      "size": 16734
+    },
+    {
+      "path": "internal/generated/trading/model_common_split_activity_v2.go",
+      "sha256": "b8424d9b8a87aba37dd8244d4e9625de9f7a8e94d28a3d9b2069c0c763dffd9e",
+      "size": 9582
+    },
+    {
+      "path": "internal/generated/trading/model_common_split_stock_activity_v2.go",
+      "sha256": "edb07da62ceaa9613b4d46ebf21765d49c1f9c8f89bd4e0b58937c396ffe3f00",
+      "size": 16352
+    },
+    {
+      "path": "internal/generated/trading/model_common_vof_subtype_activity_v2.go",
+      "sha256": "2379b32aa956156e86fea1357722557780afab809dfc1385bfaeb1b8dcbde633",
+      "size": 7352
+    },
+    {
+      "path": "internal/generated/trading/model_corporate_action_ca_type.go",
+      "sha256": "6ba9c386679a8c1f4aaa64f7991eee8d5bdfe265f533018ac21207cca1fd924c",
+      "size": 3015
+    },
+    {
+      "path": "internal/generated/trading/model_corporate_announcement.go",
+      "sha256": "bfc1aaee77d526d265f6fa5de432a86fbcc263cfa517a64845686c7c92148aa3",
+      "size": 21704
+    },
+    {
+      "path": "internal/generated/trading/model_create_locate_request.go",
+      "sha256": "4ba4d4e5b0badcdb1138f912a9a4e527d82b828a6ef2cb084ea746c23cbdf118",
+      "size": 7509
+    },
+    {
+      "path": "internal/generated/trading/model_create_order_request.go",
+      "sha256": "a4c01367859a221247a9c7665bbcbbc97b3b469d00825388d2a3470f1b0b0c58",
+      "size": 23706
+    },
+    {
+      "path": "internal/generated/trading/model_create_order_request_stop_loss.go",
+      "sha256": "c4b2f3e216e2f65a7a6a685376a5f0eff3a6258d7cd46bd7b1467838af281795",
+      "size": 5578
+    },
+    {
+      "path": "internal/generated/trading/model_create_order_request_take_profit.go",
+      "sha256": "e41ac37426d9a59660d48ad4e371364f910c3430371bb89e451603d4c6f24966",
+      "size": 4537
+    },
+    {
+      "path": "internal/generated/trading/model_create_watchlist_request.go",
+      "sha256": "a36ef56f37db003b1d324d6e8667311553622924c4a9aa0a2d7003bdf47f908b",
+      "size": 5087
+    },
+    {
+      "path": "internal/generated/trading/model_create_whitelisted_address_request.go",
+      "sha256": "c195e2cb39aa9c7ad189668cbfa591812490127731f772e353076251284877f2",
+      "size": 8101
+    },
+    {
+      "path": "internal/generated/trading/model_crypto_chain.go",
+      "sha256": "2f6b599bd050d3a6b898c8a95e46478478b6eaccfc2de22466affbfe1a717f62",
+      "size": 2526
+    },
+    {
+      "path": "internal/generated/trading/model_crypto_transfer.go",
+      "sha256": "06298969470f4a655e9ebb1bfd49fd4485ddaaddee37c8464dca0210069eb4be",
+      "size": 16578
+    },
+    {
+      "path": "internal/generated/trading/model_crypto_transfer_status.go",
+      "sha256": "2b5a11c6ac17b3599b50646e7d269023e876490deb82e74dce3dad37428f33de",
+      "size": 2841
+    },
+    {
+      "path": "internal/generated/trading/model_crypto_wallet.go",
+      "sha256": "6fa595e58b49d875f6fe80e7e435a380bf3b2373271da2bef505929738998741",
+      "size": 5828
+    },
+    {
+      "path": "internal/generated/trading/model_csw_activity_v2.go",
+      "sha256": "f0c3cc2a5337cc23968ab6579d9bf910fa41f900409d6736ae3e49c6af7af8c4",
+      "size": 6039
+    },
+    {
+      "path": "internal/generated/trading/model_divnra_activity_v2.go",
+      "sha256": "469815fa645200737b2f803f6c81cd165bd67c246798a96dff6ed4f234736dfd",
+      "size": 9559
+    },
+    {
+      "path": "internal/generated/trading/model_divspd_activity_v2.go",
+      "sha256": "877410ce7ca37f60a2dd1b13f37688d858d4e178117ac2dc31c28e3255848cdb",
+      "size": 19905
+    },
+    {
+      "path": "internal/generated/trading/model_divwh_activity_v2.go",
+      "sha256": "64a9751dce845e9deab224144e1c9284bf611e65ddd3cf84b12433d45c1646c9",
+      "size": 8074
+    },
+    {
+      "path": "internal/generated/trading/model_error.go",
+      "sha256": "2a5d05ba3deaf9a4ef5204e1d04ff8d4e3caa8716a56e86209d0ba2a47eaa224",
+      "size": 4088
+    },
+    {
+      "path": "internal/generated/trading/model_error_response.go",
+      "sha256": "c88d087d38bcc2df346f2b2eadfedc53f0f8a7b5e701c3b0487690689766de42",
+      "size": 3807
+    },
+    {
+      "path": "internal/generated/trading/model_exchange.go",
+      "sha256": "4b77f94086ce7b3d8e6a202637326b7737cec3bab8db5a4b283fe34306053cec",
+      "size": 3054
+    },
+    {
+      "path": "internal/generated/trading/model_exchange_for_position.go",
+      "sha256": "7752ad892cccfb1b10c1b9194a13de6cd949dcefaa04d88198a170123a1e3d91",
+      "size": 3847
+    },
+    {
+      "path": "internal/generated/trading/model_exchange_offer_activity_v2.go",
+      "sha256": "8d6d4666a798702b43056f1d034755fec8d1e8d7264f95de29c4fa7d20249c97",
+      "size": 9119
+    },
+    {
+      "path": "internal/generated/trading/model_fee_activity_v2.go",
+      "sha256": "8f29cde6f4c25250aa592058f5ef0a14e0d25eee7f540f9b99d6d5fa62f4e237",
+      "size": 9444
+    },
+    {
+      "path": "internal/generated/trading/model_fixed_income_interest_activity_v2.go",
+      "sha256": "3b76807a8fce3ed00615bb7b629632cc9430f0992a3eeb1cba36a974c64c9756",
+      "size": 21263
+    },
+    {
+      "path": "internal/generated/trading/model_fixed_income_interest_type.go",
+      "sha256": "b304e881edde33e997201e944a5c9a73703061242c7912c26e2fd17f2ccaf741",
+      "size": 2907
+    },
+    {
+      "path": "internal/generated/trading/model_fixed_income_redemption_activity_v2.go",
+      "sha256": "d0241fe07c048e58bb3aca1f14bb8012ece13ff33e22472b06ab05d3bff51c5a",
+      "size": 9388
+    },
+    {
+      "path": "internal/generated/trading/model_fopt_activity_v2.go",
+      "sha256": "25af8515cc7593f9909d512b420766a8833e624a5e1d3c4b2226e40fc86cbef8",
+      "size": 7016
+    },
+    {
+      "path": "internal/generated/trading/model_forward_split_activity_v2.go",
+      "sha256": "940b58b8cbd75d5236440ab1746f1bfd75dc4bfdc6ce7ac76e9cbb5e6ff8c60e",
+      "size": 20357
+    },
+    {
+      "path": "internal/generated/trading/model_fxtrd_activity_v2.go",
+      "sha256": "1f49d841af347963286f9ded291ae863e24298c02316cb3d3c48c5a6c92f5db9",
+      "size": 7049
+    },
+    {
+      "path": "internal/generated/trading/model_get_account_activities_200_response_inner.go",
+      "sha256": "2c11ce106addafefb69bee2bf0048b6069a8e3e0cdfccf74349d89d2e0ee3a66",
+      "size": 5675
+    },
+    {
+      "path": "internal/generated/trading/model_get_account_activities_by_activity_type_200_response_inner.go",
+      "sha256": "e52dc231b71a7fcb4fe5948cdc0afb0c0e6ad816d87a6ecad7be8396612b1e1c",
+      "size": 8465
+    },
+    {
+      "path": "internal/generated/trading/model_jnlc_activity_v2.go",
+      "sha256": "866d67315f8d479f47b4024085ae684cc0983980e84820d2602a72c17819e143",
+      "size": 5896
+    },
+    {
+      "path": "internal/generated/trading/model_jnls_activity_v2.go",
+      "sha256": "e3908a3b8fe8af79cb2fe22eea3809a89bf2fd8f94a569a65e2b7ad842e795d5",
+      "size": 7838
+    },
+    {
+      "path": "internal/generated/trading/model_legacy_calendar_day.go",
+      "sha256": "f984c8e1fc3d092642f73905b1da04c1effa875008b09bfc949db135a0048fef",
+      "size": 7747
+    },
+    {
+      "path": "internal/generated/trading/model_legacy_clock.go",
+      "sha256": "eae8248ae8d6354314ed8a65fdf4ca2f4f0d450e5a46a2a8a8ed5f3a33f0ab38",
+      "size": 5797
+    },
+    {
+      "path": "internal/generated/trading/model_list_locate_quotes_response.go",
+      "sha256": "9590b5cec1846294d22c72c6e7bdf532c727493f29650b0a403107d27a8c03b9",
+      "size": 5275
+    },
+    {
+      "path": "internal/generated/trading/model_list_locates_response.go",
+      "sha256": "ef07f70aad7b5a7b51bda4e466f1b365f226edc43573442c765b23602205bedc",
+      "size": 5080
+    },
+    {
+      "path": "internal/generated/trading/model_locate.go",
+      "sha256": "a92388fb66e93e6a504e91d39dec081ab94dddbdfba0b6ca0977c98b7d1da669",
+      "size": 16232
+    },
+    {
+      "path": "internal/generated/trading/model_locate_error.go",
+      "sha256": "e5735e4d47ebc413d7956d2ede4743f4db3527dcbf4665878d0c9b04b759ca52",
+      "size": 4638
+    },
+    {
+      "path": "internal/generated/trading/model_locate_quote.go",
+      "sha256": "aba5f130f8d3fa906706bc3f56f91ec067894119f557ce79a07eacf146604cad",
+      "size": 6110
+    },
+    {
+      "path": "internal/generated/trading/model_locate_quote_error.go",
+      "sha256": "0df4be6c3e561831f29a2d1cd6f2f513fbb4b04da6cecf1dac5a0bc9a775633b",
+      "size": 5135
+    },
+    {
+      "path": "internal/generated/trading/model_locate_status.go",
+      "sha256": "71728db6990dac0e060ad174d959bbb4bd1aaad79a2893402ac38b563c8a0930",
+      "size": 2483
+    },
+    {
+      "path": "internal/generated/trading/model_m_leg_order_leg.go",
+      "sha256": "887187c4783b8449613e80ada16dc32ba75adc9030bd89d513f45e008f86b98c",
+      "size": 6572
+    },
+    {
+      "path": "internal/generated/trading/model_ma_activity_v2.go",
+      "sha256": "37f57875f1a6d35d338e05d4b56eecfb247236d8e6d5b95948988968f51b62d1",
+      "size": 21858
+    },
+    {
+      "path": "internal/generated/trading/model_market.go",
+      "sha256": "b97caffece95cd491621e4315c1b00f407b8f0c55d142bcb2ff08de293524c1f",
+      "size": 3440
+    },
+    {
+      "path": "internal/generated/trading/model_mem_activity_v2.go",
+      "sha256": "13068b691ca4eed10e47fb3ac599da0c70498a5cd9c6548c86e875d49752d243",
+      "size": 5543
+    },
+    {
+      "path": "internal/generated/trading/model_nc_activity_v2.go",
+      "sha256": "17e82d9f9a9e60c5bd8701a83dd2a0ec4eef9b26e3bb6d246a3394e5536ebc19",
+      "size": 11347
+    },
+    {
+      "path": "internal/generated/trading/model_non_trade_activities.go",
+      "sha256": "2ce93019c793c24f89986b3582e06e9be009f4f3dc032259c133e9f84eb1f9d1",
+      "size": 20644
+    },
+    {
+      "path": "internal/generated/trading/model_oct_activity_v2.go",
+      "sha256": "00083f5c00b53a0a3d5041f878bd42690985ed1c44294a78d086fc5f66359832",
+      "size": 6332
+    },
+    {
+      "path": "internal/generated/trading/model_opasn_activity_v2.go",
+      "sha256": "aeb35126fdbfcbf09f09af837c57c05a11107f0a436243c2e4e1460f62029249",
+      "size": 8162
+    },
+    {
+      "path": "internal/generated/trading/model_opca_cdiv_activity_v2.go",
+      "sha256": "3f323c978c86ea1a02013950dd917515c4a35a42a08675bd88c151229f471271",
+      "size": 23653
+    },
+    {
+      "path": "internal/generated/trading/model_opca_cgd_activity_v2.go",
+      "sha256": "caf747e303e7bb1aa4a9e3ddc4a871aac50e51f71f95b0927c2ec61393cea081",
+      "size": 22372
+    },
+    {
+      "path": "internal/generated/trading/model_opca_fsplit_activity_v2.go",
+      "sha256": "ca637932971741e7236ac135d74815bc8678d643659e0953de9143717f22f2f8",
+      "size": 23925
+    },
+    {
+      "path": "internal/generated/trading/model_opca_ma_activity_v2.go",
+      "sha256": "b11735470de29b67324b407712905ffad990fd5599239d93bc6472dfad211b7a",
+      "size": 23315
+    },
+    {
+      "path": "internal/generated/trading/model_opca_nc_activity_v2.go",
+      "sha256": "e933c7b4830fcb4896e713b60f6768c602545442b19e6d2cf26d65817b4dfb82",
+      "size": 15964
+    },
+    {
+      "path": "internal/generated/trading/model_opca_rsplit_activity_v2.go",
+      "sha256": "4728647bad7ac778addeae64475adfef3cb94932eb97315b133a6f6fb95ab596",
+      "size": 23623
+    },
+    {
+      "path": "internal/generated/trading/model_opca_sdiv_activity_v2.go",
+      "sha256": "eacc77e5c33ab2052fb6d6935f03466697835aae495e456c36bfa5a6012cb362",
+      "size": 19538
+    },
+    {
+      "path": "internal/generated/trading/model_opca_spin_activity_v2.go",
+      "sha256": "84096502e21c9d8ec74bde37a803918b0b0b98c24ee4ce801cf2027c56a74876",
+      "size": 26273
+    },
+    {
+      "path": "internal/generated/trading/model_opca_usplit_activity_v2.go",
+      "sha256": "30f7e89b42aaf91983c6eb4f4965676a452aed103c69a10d4beb0fa2c482c77a",
+      "size": 24695
+    },
+    {
+      "path": "internal/generated/trading/model_opcsh_activity_v2.go",
+      "sha256": "2ccd3ba1fda59ea76c7c54cd06d5a8bc9e0007b65de549a8f33739c4f4fac417",
+      "size": 8195
+    },
+    {
+      "path": "internal/generated/trading/model_opexc_activity_v2.go",
+      "sha256": "a21a09fb12382420185578461fbb9c27d8bc380e0188b05906982df119448a97",
+      "size": 8160
+    },
+    {
+      "path": "internal/generated/trading/model_opexp_activity_v2.go",
+      "sha256": "4097489912b9810d4da0dc623fc5588791c695a2fb043238272e7efe0a9c0d4d",
+      "size": 8158
+    },
+    {
+      "path": "internal/generated/trading/model_option_contract.go",
+      "sha256": "989c866e7ca42471b05012d076c85c9c1355863055abdad1bff33e03f9c71880",
+      "size": 21663
+    },
+    {
+      "path": "internal/generated/trading/model_option_contract_style.go",
+      "sha256": "16892f90e6e808669b3c355ac2f80742e0f74735ab76d6bc67d5071a4d95eda4",
+      "size": 2719
+    },
+    {
+      "path": "internal/generated/trading/model_option_contract_type.go",
+      "sha256": "f71f2c790e99fc710b6ee665e98a98cac5f99f1c383f9f05a302b914f3e21989",
+      "size": 2653
+    },
+    {
+      "path": "internal/generated/trading/model_option_contracts_response.go",
+      "sha256": "eb5febd50c0acffce809a316f72fdd49461e43c109380dbe30273c670b728647",
+      "size": 6101
+    },
+    {
+      "path": "internal/generated/trading/model_option_deliverable.go",
+      "sha256": "228f574eb0c01830a0c41058c8f08954efe4699fe8b87b1111a256f2b2a6d916",
+      "size": 10991
+    },
+    {
+      "path": "internal/generated/trading/model_optrd_activity_v2.go",
+      "sha256": "7ae0ad6bd838401df8418d7094436769e5760dad511833bc810b2d4eb2e4bf44",
+      "size": 8205
+    },
+    {
+      "path": "internal/generated/trading/model_order.go",
+      "sha256": "ad126e7a06cad58c23fc176318de4d433a0d96b4419850973ea4a4219d5b9a3b",
+      "size": 48153
+    },
+    {
+      "path": "internal/generated/trading/model_order_class.go",
+      "sha256": "48749e1472aa42d8bd13e5cdc15c2d2bdca5cdfb7f614593e2766f6053ffcaf8",
+      "size": 2889
+    },
+    {
+      "path": "internal/generated/trading/model_order_group_role.go",
+      "sha256": "0d615a8f9dfd7bd680dc720428e65e841bdc6d41aaaca120a800382639628a45",
+      "size": 2910
+    },
+    {
+      "path": "internal/generated/trading/model_order_leg.go",
+      "sha256": "4ceed37a32e7202a0262307c77502d083ac28b6804c01060eb2085564fd9b4ae",
+      "size": 44618
+    },
+    {
+      "path": "internal/generated/trading/model_order_side.go",
+      "sha256": "74316a532fd3ec5b4a212a3dab4d453430ddbdffb1327b3af71e1857309741c8",
+      "size": 2371
+    },
+    {
+      "path": "internal/generated/trading/model_order_status.go",
+      "sha256": "52ab8d4da493f3e1c4d6e3e62ccd682e31a6849810b7d9a00c5c62ea4a1aa04d",
+      "size": 6162
+    },
+    {
+      "path": "internal/generated/trading/model_order_type.go",
+      "sha256": "54f0a5031021c862634902892e6e37049534c6e2dc5161878a97483accfb06a1",
+      "size": 2868
+    },
+    {
+      "path": "internal/generated/trading/model_patch_order_request.go",
+      "sha256": "855134ee8d54d9b1749b4f8fe8236b9ea7e07bc9a0f323295253562dfcff8773",
+      "size": 13071
+    },
+    {
+      "path": "internal/generated/trading/model_phase.go",
+      "sha256": "7dfa42186443b95e7e31b4a200f0b834940251584d7bc10a6b082ab06ae0c3e5",
+      "size": 2255
+    },
+    {
+      "path": "internal/generated/trading/model_portfolio_history.go",
+      "sha256": "b3a2bfb8b5ebb7178b7eafba6472758cdbe8ca30b5aff98a1f3f675ff1868caf",
+      "size": 11081
+    },
+    {
+      "path": "internal/generated/trading/model_portfolio_history_error.go",
+      "sha256": "fc138fc557937d08a67f4da4aafd62f1b00fa1e22c11639739b87afcbe175886",
+      "size": 4608
+    },
+    {
+      "path": "internal/generated/trading/model_portfolio_history_timeframe.go",
+      "sha256": "077a35e118d13ac3d7a450810833e5914fb1fedfa0ef28892e85133ce195ff94",
+      "size": 3174
+    },
+    {
+      "path": "internal/generated/trading/model_position.go",
+      "sha256": "2f2818403b081885ffad9f955a1a482e9e6036cfe224f2b091007302560829b8",
+      "size": 22233
+    },
+    {
+      "path": "internal/generated/trading/model_position_closed_response.go",
+      "sha256": "20e492f55be9b3112388726e572e7ad8fbd5e9b9a4dd03fdc632d34cb2410b76",
+      "size": 6001
+    },
+    {
+      "path": "internal/generated/trading/model_position_closed_response_body.go",
+      "sha256": "c18233b8363a21ff5ee5ed6f11ab4d9904c20ea9855142af93a1e33028e0a145",
+      "size": 5812
+    },
+    {
+      "path": "internal/generated/trading/model_position_intent.go",
+      "sha256": "6cf0a7c01c358ba84b136394b7b9c4ceb8c3c50e6ff28dc097a0c95d32a81512",
+      "size": 2716
+    },
+    {
+      "path": "internal/generated/trading/model_public_calendar_resp.go",
+      "sha256": "43fb2889ff535085490f6f5f079f560eccd95efa1ed7aa7e47f575ce71ac17ee",
+      "size": 4609
+    },
+    {
+      "path": "internal/generated/trading/model_public_market.go",
+      "sha256": "d33fb59efc89a79743d71a0dd67820bf019eee3db317acc1b6be7da67ebcbd6c",
+      "size": 6888
+    },
+    {
+      "path": "internal/generated/trading/model_reo_activity_v2.go",
+      "sha256": "1f3cf89fd3cdde08ebb11569da384e61161a181f0a2f3341a642eb3500c4f681",
+      "size": 22746
+    },
+    {
+      "path": "internal/generated/trading/model_reverse_split_activity_v2.go",
+      "sha256": "6975fed79ca97c44b390deef727864cfbf1d7793016c3d86b16f053685b8e3fd",
+      "size": 20070
+    },
+    {
+      "path": "internal/generated/trading/model_rights_distribution_activity_v2.go",
+      "sha256": "ee427210fc47a761709de8f12942708d90881a6aac54f6f29327122347a1ceb9",
+      "size": 18677
+    },
+    {
+      "path": "internal/generated/trading/model_rights_subscription_election_activity_v2.go",
+      "sha256": "683f305e0df48189e8ba99d6e63ac0743cac6e8bc323c64ad91c205ee9fd1768",
+      "size": 9899
+    },
+    {
+      "path": "internal/generated/trading/model_sdiv_activity_v2.go",
+      "sha256": "3ae1b0847a99557128a7e9ab0aedb90be0dd9b32c0f20ce88c6402ac459b68e2",
+      "size": 16289
+    },
+    {
+      "path": "internal/generated/trading/model_search_vasps_response.go",
+      "sha256": "7e89b04b28fedf4bc00e6ace3d6a753f5e1bcea2103165d9844ddd3b8c6b182c",
+      "size": 6753
+    },
+    {
+      "path": "internal/generated/trading/model_spinoff_activity_v2.go",
+      "sha256": "6e81b0a1376179004a0fc022dac0ee3f11d8e4d80f27de334ab2309127b03e95",
+      "size": 22458
+    },
+    {
+      "path": "internal/generated/trading/model_tender_offer_activity_v2.go",
+      "sha256": "4fd2894bfe4068996025f9bae2c68c098a5f8fa99a696a946736fd04ed4a53ff",
+      "size": 8999
+    },
+    {
+      "path": "internal/generated/trading/model_time_in_force.go",
+      "sha256": "102ba8c3cdc44f82f2be9669c0e0097210d4dbdf9b74367d3c9ab1340dae0c81",
+      "size": 5182
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_issuer.go",
+      "sha256": "08177db5a6ff167a8994aee49c82da26b1c7055c5b8a70256d8ceb8216ff34e8",
+      "size": 2877
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_mint_request.go",
+      "sha256": "e1b210ab766183d7284d8f139fd6a412b048a97e0d2a447304295186cf1638b3",
+      "size": 9164
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_mint_response.go",
+      "sha256": "8c4180dd228f28a4bd3a25a77238337ebe9e95c8e2cf882ee8a60f10e939c1d1",
+      "size": 11396
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_network.go",
+      "sha256": "0f3cd1ee1a56c5a55ed0fc5ab43f05079d05023929d9fd8a9d4770d1cb166b54",
+      "size": 3452
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_request.go",
+      "sha256": "2de0d9901a28ab220c971a9ffaf303239f109a3a4cc433f84fc046d8cdbc22a3",
+      "size": 23102
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_request_status.go",
+      "sha256": "18a5d954424405700dec1278178d151f9020de15f1ceffa5323706d9d3095922",
+      "size": 3045
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_request_type.go",
+      "sha256": "a4eb9be264736d8952f773ebab5b6959057042ca701a754ecbde43318c56330b",
+      "size": 2851
+    },
+    {
+      "path": "internal/generated/trading/model_tokenization_transfer_status.go",
+      "sha256": "0d561d0269f9d718103207c78ac902a4aa8726fced5f14ccc67ea947c67ec552",
+      "size": 3675
+    },
+    {
+      "path": "internal/generated/trading/model_trading_activities.go",
+      "sha256": "8a1a04eeaa8ad0b4ee18a1ecf9d966873cf4da51aeda17660ed7755ab81d26a1",
+      "size": 15805
+    },
+    {
+      "path": "internal/generated/trading/model_transfer_direction.go",
+      "sha256": "b86a70efd6f5afb705f7c763536fdf16bc57c8386bf58e44672bd4d27d12dd6b",
+      "size": 2637
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_error_response.go",
+      "sha256": "f899382c6afeda0a71cf6e66a3369d2d05942bb1e26501e285cf99629e6241f9",
+      "size": 5963
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_field_option.go",
+      "sha256": "94045ffc7863a5733a8bf4efbf9051d70c6e34cd5fbb31f2f645ac7375fe904a",
+      "size": 4733
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_info.go",
+      "sha256": "49e18289e95342414c7f0a6241d45f78f47984e7099f24eea019dbe7a3673c17",
+      "size": 22340
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_manual_entry.go",
+      "sha256": "6f2ee668c73692032588d9ecd4b51ba96698795decfa595ddd8bdfcae76718ab",
+      "size": 4871
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_next_action.go",
+      "sha256": "0ac0e67fafee59d9f9f9682f1e12959422eab1a4d0025296167caa0f16ae2ae8",
+      "size": 6684
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_required_field.go",
+      "sha256": "1b497ec592e09d6f71171ab9e45ae7e2d534dd7919e096774b5f3e8cd2047f76",
+      "size": 6883
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_validation_error.go",
+      "sha256": "1e56cb9a4cf4372224f48bcf220676893125d5d293e02aedc3e122f2a24e1ba0",
+      "size": 6018
+    },
+    {
+      "path": "internal/generated/trading/model_travel_rule_validation_error_code.go",
+      "sha256": "7fa1ac70f6481eb1caafdf283c74cd6f0b398819ea46b44910fecad0f4b0ac1d",
+      "size": 3646
+    },
+    {
+      "path": "internal/generated/trading/model_unit_split_activity_v2.go",
+      "sha256": "556e3d68bcff6e8f8c377cb5d01ce08d64f13b67974596f6e1e3314736fd61a4",
+      "size": 22871
+    },
+    {
+      "path": "internal/generated/trading/model_update_watchlist_request.go",
+      "sha256": "b364669e1f6ffa7d003d9f1a1648eaaf6c56b2b810a0dc5b6ad94031a8ffb761",
+      "size": 5312
+    },
+    {
+      "path": "internal/generated/trading/model_update_whitelisted_address_travel_rule_info_request.go",
+      "sha256": "e739d1d018ceede8ed417ddf13470f8c12db19829f5c8043d15fbe4052184bcb",
+      "size": 5145
+    },
+    {
+      "path": "internal/generated/trading/model_usd_position_values.go",
+      "sha256": "28b1dc42de6cf54c014c5d4dabf84e11077b01ec7a4a279dad3af4001824e197",
+      "size": 14710
+    },
+    {
+      "path": "internal/generated/trading/model_vasp.go",
+      "sha256": "9c347494a034c5790b992e23beedc31f4d8a7d456381785e0b66a47f4675fd89",
+      "size": 11677
+    },
+    {
+      "path": "internal/generated/trading/model_wallet_error.go",
+      "sha256": "1ccf29e4fb3e6888534fe5e39d084457ffb1371e5f6eaa93cc430c68d44e5441",
+      "size": 3195
+    },
+    {
+      "path": "internal/generated/trading/model_wallet_fee_estimate_response.go",
+      "sha256": "1ab67f3fb659288d295ff82158814520d0b06b0fd193c7db3177351268ca3af6",
+      "size": 5458
+    },
+    {
+      "path": "internal/generated/trading/model_warrant_exercise_election_activity_v2.go",
+      "sha256": "f97a01707cb1a08e29a69ce0e73fe209f6e359bc2c52282aedb41b7c25f89e81",
+      "size": 9719
+    },
+    {
+      "path": "internal/generated/trading/model_watchlist.go",
+      "sha256": "f93b3a091119a45c1aedf32499df3fdcc131d7508e762afec4e90072eb941c51",
+      "size": 7430
+    },
+    {
+      "path": "internal/generated/trading/model_watchlist_without_asset.go",
+      "sha256": "4086f5596d6460f0934216fa9d4a70f0062120fd3285d3438a00c73fcc1795e0",
+      "size": 7026
+    },
+    {
+      "path": "internal/generated/trading/model_whitelisted_address.go",
+      "sha256": "a891004c4a44af4982028e83811868987d9a38013bff1c34e345a06c2447ae0a",
+      "size": 10665
+    },
+    {
+      "path": "internal/generated/trading/model_wrm_activity_v2.go",
+      "sha256": "3727edfddc17d6a24b7b02eb5f532e76c235eb179cdab8015d8e77b117690a30",
+      "size": 10817
+    },
+    {
+      "path": "internal/generated/trading/response.go",
+      "sha256": "e32545b8a46aac0d96e5c01a71575f04c782b9ee18ca02834a7011f2e64d1e44",
+      "size": 1462
+    },
+    {
+      "path": "internal/generated/trading/utils.go",
+      "sha256": "061be5971fb621bf4bdfc0a6605b81d560d15a1a64361318e64cf008924b1182",
+      "size": 7054
+    }
+  ],
+  "generation_report_path": "tools/generated-sdk/evidence/generation.json",
+  "generation_report_sha256": "550a8c41ab0ecaa899ca6f5310caf37cbffe67d27fa8695babbd7ed8798f9f2b",
+  "purpose": "complete-generated-source",
+  "schema_version": 1,
+  "status": "pass"
+}

@@ -9,7 +9,7 @@ help:  ## Display this help
 generated-sdk-help: ## Display advanced generated SDK maintenance goals
 	@grep -E '^[a-zA-Z_-]+:.*?## \[generated-sdk advanced\] .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## \\[generated-sdk advanced\\] "}; {printf "\033[36m%-44s\033[0m %s\n", $$1, $$2}'
 
-GOLANGCI_LINT_VERSION := $(shell sed -n '/golangci-lint-action/,/version:/s/.*version: \(v[0-9.]*\).*/\1/p' .github/workflows/go.yml)
+GOLANGCI_LINT_VERSION := v2.15.0
 GO_BIN_DIR := $(shell go env GOBIN)
 ifeq ($(GO_BIN_DIR),)
 GO_BIN_DIR := $(shell go env GOPATH)/bin
@@ -37,6 +37,7 @@ generated-sdk-tooling-check: generated-sdk-require-offline-go ## Test, vet, and 
 	$(GENERATED_SDK_OFFLINE_TOOL) vet ./...
 	$(GENERATED_SDK_OFFLINE_TOOL) run ./cmd/generatortrust -mode check-tracked -repo-root $(CURDIR)
 	$(GENERATED_SDK_OFFLINE_TOOL) run ./cmd/speccheck -mode pinned -repo-root $(CURDIR)
+	$(GENERATED_SDK_OFFLINE_TOOL) run ./cmd/generate -mode check-tracked -repo-root $(CURDIR)
 
 .PHONY: test
 test: ## Run the unit tests
@@ -106,7 +107,25 @@ generated-sdk-spec-allowlist-proposal: generated-sdk-require-offline-go ## [gene
 
 .PHONY: generated-sdk-generation-candidate-check
 generated-sdk-generation-candidate-check: generated-sdk-require-offline-go ## Generate twice and compile an isolated candidate without installing source
-	bash $(GENERATED_SDK_ROOT)/generator/run-pinned.sh "$(GENERATED_SDK_PLATFORM)"
+	bash $(GENERATED_SDK_ROOT)/generator/run-pinned.sh candidate "$(GENERATED_SDK_PLATFORM)"
+
+.PHONY: generated-sdk-generation-check
+generated-sdk-generation-check: generated-sdk-require-offline-go ## Verify installed internal/generated packages and evidence offline
+	bash $(GENERATED_SDK_ROOT)/generator/run-pinned.sh check "$(GENERATED_SDK_PLATFORM)"
+
+.PHONY: generated-sdk-generation-check-all
+generated-sdk-generation-check-all: generated-sdk-require-offline-go ## Verify installed internal/generated packages across both pinned container platforms
+	$(MAKE) generated-sdk-generation-check GENERATED_SDK_PLATFORM=linux/amd64
+	$(MAKE) generated-sdk-generation-check GENERATED_SDK_PLATFORM=linux/arm64/v8
+
+.PHONY: generated-sdk-generation-update
+generated-sdk-generation-update: generated-sdk-require-offline-go ## Regenerate and install internal/generated packages and evidence locally (forbidden in CI)
+	@test -z "$$CI" || { echo "generated-sdk-generation-update is forbidden in CI" >&2; exit 1; }
+	bash $(GENERATED_SDK_ROOT)/generator/run-pinned.sh update "$(GENERATED_SDK_PLATFORM)"
+
+.PHONY: generated-sdk-generation-rollback
+generated-sdk-generation-rollback: generated-sdk-require-offline-go ## [generated-sdk advanced] Restore internal/generated and evidence after an interrupted generation update
+	$(GENERATED_SDK_OFFLINE_TOOL) run ./cmd/generate -mode rollback -repo-root $(CURDIR)
 
 .PHONY: generated-sdk-spec-update-dry-run
 generated-sdk-spec-update-dry-run: ## [generated-sdk advanced] Acquire, classify, and validate a proposed specification update without tracked writes
