@@ -11,6 +11,37 @@ type subChangeRequest struct {
 	result chan error
 }
 
+// sendResult delivers err to the waiter without blocking.
+// The result channel has capacity 1, and deliverSubChangeResult clears the
+// pending request before this is called, so each change is sent at most once.
+// A second send, or a send after the waiter has stopped receiving, cannot stall
+// the caller while it holds pendingSubChangeMutex.
+func (r *subChangeRequest) sendResult(c *client, err error) {
+	if c.onPendingSubChangeSend != nil {
+		c.onPendingSubChangeSend()
+	}
+	select {
+	case r.result <- err:
+	default:
+		// Capacity is 1 and only one result is sent per change. A duplicate is
+		// dropped so the reader cannot block while holding pendingSubChangeMutex.
+		return
+	}
+}
+
+// deliverSubChangeResult completes the in-flight subscription change.
+// The caller must hold pendingSubChangeMutex.
+func (c *client) deliverSubChangeResult(err error) {
+	psc := c.pendingSubChange
+	if psc == nil {
+		return
+	}
+	// Clear before sending so a subscription response, an error, and connection
+	// termination cannot each send on the same request.
+	c.pendingSubChange = nil
+	psc.sendResult(c, err)
+}
+
 func (sc *StocksClient) SubscribeToTrades(handler func(Trade), symbols ...string) error {
 	sc.handler.mu.Lock()
 	sc.handler.tradeHandler = handler
@@ -269,7 +300,10 @@ func (c *client) handleSubChange(subscribe bool, changes subscriptions) error {
 	}
 
 	request := subChangeRequest{
-		result: make(chan error),
+		// Capacity 1 so a late response cannot block the reader on send while
+		// it holds pendingSubChangeMutex (the waiter may already have timed out
+		// and stopped receiving).
+		result: make(chan error, 1),
 		msg:    msg,
 	}
 

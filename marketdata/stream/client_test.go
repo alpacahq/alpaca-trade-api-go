@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"sync"
 	"testing"
 	"time"
 
@@ -503,6 +504,136 @@ func TestSubscriptionTimeout(t *testing.T) {
 		},
 	})
 	require.NoError(t, <-subErrCh)
+}
+
+// TestLateSubscriptionResponseAfterTimeout is a regression test for a lock
+// inversion: on timeout handleSubChange stops receiving and then locks
+// pendingSubChangeMutex, while the subscription handler sends on the result
+// channel while holding that mutex. A response that lands in that window must
+// not stall the reader. The client has to keep handling messages, and a later
+// subscribe must succeed.
+func TestLateSubscriptionResponseAfterTimeout(t *testing.T) {
+	connection := newMockConn()
+	defer connection.close()
+	writeInitialFlowMessagesToConn(t, connection, subscriptions{})
+
+	timeChs := make(chan chan time.Time, 4)
+	trades := make(chan Trade, 1)
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+
+	c := NewStocksClient(marketdata.IEX,
+		WithCredentials("a", "b"),
+		withTimeAfter(func(_ time.Duration) <-chan time.Time {
+			ch := make(chan time.Time)
+			timeChs <- ch
+			return ch
+		}),
+		withConnCreator(func(_ context.Context, _ url.URL) (conn, error) {
+			return connection, nil
+		}))
+	// Pause inside the real result send: the handler already holds
+	// pendingSubChangeMutex and has not written the result yet, so the timeout
+	// path can stop receiving and block on that mutex.
+	c.onPendingSubChangeSend = func() {
+		once.Do(func() {
+			close(started)
+			<-release
+		})
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	err := c.Connect(ctx)
+	require.NoError(t, err)
+	checkInitialMessagesSentByClient(t, connection, "a", "b", subscriptions{})
+
+	subErrCh := make(chan error, 1)
+	go func() {
+		subErrCh <- c.SubscribeToTrades(func(tr Trade) {
+			trades <- tr
+		}, "ALPACA")
+	}()
+	subMsg := expectWrite(t, connection)
+	require.Equal(t, "subscribe", subMsg["action"])
+	require.ElementsMatch(t, []string{"ALPACA"}, subMsg["trades"])
+
+	var timeCh chan time.Time
+	select {
+	case timeCh = <-timeChs:
+	case <-time.After(time.Second):
+		require.Fail(t, "subscription change did not start waiting")
+	}
+
+	connection.readCh <- serializeToMsgpack(t, []subWithT{
+		{
+			Type:   "subscription",
+			Trades: []string{"ALPACA"},
+		},
+	})
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		require.Fail(t, "subscription response was not handled")
+	}
+
+	// The timeout wins the select (the result has not been sent). The waiter
+	// then locks pendingSubChangeMutex, which the handler still holds.
+	timeoutReceived := make(chan struct{})
+	go func() {
+		timeCh <- time.Now()
+		close(timeoutReceived)
+	}()
+	select {
+	case <-timeoutReceived:
+	case <-time.After(time.Second):
+		require.Fail(t, "subscription timeout was not received")
+	}
+	close(release)
+
+	select {
+	case err = <-subErrCh:
+		require.ErrorIs(t, err, ErrSubscriptionChangeTimeout, "actual: %s", err)
+	case <-time.After(time.Second):
+		require.Fail(t, "subscribe deadlocked after a late subscription response")
+	}
+
+	connection.readCh <- serializeToMsgpack(t, []any{
+		tradeWithT{Type: "t", Symbol: "ALPACA", ID: 11},
+	})
+	select {
+	case tr := <-trades:
+		require.Equal(t, "ALPACA", tr.Symbol)
+		require.Equal(t, int64(11), tr.ID)
+	case <-time.After(time.Second):
+		require.Fail(t, "client stopped handling messages after a late subscription response")
+	}
+
+	subErrCh2 := make(chan error, 1)
+	go func() {
+		subErrCh2 <- c.SubscribeToQuotes(func(Quote) {}, "ALPACA")
+	}()
+	select {
+	case data := <-connection.writeCh:
+		var got map[string]interface{}
+		require.NoError(t, msgpack.Unmarshal(data, &got))
+		require.Equal(t, "subscribe", got["action"])
+	case <-time.After(time.Second):
+		require.Fail(t, "second subscribe was not written")
+	}
+	connection.readCh <- serializeToMsgpack(t, []subWithT{
+		{
+			Type:   "subscription",
+			Quotes: []string{"ALPACA"},
+		},
+	})
+	select {
+	case err = <-subErrCh2:
+		require.NoError(t, err)
+	case <-time.After(time.Second):
+		require.Fail(t, "second subscribe did not succeed after a late subscription response")
+	}
 }
 
 func TestSubscriptionChangeInvalid(t *testing.T) {
