@@ -524,31 +524,6 @@ func (c *Client) GetMultiAuctions(
 	return auctions, nil
 }
 
-type baseLatestRequest struct {
-	Symbols  []string
-	Feed     Feed
-	Currency string
-}
-
-func (c *Client) setLatestQueryRequest(u *url.URL, req baseLatestRequest) {
-	q := u.Query()
-	if len(req.Symbols) > 0 {
-		q.Set("symbols", strings.Join(req.Symbols, ","))
-	}
-	if req.Feed != "" {
-		// The request's feed has precedent over the client's feed
-		q.Set("feed", req.Feed)
-	} else if c.opts.Feed != "" {
-		q.Set("feed", c.opts.Feed)
-	}
-	if req.Currency != "" {
-		q.Set("currency", req.Currency)
-	} else if c.opts.Currency != "" {
-		q.Set("currency", c.opts.Currency)
-	}
-	u.RawQuery = q.Encode()
-}
-
 type GetLatestBarRequest struct {
 	Feed     Feed
 	Currency string
@@ -569,27 +544,7 @@ func (c *Client) GetLatestBar(symbol string, req GetLatestBarRequest) (*Bar, err
 
 // GetLatestBars returns the latest minute bars for the given symbols
 func (c *Client) GetLatestBars(symbols []string, req GetLatestBarRequest) (map[string]Bar, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/bars/latest", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestQueryRequest(u, baseLatestRequest{
-		Symbols:  symbols,
-		Feed:     req.Feed,
-		Currency: req.Currency,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var latestBarsResp latestBarsResponse
-	if err = unmarshal(resp, &latestBarsResp); err != nil {
-		return nil, err
-	}
-	return latestBarsResp.Bars, nil
+	return c.getLatestBarsGenerated(symbols, req)
 }
 
 type GetLatestTradeRequest struct {
@@ -612,27 +567,7 @@ func (c *Client) GetLatestTrade(symbol string, req GetLatestTradeRequest) (*Trad
 
 // GetLatestTrades returns the latest trades for the given symbols
 func (c *Client) GetLatestTrades(symbols []string, req GetLatestTradeRequest) (map[string]Trade, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/trades/latest", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestQueryRequest(u, baseLatestRequest{
-		Symbols:  symbols,
-		Feed:     req.Feed,
-		Currency: req.Currency,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var latestTradesResp latestTradesResponse
-	if err = unmarshal(resp, &latestTradesResp); err != nil {
-		return nil, err
-	}
-	return latestTradesResp.Trades, nil
+	return c.getLatestTradesGenerated(symbols, req)
 }
 
 type GetLatestQuoteRequest struct {
@@ -655,27 +590,7 @@ func (c *Client) GetLatestQuote(symbol string, req GetLatestQuoteRequest) (*Quot
 
 // GetLatestQuotes returns the latest quotes for the given symbols
 func (c *Client) GetLatestQuotes(symbols []string, req GetLatestQuoteRequest) (map[string]Quote, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/quotes/latest", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestQueryRequest(u, baseLatestRequest{
-		Symbols:  symbols,
-		Feed:     req.Feed,
-		Currency: req.Currency,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var latestQuotesResp latestQuotesResponse
-	if err = unmarshal(resp, &latestQuotesResp); err != nil {
-		return nil, err
-	}
-	return latestQuotesResp.Quotes, nil
+	return c.getLatestQuotesGenerated(symbols, req)
 }
 
 type GetSnapshotRequest struct {
@@ -694,27 +609,7 @@ func (c *Client) GetSnapshot(symbol string, req GetSnapshotRequest) (*Snapshot, 
 
 // GetSnapshots returns the snapshots for multiple symbol
 func (c *Client) GetSnapshots(symbols []string, req GetSnapshotRequest) (map[string]*Snapshot, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/snapshots", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestQueryRequest(u, baseLatestRequest{
-		Symbols:  symbols,
-		Feed:     req.Feed,
-		Currency: req.Currency,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var snapshots snapshotsResponse
-	if err = unmarshal(resp, &snapshots); err != nil {
-		return nil, err
-	}
-	return snapshots, nil
+	return c.getSnapshotsGenerated(symbols, req)
 }
 
 const (
@@ -1060,6 +955,15 @@ func (c *Client) GetLatestCryptoPerpBars(
 
 // GetLatestCryptoBars returns the latest bars for the given crypto symbols
 func (c *Client) GetLatestCryptoBars(symbols []string, req GetLatestCryptoBarRequest) (map[string]CryptoBar, error) {
+	if req.isPerp() {
+		return c.getLatestCryptoBarsLegacy(symbols, req)
+	}
+	return c.getLatestCryptoBarsGenerated(symbols, req)
+}
+
+func (c *Client) getLatestCryptoBarsLegacy(
+	symbols []string, req GetLatestCryptoBarRequest,
+) (map[string]CryptoBar, error) {
 	u, err := url.Parse(fmt.Sprintf("%s/latest/bars", c.cryptoURL(req)))
 	if err != nil {
 		return nil, err
@@ -1111,6 +1015,9 @@ func (c *Client) GetLatestCryptoPerpTrade(symbol string, req GetLatestCryptoTrad
 	if err != nil {
 		return nil, err
 	}
+	if latestTrade == nil {
+		return nil, nil
+	}
 
 	perpsTrade := CryptoPerpTrade(*latestTrade)
 	return &perpsTrade, nil
@@ -1137,6 +1044,15 @@ func (c *Client) GetLatestCryptoPerpTrades(
 
 // GetLatestCryptoTrades returns the latest trades for the given crypto symbols
 func (c *Client) GetLatestCryptoTrades(
+	symbols []string, req GetLatestCryptoTradeRequest,
+) (map[string]CryptoTrade, error) {
+	if req.isPerp() {
+		return c.getLatestCryptoTradesLegacy(symbols, req)
+	}
+	return c.getLatestCryptoTradesGenerated(symbols, req)
+}
+
+func (c *Client) getLatestCryptoTradesLegacy(
 	symbols []string, req GetLatestCryptoTradeRequest,
 ) (map[string]CryptoTrade, error) {
 	u, err := url.Parse(fmt.Sprintf("%s/latest/trades", c.cryptoURL(req)))
@@ -1190,6 +1106,9 @@ func (c *Client) GetLatestCryptoPerpQuote(symbol string, req GetLatestCryptoQuot
 	if err != nil {
 		return nil, err
 	}
+	if latestQuote == nil {
+		return nil, nil
+	}
 
 	perpsQuote := CryptoPerpQuote(*latestQuote)
 	return &perpsQuote, nil
@@ -1216,6 +1135,15 @@ func (c *Client) GetLatestCryptoPerpQuotes(
 
 // GetLatestCryptoQuotes returns the latest quotes for the given crypto symbols
 func (c *Client) GetLatestCryptoQuotes(
+	symbols []string, req GetLatestCryptoQuoteRequest,
+) (map[string]CryptoQuote, error) {
+	if req.isPerp() {
+		return c.getLatestCryptoQuotesLegacy(symbols, req)
+	}
+	return c.getLatestCryptoQuotesGenerated(symbols, req)
+}
+
+func (c *Client) getLatestCryptoQuotesLegacy(
 	symbols []string, req GetLatestCryptoQuoteRequest,
 ) (map[string]CryptoQuote, error) {
 	u, err := url.Parse(fmt.Sprintf("%s/latest/quotes", c.cryptoURL(req)))
@@ -1313,25 +1241,7 @@ func (c *Client) GetCryptoSnapshot(symbol string, req GetCryptoSnapshotRequest) 
 
 // GetCryptoSnapshots returns the snapshots for the given crypto symbols
 func (c *Client) GetCryptoSnapshots(symbols []string, req GetCryptoSnapshotRequest) (map[string]CryptoSnapshot, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/snapshots", c.cryptoURL(req)))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestCryptoQueryRequest(u, cryptoBaseLatestRequest{
-		Symbols: symbols,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var snapshots CryptoSnapshots
-	if err = unmarshal(resp, &snapshots); err != nil {
-		return nil, err
-	}
-	return snapshots.Snapshots, nil
+	return c.getCryptoSnapshotsGenerated(symbols, req)
 }
 
 // Sort represents the sort order of the results
@@ -1562,8 +1472,6 @@ func (c *Client) GetCorporateActions(req GetCorporateActionsRequest) (CorporateA
 	return cas, nil
 }
 
-const fixedIncomePrefix = "v1beta1/fixed_income"
-
 // GetFixedIncomeLatestPrice returns the latest price for a given fixed income security identified by ISIN
 func (c *Client) GetFixedIncomeLatestPrice(isin string) (*FixedIncomePrice, error) {
 	resp, err := c.GetFixedIncomeLatestPrices([]string{isin})
@@ -1579,27 +1487,7 @@ func (c *Client) GetFixedIncomeLatestPrice(isin string) (*FixedIncomePrice, erro
 
 // GetFixedIncomeLatestPrices returns the latest prices for the given fixed income securities identified by ISINs
 func (c *Client) GetFixedIncomeLatestPrices(isins []string) (map[string]FixedIncomePrice, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/latest/prices", c.opts.BaseURL, fixedIncomePrefix))
-	if err != nil {
-		return nil, err
-	}
-	q := u.Query()
-	if len(isins) > 0 {
-		q.Set("isins", strings.Join(isins, ","))
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var latestPricesResp latestFixedIncomePricesResponse
-	if err = unmarshal(resp, &latestPricesResp); err != nil {
-		return nil, err
-	}
-	return latestPricesResp.Prices, nil
+	return c.getFixedIncomeLatestPricesGenerated(isins)
 }
 
 // GetTrades returns the trades for the given symbol.
