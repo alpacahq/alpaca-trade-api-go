@@ -149,42 +149,12 @@ RetryLoop:
 
 // GetAccount returns the user's account information.
 func (c *Client) GetAccount() (*Account, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/account", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var account Account
-	if err = unmarshal(resp, &account); err != nil {
-		return nil, err
-	}
-	return &account, nil
+	return c.getAccountGenerated()
 }
 
 // GetAccountConfigurations returns the current account configurations
 func (c *Client) GetAccountConfigurations() (*AccountConfigurations, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/account/configurations", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var configs AccountConfigurations
-	if err = unmarshal(resp, &configs); err != nil {
-		return nil, err
-	}
-	return &configs, nil
+	return c.getAccountConfigurationsGenerated()
 }
 
 type UpdateAccountConfigurationsRequest struct {
@@ -228,49 +198,7 @@ type GetAccountActivitiesRequest struct {
 
 // GetAccountActivities returns the account activities.
 func (c *Client) GetAccountActivities(req GetAccountActivitiesRequest) ([]AccountActivity, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/account/activities", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if len(req.ActivityTypes) > 0 {
-		q.Set("activity_types", strings.Join(req.ActivityTypes, ","))
-	}
-	if !req.Date.IsZero() {
-		q.Set("date", req.Date.UTC().Format(time.RFC3339Nano))
-	}
-	if !req.Until.IsZero() {
-		q.Set("until", req.Until.UTC().Format(time.RFC3339Nano))
-	}
-	if !req.After.IsZero() {
-		q.Set("after", req.After.UTC().Format(time.RFC3339Nano))
-	}
-	if req.Direction != "" {
-		q.Set("direction", req.Direction)
-	}
-	if req.PageSize != 0 {
-		q.Set("page_size", strconv.Itoa(req.PageSize))
-	}
-	if req.PageToken != "" {
-		q.Set("page_token", req.PageToken)
-	}
-	if req.Category != "" {
-		q.Set("category", req.Category)
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var activities accountSlice
-	if err = unmarshal(resp, &activities); err != nil {
-		return nil, err
-	}
-	return activities, nil
+	return c.getAccountActivitiesGenerated(req)
 }
 
 type GetPortfolioHistoryRequest struct {
@@ -282,79 +210,17 @@ type GetPortfolioHistoryRequest struct {
 
 // GetPortfolioHistory returns the portfolio history.
 func (c *Client) GetPortfolioHistory(req GetPortfolioHistoryRequest) (*PortfolioHistory, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/account/portfolio/history", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	query := u.Query()
-	if req.Period != "" {
-		query.Set("period", req.Period)
-	}
-	if req.TimeFrame != "" {
-		query.Set("timeframe", string(req.TimeFrame))
-	}
-	if !req.DateEnd.IsZero() {
-		query.Set("date_end", req.DateEnd.Format("2006-01-02"))
-	}
-	query.Set("extended_hours", strconv.FormatBool(req.ExtendedHours))
-	u.RawQuery = query.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var history PortfolioHistory
-	if err = unmarshal(resp, &history); err != nil {
-		return nil, err
-	}
-	return &history, nil
+	return c.getPortfolioHistoryGenerated(req)
 }
 
 // GetPositions returns the account's open positions.
 func (c *Client) GetPositions() ([]Position, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/positions", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var positions positionSlice
-	if err = unmarshal(resp, &positions); err != nil {
-		return nil, err
-	}
-	return positions, nil
+	return c.getPositionsGenerated()
 }
 
 // GetPosition returns the account's position for the provided symbol.
 func (c *Client) GetPosition(symbol string) (*Position, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/positions/%s", c.opts.BaseURL, apiVersion, symbol))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	q.Set("symbol", symbol)
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var position Position
-	if err = unmarshal(resp, &position); err != nil {
-		return nil, err
-	}
-	return &position, nil
+	return c.getPositionGenerated(symbol)
 }
 
 type CloseAllPositionsRequest struct {
@@ -451,22 +317,7 @@ func (c *Client) ClosePosition(symbol string, req ClosePositionRequest) (*Order,
 
 // GetClock returns the current market clock.
 func (c *Client) GetClock() (*Clock, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/clock", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var clock Clock
-	if err = unmarshal(resp, &clock); err != nil {
-		return nil, err
-	}
-	return &clock, nil
+	return c.getClockGenerated()
 }
 
 type GetCalendarRequest struct {
@@ -476,31 +327,7 @@ type GetCalendarRequest struct {
 
 // GetCalendar returns the market calendar.
 func (c *Client) GetCalendar(req GetCalendarRequest) ([]CalendarDay, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/calendar", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if !req.Start.IsZero() {
-		q.Set("start", req.Start.Format("2006-01-02"))
-	}
-	if !req.End.IsZero() {
-		q.Set("end", req.End.Format("2006-01-02"))
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var calendar calendarDaySlice
-	if err = unmarshal(resp, &calendar); err != nil {
-		return nil, err
-	}
-	return calendar, nil
+	return c.getCalendarGenerated(req)
 }
 
 type GetOrdersRequest struct {
@@ -517,49 +344,7 @@ type GetOrdersRequest struct {
 
 // GetOrders returns the list of orders for an account.
 func (c *Client) GetOrders(req GetOrdersRequest) ([]Order, error) {
-	urlString := fmt.Sprintf("%s/%s/orders", c.opts.BaseURL, apiVersion)
-
-	u, err := url.Parse(urlString)
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if req.Status != "" {
-		q.Set("status", req.Status)
-	}
-	if req.Limit != 0 {
-		q.Set("limit", strconv.Itoa(req.Limit))
-	}
-	if !req.After.IsZero() {
-		q.Set("after", req.After.Format(time.RFC3339))
-	}
-	if !req.Until.IsZero() {
-		q.Set("until", req.Until.Format(time.RFC3339))
-	}
-	if req.Direction != "" {
-		q.Set("direction", req.Direction)
-	}
-	if req.Side != "" {
-		q.Set("side", req.Side)
-	}
-	q.Set("nested", strconv.FormatBool(req.Nested))
-	if len(req.Symbols) > 0 {
-		q.Set("symbols", strings.Join(req.Symbols, ","))
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var orders orderSlice
-	if err = unmarshal(resp, &orders); err != nil {
-		return nil, err
-	}
-	return orders, nil
+	return c.getOrdersGenerated(req)
 }
 
 type Leg struct {
@@ -620,46 +405,12 @@ func (c *Client) PlaceOrder(req PlaceOrderRequest) (*Order, error) {
 
 // GetOrder submits a request to get an order by the order ID.
 func (c *Client) GetOrder(orderID string) (*Order, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/orders/%s", c.opts.BaseURL, apiVersion, orderID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var order Order
-	if err = unmarshal(resp, &order); err != nil {
-		return nil, err
-	}
-	return &order, nil
+	return c.getOrderGenerated(orderID)
 }
 
 // GetOrderByClientOrderID submits a request to get an order by the client order ID.
 func (c *Client) GetOrderByClientOrderID(clientOrderID string) (*Order, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/orders:by_client_order_id", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	q.Set("client_order_id", clientOrderID)
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var order Order
-	if err = unmarshal(resp, &order); err != nil {
-		return nil, err
-	}
-	return &order, nil
+	return c.getOrderByClientIDGenerated(clientOrderID)
 }
 
 type ReplaceOrderRequest struct {
@@ -736,54 +487,12 @@ type GetAssetsRequest struct {
 
 // GetAssets returns the list of assets.
 func (c *Client) GetAssets(req GetAssetsRequest) ([]Asset, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/assets", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if req.Status != "" {
-		q.Set("status", req.Status)
-	}
-	if req.AssetClass != "" {
-		q.Set("asset_class", req.AssetClass)
-	}
-	if req.Exchange != "" {
-		q.Set("exchange", req.Exchange)
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var assets assetSlice
-	if err = unmarshal(resp, &assets); err != nil {
-		return nil, err
-	}
-	return assets, nil
+	return c.getAssetsGenerated(req)
 }
 
 // GetAsset returns an asset for the given symbol.
 func (c *Client) GetAsset(symbol string) (*Asset, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/assets/%v", c.opts.BaseURL, apiVersion, symbol))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var asset Asset
-	if err = unmarshal(resp, &asset); err != nil {
-		return nil, err
-	}
-	return &asset, nil
+	return c.getAssetGenerated(symbol)
 }
 
 const (
@@ -919,22 +628,7 @@ func (c *Client) GetOptionContracts(req GetOptionContractsRequest) ([]OptionCont
 
 // GetOptionContract returns an option contract by symbol or contract ID.
 func (c *Client) GetOptionContract(symbolOrID string) (*OptionContract, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/options/contracts/%v", c.opts.BaseURL, apiVersion, symbolOrID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var optionContract OptionContract
-	if err = unmarshal(resp, &optionContract); err != nil {
-		return nil, err
-	}
-	return &optionContract, nil
+	return c.getOptionContractGenerated(symbolOrID)
 }
 
 type GetAnnouncementsRequest struct {
@@ -947,84 +641,16 @@ type GetAnnouncementsRequest struct {
 }
 
 func (c *Client) GetAnnouncements(req GetAnnouncementsRequest) ([]Announcement, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/corporate_actions/announcements", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if len(req.CATypes) != 0 {
-		q.Set("ca_types", strings.Join(req.CATypes, ","))
-	}
-	if !req.Since.IsZero() {
-		q.Set("since", req.Since.Format("2006-01-02"))
-	}
-	if !req.Until.IsZero() {
-		q.Set("until", req.Until.Format("2006-01-02"))
-	}
-	if req.Symbol != "" {
-		q.Set("symbol", req.Symbol)
-	}
-	if req.Cusip != "" {
-		q.Set("cusip", req.Cusip)
-	}
-	if req.DateType != "" {
-		q.Set("date_type", string(req.DateType))
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var announcements announcementSlice
-	if err = unmarshal(resp, &announcements); err != nil {
-		return nil, err
-	}
-
-	return announcements, nil
+	return c.getAnnouncementsGenerated(req)
 }
 
 func (c *Client) GetAnnouncement(announcementID string) (*Announcement, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/corporate_actions/announcements/%s",
-		c.opts.BaseURL, apiVersion, announcementID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var announcement Announcement
-	if err = unmarshal(resp, &announcement); err != nil {
-		return nil, err
-	}
-	return &announcement, nil
+	return c.getAnnouncementGenerated(announcementID)
 }
 
 // GetAccount returns the user's account information.
 func (c *Client) GetWatchlists() ([]Watchlist, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var watchlists watchlistSlice
-	if err = unmarshal(resp, &watchlists); err != nil {
-		return nil, err
-	}
-	return watchlists, nil
+	return c.getWatchlistsGenerated()
 }
 
 func (c *Client) CreateWatchlist(req CreateWatchlistRequest) (*Watchlist, error) {
@@ -1047,22 +673,7 @@ func (c *Client) CreateWatchlist(req CreateWatchlistRequest) (*Watchlist, error)
 }
 
 func (c *Client) GetWatchlist(watchlistID string) (*Watchlist, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists/%s", c.opts.BaseURL, apiVersion, watchlistID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	watchlist := &Watchlist{}
-	if err = unmarshal(resp, watchlist); err != nil {
-		return nil, err
-	}
-	return watchlist, nil
+	return c.getWatchlistGenerated(watchlistID)
 }
 
 func (c *Client) UpdateWatchlist(watchlistID string, req UpdateWatchlistRequest) (*Watchlist, error) {
