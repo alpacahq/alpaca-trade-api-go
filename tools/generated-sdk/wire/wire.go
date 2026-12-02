@@ -236,13 +236,13 @@ type Artifact struct {
 }
 
 type capture struct {
-	Method     string      `json:"method"`
-	URL        string      `json:"url"`
-	Path       string      `json:"path"`
-	RawQuery   string      `json:"raw_query"`
-	Headers    http.Header `json:"headers"`
-	Body       []byte      `json:"body,omitempty"`
-	ReplayBody []byte      `json:"replay_body,omitempty"`
+	Method         string   `json:"method"`
+	URL            string   `json:"url"`
+	Path           string   `json:"path"`
+	RawQuery       string   `json:"raw_query"`
+	PresentHeaders []string `json:"present_headers,omitempty"`
+	Body           []byte   `json:"body,omitempty"`
+	ReplayBody     []byte   `json:"replay_body,omitempty"`
 }
 
 type requestCaptureExpectation struct {
@@ -254,7 +254,7 @@ type requestCaptureExpectation struct {
 	Headers    http.Header
 }
 
-func assertRequestCaptureEqual(actual capture, expected requestCaptureExpectation) error {
+func assertRequestCaptureEqual(actual capture, actualHeaders http.Header, expected requestCaptureExpectation) error {
 	if expected.Method != "" && actual.Method != expected.Method {
 		return fmt.Errorf("request capture mismatch: method=%s want=%s", actual.Method, expected.Method)
 	}
@@ -272,9 +272,9 @@ func assertRequestCaptureEqual(actual capture, expected requestCaptureExpectatio
 			digest(actual.ReplayBody), digest(expected.ReplayBody))
 	}
 	for name, values := range expected.Headers {
-		if !reflect.DeepEqual(actual.Headers.Values(name), values) {
+		if !reflect.DeepEqual(actualHeaders.Values(name), values) {
 			return fmt.Errorf("request capture mismatch: header=%s got=%v want=%v",
-				name, actual.Headers.Values(name), values)
+				name, actualHeaders.Values(name), values)
 		}
 	}
 	return nil
@@ -326,6 +326,7 @@ type responseFixture struct {
 type scriptedTransport struct {
 	fixture      responseFixture
 	capture      *capture
+	rawHeaders   http.Header
 	closeTracker *responseCloseTracker
 }
 
@@ -341,6 +342,25 @@ type trackedBody struct {
 func (b *trackedBody) Close() error {
 	b.tracker.closed.Store(true)
 	return nil
+}
+
+var trackedCaptureHeaders = []string{
+	"APCA-API-KEY-ID",
+	"APCA-API-SECRET-KEY",
+	"Accept",
+	"Authorization",
+	"Content-Type",
+	"User-Agent",
+}
+
+func observedHeaderNames(header http.Header) []string {
+	var present []string
+	for _, name := range trackedCaptureHeaders {
+		if headerValueFold(header, name) != "" {
+			present = append(present, name)
+		}
+	}
+	return present
 }
 
 func (s *scriptedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -364,14 +384,15 @@ func (s *scriptedTransport) RoundTrip(req *http.Request) (*http.Response, error)
 			return nil, err
 		}
 	}
+	s.rawHeaders = req.Header.Clone()
 	*s.capture = capture{
-		Method:     req.Method,
-		URL:        req.URL.String(),
-		Path:       req.URL.EscapedPath(),
-		RawQuery:   req.URL.RawQuery,
-		Headers:    req.Header.Clone(),
-		Body:       append([]byte(nil), body...),
-		ReplayBody: append([]byte(nil), replay...),
+		Method:         req.Method,
+		URL:            req.URL.String(),
+		Path:           req.URL.EscapedPath(),
+		RawQuery:       req.URL.RawQuery,
+		PresentHeaders: observedHeaderNames(req.Header),
+		Body:           append([]byte(nil), body...),
+		ReplayBody:     append([]byte(nil), replay...),
 	}
 	headers := s.fixture.Headers.Clone()
 	if headers == nil {
@@ -988,7 +1009,7 @@ func (r *runner) runInlineRequirement(req requirement, d delta) (CaseRecord, err
 	}
 	observations := make([]capture, 0, len(fixtures))
 	for _, fixture := range fixtures {
-		c, _, err := executeOperation(op, parameter, fixture, responseFixture{
+		c, rawHeaders, _, err := executeOperation(op, parameter, fixture, responseFixture{
 			Status:      http.StatusBadRequest,
 			ContentType: "application/json",
 			Body:        []byte(`{"code":"wire_fixture"}`),
@@ -999,7 +1020,7 @@ func (r *runner) runInlineRequirement(req requirement, d delta) (CaseRecord, err
 		if err := r.assertSpecLiteral(op, c); err != nil {
 			return CaseRecord{}, err
 		}
-		if err := assertCapturedParameter(c, parameter, fixture); err != nil {
+		if err := assertCapturedParameter(c, rawHeaders, parameter, fixture); err != nil {
 			return CaseRecord{}, err
 		}
 		observations = append(observations, c)
@@ -1053,12 +1074,13 @@ func (r *runner) inlineOperation(d delta) (operation, parameter, error) {
 	return operation{}, parameter{}, fmt.Errorf("no generated operation parameter mapping for %s", d.SchemaIdentity)
 }
 
-func executeOperation(op operation, target parameter, fixture interface{}, response responseFixture) (capture, []reflect.Value, error) {
+func executeOperation(op operation, target parameter, fixture interface{}, response responseFixture) (capture, http.Header, []reflect.Value, error) {
 	return executeOperationInternal(op, target, fixture, nil, response)
 }
 
 func executeOperationWithBody(op operation, bodyJSON []byte, response responseFixture) (capture, []reflect.Value, error) {
-	return executeOperationInternal(op, parameter{}, nil, bodyJSON, response)
+	c, _, results, err := executeOperationInternal(op, parameter{}, nil, bodyJSON, response)
+	return c, results, err
 }
 
 func executeOperationInternal(
@@ -1067,7 +1089,7 @@ func executeOperationInternal(
 	fixture interface{},
 	bodyJSON []byte,
 	response responseFixture,
-) (capture, []reflect.Value, error) {
+) (capture, http.Header, []reflect.Value, error) {
 	c := capture{}
 	transport := &scriptedTransport{fixture: response, capture: &c}
 	httpClient := &http.Client{
@@ -1103,11 +1125,11 @@ func executeOperationInternal(
 	serviceField := strings.TrimSuffix(op.Service, "Service")
 	service := client.Elem().FieldByName(serviceField)
 	if !service.IsValid() {
-		return c, nil, fmt.Errorf("generated service field %s missing", serviceField)
+		return c, nil, nil, fmt.Errorf("generated service field %s missing", serviceField)
 	}
 	builder := service.MethodByName(op.BuilderMethod)
 	if !builder.IsValid() {
-		return c, nil, fmt.Errorf("generated builder %s.%s missing", op.Service, op.BuilderMethod)
+		return c, nil, nil, fmt.Errorf("generated builder %s.%s missing", op.Service, op.BuilderMethod)
 	}
 	args := []reflect.Value{reflect.ValueOf(ctx)}
 	for i := 1; i < builder.Type().NumIn(); i++ {
@@ -1119,7 +1141,7 @@ func executeOperationInternal(
 	}
 	requestValues := builder.Call(args)
 	if len(requestValues) != 1 {
-		return c, nil, fmt.Errorf("builder returned %d values", len(requestValues))
+		return c, nil, nil, fmt.Errorf("builder returned %d values", len(requestValues))
 	}
 	request := requestValues[0]
 	for _, required := range op.Parameters {
@@ -1128,7 +1150,7 @@ func executeOperationInternal(
 		}
 		setter := request.MethodByName(required.PublicBinding)
 		if !setter.IsValid() || setter.Type().NumIn() != 1 {
-			return c, nil, fmt.Errorf("required setter %s missing on %s", required.PublicBinding, request.Type())
+			return c, nil, nil, fmt.Errorf("required setter %s missing on %s", required.PublicBinding, request.Type())
 		}
 		value := placeholderValue(setter.Type().In(0))
 		if required.Name == target.Name {
@@ -1139,39 +1161,39 @@ func executeOperationInternal(
 	if target.BindingType != "builder-parameter" && target.PublicBinding != "" && !target.Required {
 		setter := request.MethodByName(target.PublicBinding)
 		if !setter.IsValid() {
-			return c, nil, fmt.Errorf("setter %s missing on %s", target.PublicBinding, request.Type())
+			return c, nil, nil, fmt.Errorf("setter %s missing on %s", target.PublicBinding, request.Type())
 		}
 		if setter.Type().NumIn() != 1 {
-			return c, nil, fmt.Errorf("setter %s has %d inputs", target.PublicBinding, setter.Type().NumIn())
+			return c, nil, nil, fmt.Errorf("setter %s has %d inputs", target.PublicBinding, setter.Type().NumIn())
 		}
 		request = setter.Call([]reflect.Value{fixtureValue(setter.Type().In(0), fixture)})[0]
 	}
 	if bodyJSON == nil && len(op.Bodies) == 1 && op.Bodies[0].Required {
 		setter := request.MethodByName(op.Bodies[0].PublicBinding)
 		if !setter.IsValid() || setter.Type().NumIn() != 1 {
-			return c, nil, fmt.Errorf("required request body setter %s missing", op.Bodies[0].PublicBinding)
+			return c, nil, nil, fmt.Errorf("required request body setter %s missing", op.Bodies[0].PublicBinding)
 		}
 		request = setter.Call([]reflect.Value{placeholderValue(setter.Type().In(0))})[0]
 	}
 	if bodyJSON != nil {
 		if len(op.Bodies) != 1 || op.Bodies[0].PublicBinding == "" {
-			return c, nil, fmt.Errorf("operation %s has %d usable request bodies", op.OperationID, len(op.Bodies))
+			return c, nil, nil, fmt.Errorf("operation %s has %d usable request bodies", op.OperationID, len(op.Bodies))
 		}
 		setter := request.MethodByName(op.Bodies[0].PublicBinding)
 		if !setter.IsValid() || setter.Type().NumIn() != 1 {
-			return c, nil, fmt.Errorf("request body setter %s missing", op.Bodies[0].PublicBinding)
+			return c, nil, nil, fmt.Errorf("request body setter %s missing", op.Bodies[0].PublicBinding)
 		}
 		argumentType := setter.Type().In(0)
 		var argument reflect.Value
 		if argumentType.Kind() == reflect.Ptr {
 			argument = reflect.New(argumentType.Elem())
 			if err := json.Unmarshal(bodyJSON, argument.Interface()); err != nil {
-				return c, nil, err
+				return c, nil, nil, err
 			}
 		} else {
 			pointer := reflect.New(argumentType)
 			if err := json.Unmarshal(bodyJSON, pointer.Interface()); err != nil {
-				return c, nil, err
+				return c, nil, nil, err
 			}
 			argument = pointer.Elem()
 		}
@@ -1179,10 +1201,10 @@ func executeOperationInternal(
 	}
 	execute := request.MethodByName("Execute")
 	if !execute.IsValid() {
-		return c, nil, fmt.Errorf("Execute missing on %s", request.Type())
+		return c, nil, nil, fmt.Errorf("Execute missing on %s", request.Type())
 	}
 	results := execute.Call(nil)
-	return c, results, nil
+	return c, transport.rawHeaders, results, nil
 }
 
 func genericBody(err error) ([]byte, bool) {
@@ -1270,7 +1292,7 @@ func placeholderValue(t reflect.Type) reflect.Value {
 	}
 }
 
-func assertCapturedParameter(c capture, p parameter, fixture interface{}) error {
+func assertCapturedParameter(c capture, rawHeaders http.Header, p parameter, fixture interface{}) error {
 	want := fixtureStrings(fixture)
 	switch p.In {
 	case "query":
@@ -1286,7 +1308,7 @@ func assertCapturedParameter(c capture, p parameter, fixture interface{}) error 
 			return fmt.Errorf("query %s mismatch: got %v want %v in %s", p.Name, got, want, c.RawQuery)
 		}
 	case "header":
-		if got := c.Headers.Values(p.Name); !reflect.DeepEqual(got, want) {
+		if got := rawHeaders.Values(p.Name); !reflect.DeepEqual(got, want) {
 			return fmt.Errorf("header %s mismatch: got %v want %v", p.Name, got, want)
 		}
 	case "path":

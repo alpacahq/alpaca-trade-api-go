@@ -100,7 +100,7 @@
     "TokenizationAPIService": 4,
     "WatchlistsAPIService": 11
   },
-  "case_manifest_sha256": "7433d72ef75f52d4b5006749694c2dc61157ed3ad5c9a9dfcf86a67d48bf783f",
+  "case_manifest_sha256": "0481b6eafe9b8b5642947b9c4551027d3c2d0f97c1e9fce3b281e5eef880552d",
   "decoder_qualification_sha256": "3c526e04a23310ecf314ce97443105ff65bf83240ebf8a13a41e2f447016f8c1",
   "mandatory": {
     "executed": 309,
@@ -114,7 +114,7 @@
     "missing": 0,
     "required": 69
   },
-  "publisher_qualification_sha256": "81cf93216d035058595a03c4e14b2c2854315dfda5c184f858d8acfb7acfc96b",
+  "publisher_qualification_sha256": "928cd93d6d6b0fa042cea3d4dddcd75e9932fdcc7bff3b129dddf6c3548d3a72",
   "schema_version": 1,
   "status": "pass",
   "total": {

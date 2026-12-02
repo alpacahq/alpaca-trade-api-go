@@ -123,7 +123,7 @@ func (r *runner) runDeltaIntegration(d delta) (CaseRecord, error) {
 			return CaseRecord{}, err
 		}
 		responseBody := []byte(`{"wire":"inline-error"}`)
-		c, results, err := executeOperation(op, parameter, fixture, responseFixture{
+		c, rawHeaders, results, err := executeOperation(op, parameter, fixture, responseFixture{
 			Status: http.StatusBadRequest, ContentType: "application/problem+json", Body: responseBody,
 		})
 		if err != nil {
@@ -132,7 +132,7 @@ func (r *runner) runDeltaIntegration(d delta) (CaseRecord, error) {
 		if err := r.assertSpecLiteral(op, c); err != nil {
 			return CaseRecord{}, err
 		}
-		if err := assertCapturedParameter(c, parameter, fixture); err != nil {
+		if err := assertCapturedParameter(c, rawHeaders, parameter, fixture); err != nil {
 			return CaseRecord{}, err
 		}
 		response := findHTTPResponse(results)
@@ -985,7 +985,8 @@ func executePlannedOperation(op operation, response responseFixture) (capture, [
 	if len(op.Bodies) > 0 {
 		return executeOperationWithBody(op, []byte(`{}`), response)
 	}
-	return executeOperation(op, parameter{}, nil, response)
+	c, _, results, err := executeOperation(op, parameter{}, nil, response)
+	return c, results, err
 }
 
 func (r *runner) executeRequestBodyIntegration(d delta, plan integrationPlan) (CaseRecord, error) {

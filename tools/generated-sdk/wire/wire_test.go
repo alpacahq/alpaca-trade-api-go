@@ -1,11 +1,53 @@
 package wire
 
 import (
+	"bytes"
+	"encoding/json"
+	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"testing"
 )
+
+func TestCaptureOmitsCredentialHeaderValues(t *testing.T) {
+	captured := capture{}
+	transport := &scriptedTransport{
+		fixture: responseFixture{Status: http.StatusOK, ContentType: "application/json", Body: []byte(`{}`)},
+		capture: &captured,
+	}
+	req, err := http.NewRequest(http.MethodGet, "https://wire.invalid/v2/account", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("APCA-API-KEY-ID", "synthetic-key-value")
+	req.Header.Set("APCA-API-SECRET-KEY", "synthetic-secret-value")
+	req.Header.Set("Accept", "application/json")
+
+	resp, err := transport.RoundTrip(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+
+	if got := headerValueFold(transport.rawHeaders, "APCA-API-SECRET-KEY"); got != "synthetic-secret-value" {
+		t.Fatalf("rawHeaders lost secret header value: got %q", got)
+	}
+	wantPresent := []string{"APCA-API-KEY-ID", "APCA-API-SECRET-KEY", "Accept"}
+	if !reflect.DeepEqual(captured.PresentHeaders, wantPresent) {
+		t.Fatalf("PresentHeaders = %v, want %v", captured.PresentHeaders, wantPresent)
+	}
+	encoded, err := json.Marshal(captured)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, forbidden := range []string{"synthetic-key-value", "synthetic-secret-value"} {
+		if bytes.Contains(encoded, []byte(forbidden)) {
+			t.Fatalf("serialized capture leaked header value %q: %s", forbidden, encoded)
+		}
+	}
+}
 
 func TestCurrentGoExecutablePrefersGOROOT(t *testing.T) {
 	goRoot := t.TempDir()

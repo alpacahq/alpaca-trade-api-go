@@ -457,7 +457,7 @@ func executePlaceOrder(request *trading.CreateOrderRequest, result json.RawMessa
 		return capture{}, errors.New("generated PostOrder returned no response")
 	}
 	_ = response.Body.Close()
-	if err := assertRequestCaptureEqual(captured, requestCaptureExpectation{
+	if err := assertRequestCaptureEqual(captured, transport.rawHeaders, requestCaptureExpectation{
 		Method: http.MethodPost,
 		Path:   "/v2/orders",
 	}); err != nil {
@@ -573,7 +573,7 @@ func (r *runner) focusedResponses() error {
 	if err != nil || positionResponse == nil || len(positions) != 1 || positions[0].Body.Order == nil {
 		return fmt.Errorf("deleteAllOpenPositions oneOf operation proof failed: positions=%v response=%v err=%v", positions, positionResponse, err)
 	}
-	if err := assertRequestCaptureEqual(tradingCapture, requestCaptureExpectation{Method: http.MethodDelete, Path: "/v2/positions", RawQuery: "cancel_orders=true"}); err != nil {
+	if err := assertRequestCaptureEqual(tradingCapture, tradingTransport.rawHeaders, requestCaptureExpectation{Method: http.MethodDelete, Path: "/v2/positions", RawQuery: "cancel_orders=true"}); err != nil {
 		return err
 	}
 	var positionEnvelope []struct {
@@ -597,7 +597,7 @@ func (r *runner) focusedResponses() error {
 	if err != nil || activityResponse == nil || len(activities) != 1 || activities[0].TradingActivities == nil {
 		return fmt.Errorf("getAccountActivitiesByActivityType oneOf operation proof failed: activities=%v response=%v err=%v", activities, activityResponse, err)
 	}
-	if err := assertRequestCaptureEqual(tradingCapture, requestCaptureExpectation{Method: http.MethodGet, Path: "/v2/account/activities/FILL", RawQuery: "direction=desc&page_size=100"}); err != nil {
+	if err := assertRequestCaptureEqual(tradingCapture, tradingTransport.rawHeaders, requestCaptureExpectation{Method: http.MethodGet, Path: "/v2/account/activities/FILL", RawQuery: "direction=desc&page_size=100"}); err != nil {
 		return err
 	}
 	var activityEnvelope []json.RawMessage
@@ -695,9 +695,9 @@ func (r *runner) focusedResponses() error {
 	})
 	_, basicResponse, basicErr := marketClient.LogosAPI.Logos(basicCtx, "AAPL").Execute()
 	if basicResponse == nil || basicErr == nil ||
-		headerValueFold(marketCapture.Headers, "Authorization") != "Basic d2lyZS1iYXNpYy11c2VyOndpcmUtYmFzaWMtcGFzc3dvcmQ=" ||
-		headerValueFold(marketCapture.Headers, "APCA-API-KEY-ID") != "" ||
-		headerValueFold(marketCapture.Headers, "APCA-API-SECRET-KEY") != "" {
+		headerValueFold(marketTransport.rawHeaders, "Authorization") != "Basic d2lyZS1iYXNpYy11c2VyOndpcmUtYmFzaWMtcGFzc3dvcmQ=" ||
+		headerValueFold(marketTransport.rawHeaders, "APCA-API-KEY-ID") != "" ||
+		headerValueFold(marketTransport.rawHeaders, "APCA-API-SECRET-KEY") != "" {
 		return fmt.Errorf("Market Data BasicAuth operation coverage failed: response=%v error=%v capture=%v",
 			basicResponse, basicErr, marketCapture)
 	}
@@ -735,7 +735,7 @@ func (r *runner) focusedResponses() error {
 		return fmt.Errorf("JSON request body fixture failed: %w", err)
 	}
 	_ = postResponse.Body.Close()
-	if err := assertRequestCaptureEqual(postCapture, requestCaptureExpectation{
+	if err := assertRequestCaptureEqual(postCapture, postTransport.rawHeaders, requestCaptureExpectation{
 		Method: http.MethodPost, Path: "/v2/orders", Body: expectedPostBody, ReplayBody: expectedPostBody,
 		Headers: http.Header{"Content-Type": []string{"application/json"}},
 	}); err != nil {
@@ -770,7 +770,7 @@ func (r *runner) runTransportCoverage() error {
 			})
 			continue
 		}
-		c, results, err := executeOperation(op, parameter{}, nil, responseFixture{
+		c, rawHeaders, results, err := executeOperation(op, parameter{}, nil, responseFixture{
 			Status: http.StatusBadRequest, ContentType: "application/json", Body: []byte(`{"code":"service-coverage"}`),
 		})
 		if err != nil {
@@ -779,8 +779,8 @@ func (r *runner) runTransportCoverage() error {
 		if err := r.assertSpecLiteral(op, c); err != nil {
 			return fmt.Errorf("service transport %s: %w", op.Service, err)
 		}
-		if headerValueFold(c.Headers, "APCA-API-KEY-ID") != "wire-nonproduction-key" || headerValueFold(c.Headers, "APCA-API-SECRET-KEY") != "wire-nonproduction-secret" {
-			return fmt.Errorf("service transport %s auth mismatch: %v", op.Service, c.Headers)
+		if headerValueFold(rawHeaders, "APCA-API-KEY-ID") != "wire-nonproduction-key" || headerValueFold(rawHeaders, "APCA-API-SECRET-KEY") != "wire-nonproduction-secret" {
+			return fmt.Errorf("service transport %s auth mismatch: %v", op.Service, c.PresentHeaders)
 		}
 		resultResponse := findHTTPResponse(results)
 		if resultResponse == nil || findError(results) == nil {
@@ -837,13 +837,13 @@ func (r *runner) runTransportCoverage() error {
 			})
 			continue
 		}
-		c, results, err := executeOperation(op, selected, selection.fixture, responseFixture{
+		c, rawHeaders, results, err := executeOperation(op, selected, selection.fixture, responseFixture{
 			Status: 400, ContentType: "application/json", Body: []byte(`{}`),
 		})
 		if err != nil {
 			return fmt.Errorf("selected parameter %s execution: %w", selection.key, err)
 		}
-		if err := assertCapturedParameter(c, selected, selection.fixture); err != nil {
+		if err := assertCapturedParameter(c, rawHeaders, selected, selection.fixture); err != nil {
 			return fmt.Errorf("selected parameter %s assertion: %w", selection.key, err)
 		}
 		if response := findHTTPResponse(results); response != nil {
@@ -935,7 +935,7 @@ func (r *runner) qualifyOracleMutations() ([]mutationResult, error) {
 				Body: []byte(`{"qty":"1"}`), ReplayBody: []byte(`{"qty":"1"}`),
 			}
 			mutated.Method = "GET"
-			err := assertRequestCaptureEqual(mutated, requestCaptureExpectation{
+			err := assertRequestCaptureEqual(mutated, nil, requestCaptureExpectation{
 				Method: "POST", Path: "/v2/orders", RawQuery: "a=1&b=2",
 				Body: []byte(`{"qty":"1"}`), ReplayBody: []byte(`{"qty":"1"}`),
 			})

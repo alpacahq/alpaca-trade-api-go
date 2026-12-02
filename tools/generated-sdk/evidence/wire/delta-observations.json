@@ -10793,20 +10793,12 @@
             "url": "https://wire.invalid/v2/orders?direction=asc",
             "path": "/v2/orders",
             "raw_query": "direction=asc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -10815,20 +10807,12 @@
             "url": "https://wire.invalid/v2/orders?direction=desc",
             "path": "/v2/orders",
             "raw_query": "direction=desc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -10837,60 +10821,36 @@
             "url": "https://wire.invalid/v2/orders?direction=asc",
             "path": "/v2/orders",
             "raw_query": "direction=asc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?direction=desc",
             "path": "/v2/orders",
             "raw_query": "direction=desc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?direction=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/orders",
             "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -10899,20 +10859,12 @@
             "url": "https://wire.invalid/v2/orders?direction=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/orders",
             "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -10923,20 +10875,12 @@
           "url": "https://wire.invalid/v2/orders?direction=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/orders",
           "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -11074,20 +11018,12 @@
           "url": "https://wire.invalid/v2/positions/wire-fixture",
           "path": "/v2/positions/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "legs": [
@@ -11169,20 +11105,12 @@
           "url": "https://wire.invalid/v2/positions",
           "path": "/v2/positions",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": [
           {
@@ -11320,20 +11248,12 @@
           "url": "https://wire.invalid/v2/options/contracts/wire-fixture",
           "path": "/v2/options/contracts/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "deliverables": [
@@ -11386,20 +11306,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/trade?tape=wire-fixture",
             "path": "/v2/stocks/meta/conditions/trade",
             "raw_query": "tape=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -11408,20 +11320,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/quote?tape=wire-fixture",
             "path": "/v2/stocks/meta/conditions/quote",
             "raw_query": "tape=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -11430,60 +11334,36 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/trade?tape=wire-fixture",
             "path": "/v2/stocks/meta/conditions/trade",
             "raw_query": "tape=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/stocks/meta/conditions/quote?tape=wire-fixture",
             "path": "/v2/stocks/meta/conditions/quote",
             "raw_query": "tape=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/stocks/meta/conditions/__alpaca_wire_unknown_enum_sentinel__?tape=wire-fixture",
             "path": "/v2/stocks/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
             "raw_query": "tape=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -11492,20 +11372,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/__alpaca_wire_unknown_enum_sentinel__?tape=wire-fixture",
             "path": "/v2/stocks/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
             "raw_query": "tape=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -11516,20 +11388,12 @@
           "url": "https://wire.invalid/v2/stocks/meta/conditions/__alpaca_wire_unknown_enum_sentinel__?tape=wire-fixture",
           "path": "/v2/stocks/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
           "raw_query": "tape=wire-fixture",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
@@ -11632,20 +11496,12 @@
           "url": "https://wire.invalid/v2/assets",
           "path": "/v2/assets",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": [
           {
@@ -11725,23 +11581,13 @@
           "url": "https://wire.invalid/v2/wallets/whitelists",
           "path": "/v2/wallets/whitelists",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "e30K",
           "replay_body": "e30K"
         },
@@ -11816,20 +11662,12 @@
           "url": "https://wire.invalid/v2/assets",
           "path": "/v2/assets",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": [
           {
@@ -22648,20 +22486,12 @@
             "url": "https://wire.invalid/v2/wallets?network=ethereum",
             "path": "/v2/wallets",
             "raw_query": "network=ethereum",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -22670,20 +22500,12 @@
             "url": "https://wire.invalid/v2/wallets?network=solana",
             "path": "/v2/wallets",
             "raw_query": "network=solana",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -22692,60 +22514,36 @@
             "url": "https://wire.invalid/v2/wallets?network=ethereum",
             "path": "/v2/wallets",
             "raw_query": "network=ethereum",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/wallets?network=solana",
             "path": "/v2/wallets",
             "raw_query": "network=solana",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/wallets?network=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/wallets",
             "raw_query": "network=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -22754,20 +22552,12 @@
             "url": "https://wire.invalid/v2/wallets?network=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/wallets",
             "raw_query": "network=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -22778,20 +22568,12 @@
           "url": "https://wire.invalid/v2/wallets?network=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/wallets",
           "raw_query": "network=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -34442,20 +34224,12 @@
           "url": "https://wire.invalid/v2/account",
           "path": "/v2/account",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "id": "",
@@ -45267,20 +45041,12 @@
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=all",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=all",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -45289,20 +45055,12 @@
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=us",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=us",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -45311,20 +45069,12 @@
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=non_us",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=non_us",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -45333,80 +45083,48 @@
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=all",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=all",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=us",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=us",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=non_us",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=non_us",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -45415,20 +45133,12 @@
             "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/events/corporate-actions",
             "raw_query": "region=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "text/event-stream"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -45439,20 +45149,12 @@
           "url": "https://wire.invalid/v1beta1/events/corporate-actions?region=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v1beta1/events/corporate-actions",
           "raw_query": "region=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "text/event-stream"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
@@ -67172,23 +66874,13 @@
           "url": "https://wire.invalid/v2/wallets/whitelists",
           "path": "/v2/wallets/whitelists",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "e30K",
           "replay_body": "e30K"
         },
@@ -67215,20 +66907,12 @@
             "url": "https://wire.invalid/v2/account/activities?category=trade_activity\u0026direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "category=trade_activity\u0026direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -67237,20 +66921,12 @@
             "url": "https://wire.invalid/v2/account/activities?category=non_trade_activity\u0026direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "category=non_trade_activity\u0026direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -67259,60 +66935,36 @@
             "url": "https://wire.invalid/v2/account/activities?category=trade_activity\u0026direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "category=trade_activity\u0026direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/activities?category=non_trade_activity\u0026direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "category=non_trade_activity\u0026direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/activities?category=__alpaca_wire_unknown_enum_sentinel__\u0026direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "category=__alpaca_wire_unknown_enum_sentinel__\u0026direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -67321,20 +66973,12 @@
             "url": "https://wire.invalid/v2/account/activities?category=__alpaca_wire_unknown_enum_sentinel__\u0026direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "category=__alpaca_wire_unknown_enum_sentinel__\u0026direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -67345,20 +66989,12 @@
           "url": "https://wire.invalid/v2/account/activities?category=__alpaca_wire_unknown_enum_sentinel__\u0026direction=desc\u0026page_size=100",
           "path": "/v2/account/activities",
           "raw_query": "category=__alpaca_wire_unknown_enum_sentinel__\u0026direction=desc\u0026page_size=100",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -67425,20 +67061,12 @@
           "url": "https://wire.invalid/v2/options/contracts/wire-fixture",
           "path": "/v2/options/contracts/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "expiration_date": "",
@@ -67555,20 +67183,12 @@
           "url": "https://wire.invalid/v2/account/activities?direction=desc\u0026page_size=100",
           "path": "/v2/account/activities",
           "raw_query": "direction=desc\u0026page_size=100",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": [
           {
@@ -67595,20 +67215,12 @@
             "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=call",
             "path": "/v1beta1/options/snapshots/wire-fixture",
             "raw_query": "feed=opra\u0026limit=100\u0026type=call",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -67617,20 +67229,12 @@
             "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=put",
             "path": "/v1beta1/options/snapshots/wire-fixture",
             "raw_query": "feed=opra\u0026limit=100\u0026type=put",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -67639,60 +67243,36 @@
             "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=call",
             "path": "/v1beta1/options/snapshots/wire-fixture",
             "raw_query": "feed=opra\u0026limit=100\u0026type=call",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=put",
             "path": "/v1beta1/options/snapshots/wire-fixture",
             "raw_query": "feed=opra\u0026limit=100\u0026type=put",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/options/snapshots/wire-fixture",
             "raw_query": "feed=opra\u0026limit=100\u0026type=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -67701,20 +67281,12 @@
             "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/options/snapshots/wire-fixture",
             "raw_query": "feed=opra\u0026limit=100\u0026type=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -67725,20 +67297,12 @@
           "url": "https://wire.invalid/v1beta1/options/snapshots/wire-fixture?feed=opra\u0026limit=100\u0026type=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v1beta1/options/snapshots/wire-fixture",
           "raw_query": "feed=opra\u0026limit=100\u0026type=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
@@ -67872,23 +67436,13 @@
           "url": "https://wire.invalid/v2/wallets/whitelists",
           "path": "/v2/wallets/whitelists",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "e30K",
           "replay_body": "e30K"
         },
@@ -89495,20 +89049,12 @@
             "url": "https://wire.invalid/v2/calendar?date_type=TRADING",
             "path": "/v2/calendar",
             "raw_query": "date_type=TRADING",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -89517,20 +89063,12 @@
             "url": "https://wire.invalid/v2/calendar?date_type=SETTLEMENT",
             "path": "/v2/calendar",
             "raw_query": "date_type=SETTLEMENT",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -89539,60 +89077,36 @@
             "url": "https://wire.invalid/v2/calendar?date_type=TRADING",
             "path": "/v2/calendar",
             "raw_query": "date_type=TRADING",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/calendar?date_type=SETTLEMENT",
             "path": "/v2/calendar",
             "raw_query": "date_type=SETTLEMENT",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/calendar?date_type=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/calendar",
             "raw_query": "date_type=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -89601,20 +89115,12 @@
             "url": "https://wire.invalid/v2/calendar?date_type=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/calendar",
             "raw_query": "date_type=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -89625,20 +89131,12 @@
           "url": "https://wire.invalid/v2/calendar?date_type=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/calendar",
           "raw_query": "date_type=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -100445,20 +99943,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -100467,20 +99957,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=extended_hours\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=extended_hours\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -100489,20 +99971,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=continuous\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=continuous\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -100511,80 +99985,48 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=extended_hours\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=extended_hours\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=continuous\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=continuous\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=__alpaca_wire_unknown_enum_sentinel__\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=__alpaca_wire_unknown_enum_sentinel__\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -100593,20 +100035,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=__alpaca_wire_unknown_enum_sentinel__\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=__alpaca_wire_unknown_enum_sentinel__\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -100617,20 +100051,12 @@
           "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=__alpaca_wire_unknown_enum_sentinel__\u0026pnl_reset=per_day",
           "path": "/v2/account/portfolio/history",
           "raw_query": "intraday_reporting=__alpaca_wire_unknown_enum_sentinel__\u0026pnl_reset=per_day",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -106533,20 +105959,12 @@
           "url": "https://wire.invalid/v2/account",
           "path": "/v2/account",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "id": "",
@@ -106704,20 +106122,12 @@
           "url": "https://wire.invalid/v2/account/configurations",
           "path": "/v2/account/configurations",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "max_options_trading_level": 4
@@ -117583,20 +116993,12 @@
           "url": "https://wire.invalid/v1beta1/news?sort=desc",
           "path": "/v1beta1/news",
           "raw_query": "sort=desc",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "news": [
@@ -117641,20 +117043,12 @@
             "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=volume\u0026top=10",
             "path": "/v1beta1/screener/stocks/most-actives",
             "raw_query": "by=volume\u0026top=10",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -117663,20 +117057,12 @@
             "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=trades\u0026top=10",
             "path": "/v1beta1/screener/stocks/most-actives",
             "raw_query": "by=trades\u0026top=10",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -117685,60 +117071,36 @@
             "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=volume\u0026top=10",
             "path": "/v1beta1/screener/stocks/most-actives",
             "raw_query": "by=volume\u0026top=10",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=trades\u0026top=10",
             "path": "/v1beta1/screener/stocks/most-actives",
             "raw_query": "by=trades\u0026top=10",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=__alpaca_wire_unknown_enum_sentinel__\u0026top=10",
             "path": "/v1beta1/screener/stocks/most-actives",
             "raw_query": "by=__alpaca_wire_unknown_enum_sentinel__\u0026top=10",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -117747,20 +117109,12 @@
             "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=__alpaca_wire_unknown_enum_sentinel__\u0026top=10",
             "path": "/v1beta1/screener/stocks/most-actives",
             "raw_query": "by=__alpaca_wire_unknown_enum_sentinel__\u0026top=10",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -117771,20 +117125,12 @@
           "url": "https://wire.invalid/v1beta1/screener/stocks/most-actives?by=__alpaca_wire_unknown_enum_sentinel__\u0026top=10",
           "path": "/v1beta1/screener/stocks/most-actives",
           "raw_query": "by=__alpaca_wire_unknown_enum_sentinel__\u0026top=10",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
@@ -117808,20 +117154,12 @@
             "url": "https://wire.invalid/v3/calendar/wire-fixture?timezone=UTC",
             "path": "/v3/calendar/wire-fixture",
             "raw_query": "timezone=UTC",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -117830,40 +117168,24 @@
             "url": "https://wire.invalid/v3/calendar/wire-fixture?timezone=UTC",
             "path": "/v3/calendar/wire-fixture",
             "raw_query": "timezone=UTC",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v3/calendar/wire-fixture?timezone=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v3/calendar/wire-fixture",
             "raw_query": "timezone=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -117872,20 +117194,12 @@
             "url": "https://wire.invalid/v3/calendar/wire-fixture?timezone=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v3/calendar/wire-fixture",
             "raw_query": "timezone=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -117896,20 +117210,12 @@
           "url": "https://wire.invalid/v3/calendar/wire-fixture?timezone=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v3/calendar/wire-fixture",
           "raw_query": "timezone=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -150281,20 +149587,12 @@
             "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=asc\u0026page_size=100",
             "path": "/v2/account/activities/wire-fixture",
             "raw_query": "direction=asc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150303,20 +149601,12 @@
             "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=desc\u0026page_size=100",
             "path": "/v2/account/activities/wire-fixture",
             "raw_query": "direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150325,60 +149615,36 @@
             "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=asc\u0026page_size=100",
             "path": "/v2/account/activities/wire-fixture",
             "raw_query": "direction=asc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=desc\u0026page_size=100",
             "path": "/v2/account/activities/wire-fixture",
             "raw_query": "direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
             "path": "/v2/account/activities/wire-fixture",
             "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150387,20 +149653,12 @@
             "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
             "path": "/v2/account/activities/wire-fixture",
             "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -150411,20 +149669,12 @@
           "url": "https://wire.invalid/v2/account/activities/wire-fixture?direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
           "path": "/v2/account/activities/wire-fixture",
           "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -150448,20 +149698,12 @@
             "url": "https://wire.invalid/v2/orders?status=open",
             "path": "/v2/orders",
             "raw_query": "status=open",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150470,20 +149712,12 @@
             "url": "https://wire.invalid/v2/orders?status=closed",
             "path": "/v2/orders",
             "raw_query": "status=closed",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150492,20 +149726,12 @@
             "url": "https://wire.invalid/v2/orders?status=all",
             "path": "/v2/orders",
             "raw_query": "status=all",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150514,80 +149740,48 @@
             "url": "https://wire.invalid/v2/orders?status=open",
             "path": "/v2/orders",
             "raw_query": "status=open",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?status=closed",
             "path": "/v2/orders",
             "raw_query": "status=closed",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?status=all",
             "path": "/v2/orders",
             "raw_query": "status=all",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?status=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/orders",
             "raw_query": "status=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150596,20 +149790,12 @@
             "url": "https://wire.invalid/v2/orders?status=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/orders",
             "raw_query": "status=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -150620,20 +149806,12 @@
           "url": "https://wire.invalid/v2/orders?status=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/orders",
           "raw_query": "status=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -150658,20 +149836,12 @@
             "url": "https://wire.invalid/v2/options/contracts?status=active",
             "path": "/v2/options/contracts",
             "raw_query": "status=active",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150680,20 +149850,12 @@
             "url": "https://wire.invalid/v2/options/contracts?status=inactive",
             "path": "/v2/options/contracts",
             "raw_query": "status=inactive",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150702,60 +149864,36 @@
             "url": "https://wire.invalid/v2/options/contracts?status=active",
             "path": "/v2/options/contracts",
             "raw_query": "status=active",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/options/contracts?status=inactive",
             "path": "/v2/options/contracts",
             "raw_query": "status=inactive",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/options/contracts?status=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/options/contracts",
             "raw_query": "status=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -150764,20 +149902,12 @@
             "url": "https://wire.invalid/v2/options/contracts?status=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/options/contracts",
             "raw_query": "status=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -150788,20 +149918,12 @@
           "url": "https://wire.invalid/v2/options/contracts?status=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/options/contracts",
           "raw_query": "status=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -150907,20 +150029,12 @@
           "url": "https://wire.invalid/v1/locates/quotes?symbols=wire-fixture",
           "path": "/v1/locates/quotes",
           "raw_query": "symbols=wire-fixture",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "errors": [
@@ -150998,20 +150112,12 @@
           "url": "https://wire.invalid/v2/options/contracts/wire-fixture",
           "path": "/v2/options/contracts/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "deliverables": [
@@ -151060,20 +150166,12 @@
             "url": "https://wire.invalid/v1beta1/news?sort=asc",
             "path": "/v1beta1/news",
             "raw_query": "sort=asc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -151082,20 +150180,12 @@
             "url": "https://wire.invalid/v1beta1/news?sort=desc",
             "path": "/v1beta1/news",
             "raw_query": "sort=desc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -151104,60 +150194,36 @@
             "url": "https://wire.invalid/v1beta1/news?sort=asc",
             "path": "/v1beta1/news",
             "raw_query": "sort=asc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/news?sort=desc",
             "path": "/v1beta1/news",
             "raw_query": "sort=desc",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/news?sort=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/news",
             "raw_query": "sort=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -151166,20 +150232,12 @@
             "url": "https://wire.invalid/v1beta1/news?sort=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/news",
             "raw_query": "sort=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -151190,20 +150248,12 @@
           "url": "https://wire.invalid/v1beta1/news?sort=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v1beta1/news",
           "raw_query": "sort=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
@@ -178592,20 +177642,12 @@
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=declaration_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=declaration_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -178614,20 +177656,12 @@
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=ex_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=ex_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -178636,20 +177670,12 @@
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=record_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=record_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -178658,20 +177684,12 @@
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=payable_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=payable_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -178680,100 +177698,60 @@
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=declaration_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=declaration_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=ex_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=ex_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=record_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=record_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=payable_date\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=payable_date\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=__alpaca_wire_unknown_enum_sentinel__\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=__alpaca_wire_unknown_enum_sentinel__\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -178782,20 +177760,12 @@
             "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=__alpaca_wire_unknown_enum_sentinel__\u0026since=wire-fixture\u0026until=wire-fixture",
             "path": "/v2/corporate_actions/announcements",
             "raw_query": "date_type=__alpaca_wire_unknown_enum_sentinel__\u0026since=wire-fixture\u0026until=wire-fixture",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -178806,20 +177776,12 @@
           "url": "https://wire.invalid/v2/corporate_actions/announcements?date_type=__alpaca_wire_unknown_enum_sentinel__\u0026since=wire-fixture\u0026until=wire-fixture",
           "path": "/v2/corporate_actions/announcements",
           "raw_query": "date_type=__alpaca_wire_unknown_enum_sentinel__\u0026since=wire-fixture\u0026until=wire-fixture",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -178888,23 +177850,13 @@
           "url": "https://wire.invalid/v2/wallets/whitelists",
           "path": "/v2/wallets/whitelists",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "e30K",
           "replay_body": "e30K"
         },
@@ -179094,23 +178046,13 @@
           "url": "https://wire.invalid/v2/orders/wire-fixture",
           "path": "/v2/orders/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "eyJhZHZhbmNlZF9pbnN0cnVjdGlvbnMiOnsiZGVzdGluYXRpb24iOiJfX2FscGFjYV93aXJlX3Vua25vd25fZW51bV9zZW50aW5lbF9fIn19Cg==",
           "replay_body": "eyJhZHZhbmNlZF9pbnN0cnVjdGlvbnMiOnsiZGVzdGluYXRpb24iOiJfX2FscGFjYV93aXJlX3Vua25vd25fZW51bV9zZW50aW5lbF9fIn19Cg=="
         },
@@ -179442,23 +178384,13 @@
           "url": "https://wire.invalid/v1/locates",
           "path": "/v1/locates",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "eyJxdHkiOjAsInN5bWJvbCI6IiJ9Cg==",
           "replay_body": "eyJxdHkiOjAsInN5bWJvbCI6IiJ9Cg=="
         },
@@ -179495,20 +178427,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=us_equity",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_equity",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179517,20 +178441,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=us_option",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_option",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179539,20 +178455,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=crypto",
             "path": "/v2/orders",
             "raw_query": "asset_class=crypto",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179561,20 +178469,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=crypto_perp",
             "path": "/v2/orders",
             "raw_query": "asset_class=crypto_perp",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179583,20 +178483,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=treasury",
             "path": "/v2/orders",
             "raw_query": "asset_class=treasury",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179605,20 +178497,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=corporate",
             "path": "/v2/orders",
             "raw_query": "asset_class=corporate",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179627,20 +178511,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=global_equity",
             "path": "/v2/orders",
             "raw_query": "asset_class=global_equity",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179649,20 +178525,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=us_index",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_index",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179671,20 +178539,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=us_equity_chain",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_equity_chain",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179693,20 +178553,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=ipo",
             "path": "/v2/orders",
             "raw_query": "asset_class=ipo",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179715,20 +178567,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=all",
             "path": "/v2/orders",
             "raw_query": "asset_class=all",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179737,240 +178581,144 @@
             "url": "https://wire.invalid/v2/orders?asset_class=us_equity",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_equity",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=us_option",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_option",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=crypto",
             "path": "/v2/orders",
             "raw_query": "asset_class=crypto",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=crypto_perp",
             "path": "/v2/orders",
             "raw_query": "asset_class=crypto_perp",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=treasury",
             "path": "/v2/orders",
             "raw_query": "asset_class=treasury",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=corporate",
             "path": "/v2/orders",
             "raw_query": "asset_class=corporate",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=global_equity",
             "path": "/v2/orders",
             "raw_query": "asset_class=global_equity",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=us_index",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_index",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=us_equity_chain",
             "path": "/v2/orders",
             "raw_query": "asset_class=us_equity_chain",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=ipo",
             "path": "/v2/orders",
             "raw_query": "asset_class=ipo",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=all",
             "path": "/v2/orders",
             "raw_query": "asset_class=all",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/orders?asset_class=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/orders",
             "raw_query": "asset_class=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -179979,20 +178727,12 @@
             "url": "https://wire.invalid/v2/orders?asset_class=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/orders",
             "raw_query": "asset_class=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -180003,20 +178743,12 @@
           "url": "https://wire.invalid/v2/orders?asset_class=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/orders",
           "raw_query": "asset_class=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -180049,20 +178781,12 @@
             "url": "https://wire.invalid/v2/account/activities?direction=asc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "direction=asc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -180071,20 +178795,12 @@
             "url": "https://wire.invalid/v2/account/activities?direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -180093,60 +178809,36 @@
             "url": "https://wire.invalid/v2/account/activities?direction=asc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "direction=asc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/activities?direction=desc\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "direction=desc\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/activities?direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -180155,20 +178847,12 @@
             "url": "https://wire.invalid/v2/account/activities?direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
             "path": "/v2/account/activities",
             "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -180179,20 +178863,12 @@
           "url": "https://wire.invalid/v2/account/activities?direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
           "path": "/v2/account/activities",
           "raw_query": "direction=__alpaca_wire_unknown_enum_sentinel__\u0026page_size=100",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -191068,20 +189744,12 @@
           "url": "https://wire.invalid/v2/options/contracts/wire-fixture",
           "path": "/v2/options/contracts/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "deliverables": [
@@ -191211,20 +189879,12 @@
           "url": "https://wire.invalid/v1/corporate-actions?data_quality=complete\u0026limit=100\u0026region=us",
           "path": "/v1/corporate-actions",
           "raw_query": "data_quality=complete\u0026limit=100\u0026region=us",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "corporate_actions": {
@@ -191264,20 +189924,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=A",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=A",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -191286,20 +189938,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=B",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=B",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -191308,20 +189952,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=C",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=C",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -191330,80 +189966,48 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=A",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=A",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=B",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=B",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=C",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=C",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -191412,20 +190016,12 @@
             "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/stocks/meta/conditions/wire-fixture",
             "raw_query": "tape=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -191436,20 +190032,12 @@
           "url": "https://wire.invalid/v2/stocks/meta/conditions/wire-fixture?tape=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/stocks/meta/conditions/wire-fixture",
           "raw_query": "tape=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
@@ -202365,20 +200953,12 @@
           "url": "https://wire.invalid/v2/positions/wire-fixture",
           "path": "/v2/positions/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "legs": [
@@ -214051,23 +212631,13 @@
           "url": "https://wire.invalid/v2/orders/wire-fixture",
           "path": "/v2/orders/wire-fixture",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "Content-Type": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          },
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "Content-Type",
+            "User-Agent"
+          ],
           "body": "eyJhZHZhbmNlZF9pbnN0cnVjdGlvbnMiOnsiYWxnb3JpdGhtIjoiX19hbHBhY2Ffd2lyZV91bmtub3duX2VudW1fc2VudGluZWxfXyJ9fQo=",
           "replay_body": "eyJhZHZhbmNlZF9pbnN0cnVjdGlvbnMiOnsiYWxnb3JpdGhtIjoiX19hbHBhY2Ffd2lyZV91bmtub3duX2VudW1fc2VudGluZWxfXyJ9fQo="
         },
@@ -214093,20 +212663,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=no_reset",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=no_reset",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -214115,20 +212677,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -214137,60 +212691,36 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=no_reset",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=no_reset",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=per_day",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=per_day",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -214199,20 +212729,12 @@
             "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v2/account/portfolio/history",
             "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=__alpaca_wire_unknown_enum_sentinel__",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -214223,20 +212745,12 @@
           "url": "https://wire.invalid/v2/account/portfolio/history?intraday_reporting=market_hours\u0026pnl_reset=__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v2/account/portfolio/history",
           "raw_query": "intraday_reporting=market_hours\u0026pnl_reset=__alpaca_wire_unknown_enum_sentinel__",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*trading.GenericOpenAPIError"
@@ -214339,20 +212853,12 @@
           "url": "https://wire.invalid/v1/corporate-actions?data_quality=complete\u0026limit=100\u0026region=us",
           "path": "/v1/corporate-actions",
           "raw_query": "data_quality=complete\u0026limit=100\u0026region=us",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": {
           "corporate_actions": {
@@ -214491,20 +212997,12 @@
           "url": "https://wire.invalid/v2/account/activities?direction=desc\u0026page_size=100",
           "path": "/v2/account/activities",
           "raw_query": "direction=desc\u0026page_size=100",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "parsed_result": [
           {
@@ -236098,20 +234596,12 @@
             "url": "https://wire.invalid/v1beta1/options/meta/conditions/trade",
             "path": "/v1beta1/options/meta/conditions/trade",
             "raw_query": "",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -236120,20 +234610,12 @@
             "url": "https://wire.invalid/v1beta1/options/meta/conditions/quote",
             "path": "/v1beta1/options/meta/conditions/quote",
             "raw_query": "",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -236142,60 +234624,36 @@
             "url": "https://wire.invalid/v1beta1/options/meta/conditions/trade",
             "path": "/v1beta1/options/meta/conditions/trade",
             "raw_query": "",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/options/meta/conditions/quote",
             "path": "/v1beta1/options/meta/conditions/quote",
             "raw_query": "",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           },
           {
             "method": "GET",
             "url": "https://wire.invalid/v1beta1/options/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/options/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
             "raw_query": "",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ],
         [
@@ -236204,20 +234662,12 @@
             "url": "https://wire.invalid/v1beta1/options/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
             "path": "/v1beta1/options/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
             "raw_query": "",
-            "headers": {
-              "APCA-API-KEY-ID": [
-                "wire-nonproduction-key"
-              ],
-              "APCA-API-SECRET-KEY": [
-                "wire-nonproduction-secret"
-              ],
-              "Accept": [
-                "application/json"
-              ],
-              "User-Agent": [
-                "OpenAPI-Generator/0.0.0-internal/go"
-              ]
-            }
+            "present_headers": [
+              "APCA-API-KEY-ID",
+              "APCA-API-SECRET-KEY",
+              "Accept",
+              "User-Agent"
+            ]
           }
         ]
       ],
@@ -236228,20 +234678,12 @@
           "url": "https://wire.invalid/v1beta1/options/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
           "path": "/v1beta1/options/meta/conditions/__alpaca_wire_unknown_enum_sentinel__",
           "raw_query": "",
-          "headers": {
-            "APCA-API-KEY-ID": [
-              "wire-nonproduction-key"
-            ],
-            "APCA-API-SECRET-KEY": [
-              "wire-nonproduction-secret"
-            ],
-            "Accept": [
-              "application/json"
-            ],
-            "User-Agent": [
-              "OpenAPI-Generator/0.0.0-internal/go"
-            ]
-          }
+          "present_headers": [
+            "APCA-API-KEY-ID",
+            "APCA-API-SECRET-KEY",
+            "Accept",
+            "User-Agent"
+          ]
         },
         "error_body": "{\"wire\":\"inline-error\"}",
         "error_type": "*marketdata.GenericOpenAPIError"
