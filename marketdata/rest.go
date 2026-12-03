@@ -2,7 +2,6 @@ package marketdata
 
 import (
 	"compress/gzip"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -1078,54 +1077,7 @@ func (c *Client) setNewsQuery(q url.Values, p GetNewsRequest) {
 
 // GetNews returns the news articles based on the given req.
 func (c *Client) GetNews(req GetNewsRequest) ([]News, error) {
-	if req.TotalLimit < 0 {
-		return nil, errors.New("negative total limit")
-	}
-	if req.PageLimit < 0 {
-		return nil, errors.New("negative page limit")
-	}
-	if req.NoTotalLimit && req.TotalLimit != 0 {
-		return nil, errors.New("both NoTotalLimit and non-zero TotalLimit specified")
-	}
-	u, err := url.Parse(fmt.Sprintf("%s/v1beta1/news", c.opts.BaseURL))
-	if err != nil {
-		return nil, fmt.Errorf("invalid news url: %w", err)
-	}
-
-	q := u.Query()
-	c.setNewsQuery(q, req)
-	received := 0
-	totalLimit := req.TotalLimit
-	if req.TotalLimit == 0 && !req.NoTotalLimit {
-		totalLimit = newsMaxLimit
-	}
-
-	news := make([]News, 0, totalLimit)
-	for totalLimit == 0 || received < totalLimit {
-		setQueryLimit(q, totalLimit, req.PageLimit, received, newsMaxLimit)
-		u.RawQuery = q.Encode()
-
-		resp, err := c.get(u)
-		if err != nil {
-			return nil, fmt.Errorf("failed to get news: %w", err)
-		}
-
-		var newsResp newsResponse
-		decodeErr := unmarshal(resp, &newsResp)
-		closeResp(resp)
-		if decodeErr != nil {
-			err = decodeErr
-			return nil, fmt.Errorf("failed to unmarshal news: %w", err)
-		}
-
-		news = append(news, newsResp.News...)
-		if newsResp.NextPageToken == nil {
-			return news, nil
-		}
-		q.Set("page_token", *newsResp.NextPageToken)
-		received += len(newsResp.News)
-	}
-	return news, nil
+	return c.getNewsGenerated(req)
 }
 
 // GetCorporateActionsRequest contains optional parameters for getting corporate actions.
@@ -1171,72 +1123,7 @@ type GetCorporateActionsRequest struct {
 
 // GetCorporateActions returns the corporate actions based on the given req.
 func (c *Client) GetCorporateActions(req GetCorporateActionsRequest) (CorporateActions, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/v1/corporate-actions", c.opts.BaseURL))
-	if err != nil {
-		return CorporateActions{}, err
-	}
-
-	q := u.Query()
-	if len(req.Symbols) > 0 {
-		q.Set("symbols", strings.Join(req.Symbols, ","))
-	}
-	if len(req.Cusips) > 0 {
-		q.Set("cusips", strings.Join(req.Cusips, ","))
-	}
-	if !req.Start.IsZero() {
-		q.Set("start", req.Start.String())
-	}
-	if !req.End.IsZero() {
-		q.Set("end", req.End.String())
-	}
-	if req.Sort != "" {
-		q.Set("sort", string(req.Sort))
-	}
-	if len(req.Types) > 0 {
-		q.Set("types", strings.Join(req.Types, ","))
-	}
-	if len(req.IDs) > 0 {
-		q.Set("ids", strings.Join(req.IDs, ","))
-	}
-
-	cas := CorporateActions{}
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var casResp corporateActionsResponse
-		if err = c.getAndUnmarshal(u, &casResp); err != nil {
-			return cas, err
-		}
-		c := casResp.CorporateActions
-		cas.ReverseSplits = append(cas.ReverseSplits, c.ReverseSplits...)
-		cas.ForwardSplits = append(cas.ForwardSplits, c.ForwardSplits...)
-		cas.UnitSplits = append(cas.UnitSplits, c.UnitSplits...)
-		cas.CashDividends = append(cas.CashDividends, c.CashDividends...)
-		cas.CashMergers = append(cas.CashMergers, c.CashMergers...)
-		cas.StockMergers = append(cas.StockMergers, c.StockMergers...)
-		cas.StockAndCashMergers = append(cas.StockAndCashMergers, c.StockAndCashMergers...)
-		cas.StockDividends = append(cas.StockDividends, c.StockDividends...)
-		cas.Redemptions = append(cas.Redemptions, c.Redemptions...)
-		cas.SpinOffs = append(cas.SpinOffs, c.SpinOffs...)
-		cas.NameChanges = append(cas.NameChanges, c.NameChanges...)
-		cas.WorthlessRemovals = append(cas.WorthlessRemovals, c.WorthlessRemovals...)
-		cas.RightsDistributions = append(cas.RightsDistributions, c.RightsDistributions...)
-		cas.PartialCalls = append(cas.PartialCalls, c.PartialCalls...)
-		cas.Reorganizations = append(cas.Reorganizations, c.Reorganizations...)
-		received += (len(c.ReverseSplits) + len(c.ForwardSplits) + len(c.UnitSplits) +
-			len(c.CashDividends) + len(c.StockDividends) +
-			len(c.CashMergers) + len(c.StockMergers) + len(c.StockAndCashMergers) +
-			len(c.Redemptions) + len(c.SpinOffs) + len(c.NameChanges) +
-			len(c.WorthlessRemovals) + len(c.RightsDistributions) +
-			len(c.PartialCalls) + len(c.Reorganizations))
-		if casResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *casResp.NextPageToken)
-	}
-	return cas, nil
+	return c.getCorporateActionsGenerated(req)
 }
 
 // GetFixedIncomeLatestPrice returns the latest price for a given fixed income security identified by ISIN
@@ -1487,15 +1374,6 @@ func unmarshal(resp *http.Response, v easyjson.Unmarshaler) error {
 		reader = resp.Body
 	}
 	return easyjson.UnmarshalFromReader(reader, v)
-}
-
-func (c *Client) getAndUnmarshal(u *url.URL, v easyjson.Unmarshaler) error {
-	resp, err := c.get(u)
-	if err != nil {
-		return err
-	}
-	defer closeResp(resp)
-	return unmarshal(resp, v)
 }
 
 func closeResp(resp *http.Response) {
