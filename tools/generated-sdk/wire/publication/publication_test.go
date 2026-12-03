@@ -95,15 +95,65 @@ func TestDurableWriteRejectsShortWriteAndJoinsEveryFileError(t *testing.T) {
 
 type rollbackFailFS struct {
 	osFileSystem
-	failRestore bool
+	failRestore     bool
+	failRestoreBase string
 }
 
 func (filesystem *rollbackFailFS) Rename(oldPath, newPath string) error {
 	backupSegment := string(filepath.Separator) + "backup" + string(filepath.Separator)
 	if filesystem.failRestore && strings.Contains(oldPath, backupSegment) {
-		return errors.New("injected rollback restore failure")
+		if filesystem.failRestoreBase == "" || filepath.Base(oldPath) == filesystem.failRestoreBase {
+			return errors.New("injected rollback restore failure")
+		}
 	}
 	return filesystem.osFileSystem.Rename(oldPath, newPath)
+}
+
+func TestPartialRollbackRetryPreservesRestoredOldFilesAndRemovesNewFiles(t *testing.T) {
+	root := t.TempDir()
+	old, err := installQualificationInputs(root, []Artifact{
+		{Path: "evidence/artifact-01.json", Data: []byte("{\"new\":1}\n")},
+		{Path: "evidence/artifact-02.json", Data: []byte("{\"new\":2}\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	artifacts := []Artifact{
+		{Path: "evidence/artifact-01.json", Data: []byte("{\"new\":1}\n")},
+		{Path: "evidence/artifact-02.json", Data: []byte("{\"new\":2}\n")},
+		{Path: "evidence/artifact-03.json", Data: []byte("{\"new\":3}\n")},
+	}
+	filesystem := &rollbackFailFS{failRestoreBase: "artifact-02.json"}
+	err = publishFS(root, artifacts, filesystem, func(name string) error {
+		if name == "journal-committed" {
+			filesystem.failRestore = true
+			return errors.New("injected publication failure")
+		}
+		return nil
+	})
+	if err == nil || !strings.Contains(err.Error(), "injected publication failure") ||
+		!strings.Contains(err.Error(), "injected rollback restore failure") {
+		t.Fatalf("joined error = %v", err)
+	}
+	gotFirst, err := os.ReadFile(filepath.Join(root, "evidence/artifact-01.json"))
+	if err != nil || string(gotFirst) != string(old["evidence/artifact-01.json"]) {
+		t.Fatalf("artifact-01 after partial rollback = %q, err=%v", gotFirst, err)
+	}
+	filesystem.failRestore = false
+	transactionRoot := filepath.Join(root, filepath.FromSlash(transactionName))
+	journalPath := transactionRoot + ".json"
+	if err := recoverPublication(root, transactionRoot, journalPath, artifacts, filesystem); err != nil {
+		t.Fatalf("retry recovery failed: %v", err)
+	}
+	if err := assertSet(root, artifacts[:2], old, false); err != nil {
+		t.Fatalf("restored old evidence lost on retry: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "evidence/artifact-03.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("newly created artifact-03 survived rollback: %v", err)
+	}
+	if err := CheckNoPendingTransaction(root); err != nil {
+		t.Fatalf("pending transaction remained after retry recovery: %v", err)
+	}
 }
 
 func TestRollbackFailureIsJoinedAndRetainsRecoveryState(t *testing.T) {

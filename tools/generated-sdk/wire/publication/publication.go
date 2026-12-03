@@ -36,6 +36,7 @@ type Journal struct {
 	SchemaVersion int      `json:"schema_version"`
 	State         string   `json:"state"`
 	Published     []string `json:"published"`
+	Created       []string `json:"created,omitempty"`
 }
 
 type QualificationRecord struct {
@@ -391,7 +392,11 @@ func publishFSMode(
 	if err := filesystem.MkdirAll(filepath.Join(transactionRoot, "backup"), 0o755); err != nil {
 		return err
 	}
-	state := Journal{SchemaVersion: 1, State: "prepared", Published: []string{}}
+	created, err := collectCreatedArtifacts(root, artifacts, filesystem)
+	if err != nil {
+		return err
+	}
+	state := Journal{SchemaVersion: 1, State: "prepared", Published: []string{}, Created: created}
 	committed := false
 	defer func() {
 		if returnErr == nil || committed || !rollbackOnError {
@@ -504,43 +509,33 @@ func recoverPublication(
 	return rollbackPublication(root, transactionRoot, journalPath, artifacts, state, filesystem)
 }
 
+func collectCreatedArtifacts(root string, artifacts []Artifact, filesystem fileSystem) ([]string, error) {
+	var created []string
+	for _, artifact := range artifacts {
+		destination := filepath.Join(root, artifact.Path)
+		if _, err := filesystem.Stat(destination); errors.Is(err, fs.ErrNotExist) {
+			created = append(created, artifact.Path)
+		} else if err != nil {
+			return nil, err
+		}
+	}
+	return created, nil
+}
+
 func rollbackPublication(
 	root, transactionRoot, journalPath string,
 	artifacts []Artifact,
 	state Journal,
 	filesystem fileSystem,
 ) error {
-	published := make(map[string]bool, len(state.Published))
-	for _, path := range state.Published {
-		published[path] = true
+	created := make(map[string]bool, len(state.Created))
+	for _, path := range state.Created {
+		created[path] = true
 	}
 	var rollbackErr error
 	for _, artifact := range artifacts {
-		destination := filepath.Join(root, artifact.Path)
-		backup := filepath.Join(transactionRoot, "backup", filepath.Base(artifact.Path))
-		if _, err := filesystem.Stat(backup); err == nil {
-			if err := filesystem.Remove(destination); err != nil && !errors.Is(err, fs.ErrNotExist) {
-				rollbackErr = errors.Join(rollbackErr, fmt.Errorf("remove partial %s: %w", artifact.Path, err))
-				continue
-			}
-			if err := filesystem.Rename(backup, destination); err != nil {
-				rollbackErr = errors.Join(rollbackErr, fmt.Errorf("restore %s: %w", artifact.Path, err))
-			}
-			continue
-		} else if !errors.Is(err, fs.ErrNotExist) {
-			rollbackErr = errors.Join(rollbackErr, err)
-			continue
-		}
-		staged := filepath.Join(transactionRoot, "staged", filepath.Base(artifact.Path))
-		_, stagedErr := filesystem.Stat(staged)
-		current, readErr := filesystem.ReadFile(destination)
-		movedWithoutJournal := errors.Is(stagedErr, fs.ErrNotExist) && readErr == nil &&
-			bytes.Equal(current, artifact.Data)
-		if published[artifact.Path] || movedWithoutJournal {
-			if err := filesystem.Remove(destination); err != nil && !errors.Is(err, fs.ErrNotExist) {
-				rollbackErr = errors.Join(rollbackErr, fmt.Errorf("remove new %s: %w", artifact.Path, err))
-			}
-		}
+		err := rollbackArtifact(root, transactionRoot, artifact, created[artifact.Path], filesystem)
+		rollbackErr = errors.Join(rollbackErr, err)
 	}
 	if rollbackErr != nil {
 		return rollbackErr
@@ -550,6 +545,37 @@ func rollbackPublication(
 	}
 	if err := filesystem.Remove(journalPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
+	}
+	return nil
+}
+
+func rollbackArtifact(
+	root, transactionRoot string,
+	artifact Artifact,
+	wasCreated bool,
+	filesystem fileSystem,
+) error {
+	destination := filepath.Join(root, artifact.Path)
+	backup := filepath.Join(transactionRoot, "backup", filepath.Base(artifact.Path))
+	if _, err := filesystem.Stat(backup); err == nil {
+		if err := filesystem.Remove(destination); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("remove partial %s: %w", artifact.Path, err)
+		}
+		if err := filesystem.Rename(backup, destination); err != nil {
+			return fmt.Errorf("restore %s: %w", artifact.Path, err)
+		}
+		return nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if wasCreated {
+		if err := filesystem.Remove(destination); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("remove new %s: %w", artifact.Path, err)
+		}
+		return nil
+	}
+	if _, err := filesystem.Stat(destination); err != nil {
+		return fmt.Errorf("restored %s and backup are both missing: %w", artifact.Path, err)
 	}
 	return nil
 }
