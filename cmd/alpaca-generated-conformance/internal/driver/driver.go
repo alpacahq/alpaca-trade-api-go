@@ -3,6 +3,7 @@ package driver
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -105,7 +106,7 @@ func invokeGenerated(
 	}
 	result.Invoked = true
 	values := execute.Call(nil)
-	classified, err := classify(values, *result)
+	classified, err := classify(values, op.BinaryResponse, *result)
 	*result = classified
 	return err
 }
@@ -500,7 +501,11 @@ func validateParameterMap(value any, target reflect.Type) error {
 	return nil
 }
 
-func classify(values []reflect.Value, result protocol.ExecutionResult) (protocol.ExecutionResult, error) {
+func classify(
+	values []reflect.Value,
+	binaryResponse bool,
+	result protocol.ExecutionResult,
+) (protocol.ExecutionResult, error) {
 	if len(values) < 2 {
 		return result, &InfrastructureError{Err: fmt.Errorf("Execute returned %d values, want at least 2", len(values))}
 	}
@@ -529,7 +534,7 @@ func classify(values []reflect.Value, result protocol.ExecutionResult) (protocol
 		if errors.Is(generatedErr, safety.ErrRedirectForbidden) || errors.Is(generatedErr, safety.ErrBodyLimit) {
 			return result, &InfrastructureError{Err: fmt.Errorf("generated transport failure: %w", generatedErr)}
 		}
-		if response == nil {
+		if response == nil || !isGeneratedError(generatedErr) {
 			return result, &InfrastructureError{Err: fmt.Errorf("generated transport failure: %w", generatedErr)}
 		}
 		message := generatedErr.Error()
@@ -538,13 +543,41 @@ func classify(values []reflect.Value, result protocol.ExecutionResult) (protocol
 		return result, nil
 	}
 	if len(values) == 3 {
-		raw, err := json.Marshal(values[0].Interface())
+		raw, err := marshalResultValue(values[0].Interface(), binaryResponse)
 		if err != nil {
 			return result, &InfrastructureError{Err: fmt.Errorf("marshal generated result: %w", err)}
 		}
 		result.Parsed = raw
 	}
 	return result, nil
+}
+
+func isGeneratedError(err error) bool {
+	type bodyError interface {
+		error
+		Body() []byte
+	}
+	var withBody bodyError
+	return errors.As(err, &withBody)
+}
+
+func marshalResultValue(value any, binaryResponse bool) ([]byte, error) {
+	if !binaryResponse {
+		return json.Marshal(value)
+	}
+	var rawBytes []byte
+	switch typed := value.(type) {
+	case string:
+		rawBytes = []byte(typed)
+	case []byte:
+		rawBytes = typed
+	default:
+		return nil, fmt.Errorf("unsupported binary result type %T", value)
+	}
+	return json.Marshal(protocol.BinaryResult{
+		Encoding: "base64",
+		Data:     base64.StdEncoding.EncodeToString(rawBytes),
+	})
 }
 
 func errorDetails(err error, response *http.Response) *protocol.GeneratedError {

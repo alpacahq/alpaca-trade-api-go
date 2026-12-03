@@ -34,6 +34,14 @@ func TestRegistryIsCompleteAndPinned(t *testing.T) {
 			t.Fatalf("invalid SSE record for %s: %+v", id, op)
 		}
 	}
+	logos, ok := reg.Lookup("data", "Logos")
+	if !ok || !logos.BinaryResponse {
+		t.Fatalf("Logos BinaryResponse = %+v, ok=%t, want true", logos, ok)
+	}
+	account, ok := reg.Lookup("trading", "getAccount")
+	if !ok || account.BinaryResponse {
+		t.Fatalf("getAccount BinaryResponse = %+v, ok=%t, want false", account, ok)
+	}
 }
 
 func TestInventoryOmissionAndRemapMutationsAreRejected(t *testing.T) {

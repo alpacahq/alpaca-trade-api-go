@@ -101,6 +101,11 @@ type NotApplicable struct {
 	Reason     string `json:"reason"`
 }
 
+type BinaryResult struct {
+	Encoding string `json:"encoding"`
+	Data     string `json:"data"`
+}
+
 type ExecutionResult struct {
 	ProtocolVersion  string            `json:"protocol_version"`
 	Type             string            `json:"type"`

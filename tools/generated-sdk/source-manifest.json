@@ -12,13 +12,13 @@
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/app/app_test.go",
-      "sha256": "5aa0e4005c8d7a9e7ab84a70116111a708c995b49f7c7ad1f806d16ee55ae990",
-      "size": 20389
+      "sha256": "5974c693385e4c85e2dd52b5163db04873f34621f9e6dbbd1bd1d9a4f6aa0d4b",
+      "size": 22565
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/driver/driver.go",
-      "sha256": "6e884a9d4069f31f620dc022113cda7ba56644b7fe7744ca670a6f5f68dcac29",
-      "size": 17963
+      "sha256": "32df90aad82c357f208bb7643683ef1826af1c453ba2f4917a8c596f07c4acc3",
+      "size": 18708
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/driver/registry_test.go",
@@ -27,8 +27,8 @@
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/protocol/protocol.go",
-      "sha256": "682154788c9212dab6590f76b7a51045aca7de5ee04816dd6a334d075cb7ce1c",
-      "size": 13736
+      "sha256": "b06cd496ed58310a56b77ae4451e654a3b6d2e63d8808316b01294aaec641d65",
+      "size": 13832
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/protocol/protocol_test.go",
@@ -72,13 +72,13 @@
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/registry/registry.go",
-      "sha256": "c3ac4cd8ee64aa1f5fd01f594c1d9df92cf9d837ded3c0ce4a708f979e33580c",
-      "size": 7468
+      "sha256": "4d415986b4b0e8dc4778111f3965e9a7cce1bfc3e5c127ee1f330275f123b8d7",
+      "size": 8220
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/registry/registry_test.go",
-      "sha256": "da928f6d1b310bd8516ac57c65f83aca2580fd5b9fa97f6c5258972ab30451fc",
-      "size": 2299
+      "sha256": "71757812b519c4d02d005490d9c07b609edbb0f358feec4163548a74a1254762",
+      "size": 2618
     },
     {
       "path": "cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json",
@@ -1739,5 +1739,5 @@
   "policy": "exact generated conformance command build inputs",
   "schema_version": 1,
   "status": "current",
-  "tree_sha256": "c50648cc0c27f561f60b4fb3023e2003e3818422a04bcbffabf51638b739e885"
+  "tree_sha256": "0f14714f77b7d5149dd55032b28527c34b0a7f300d1dfd141d553a31d7e6f016"
 }

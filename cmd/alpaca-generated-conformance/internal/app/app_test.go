@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -166,9 +167,10 @@ func TestNoContentAndBinaryResults(t *testing.T) {
 		}
 	})
 	t.Run("binary", func(t *testing.T) {
+		wantPNG := []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0xff, 0x00, 0xfe}
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "image/png")
-			_, _ = w.Write([]byte("PNG-binary"))
+			_, _ = w.Write(wantPNG)
 		}))
 		defer server.Close()
 		input := map[string]any{"operationId": "Logos", "input": map[string]any{"path": map[string]any{"symbol": "AAPL"}}}
@@ -178,9 +180,13 @@ func TestNoContentAndBinaryResults(t *testing.T) {
 		}
 		var result protocol.ExecutionResult
 		decodeOne(t, stdout, &result)
-		var binary string
-		if err := json.Unmarshal(result.Parsed, &binary); err != nil || binary != "PNG-binary" {
+		var binary protocol.BinaryResult
+		if err := json.Unmarshal(result.Parsed, &binary); err != nil || binary.Encoding != "base64" {
 			t.Fatalf("binary result is %s, err=%v", result.Parsed, err)
+		}
+		gotPNG, err := base64.StdEncoding.DecodeString(binary.Data)
+		if err != nil || !bytes.Equal(gotPNG, wantPNG) {
+			t.Fatalf("decoded binary = %x (want %x), err=%v", gotPNG, wantPNG, err)
 		}
 	})
 }
@@ -495,6 +501,57 @@ func TestOversizedGeneratedResponseIsInfrastructureFailure(t *testing.T) {
 	if code != protocol.ExitInfra {
 		t.Fatalf("code=%d stdout=%s", code, stdout)
 	}
+}
+
+func TestTruncatedBodyIsInfrastructureWhileMalformedJSONIsDecodeError(t *testing.T) {
+	t.Run("truncated-body", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				t.Error("ResponseWriter does not support Hijacker")
+				return
+			}
+			conn, buf, err := hijacker.Hijack()
+			if err != nil {
+				t.Errorf("Hijack: %v", err)
+				return
+			}
+			_, _ = buf.WriteString(
+				"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" +
+					"Content-Length: 64\r\nConnection: close\r\n\r\n{\"id\":\"short",
+			)
+			_ = buf.Flush()
+			_ = conn.Close()
+		}))
+		defer server.Close()
+		input := map[string]any{"operationId": "getAccount", "input": map[string]any{}}
+		code, stdout, _ := invoke(t, "trading", server.URL, input, false)
+		if code != protocol.ExitInfra {
+			t.Fatalf("code=%d stdout=%s, want %d", code, stdout, protocol.ExitInfra)
+		}
+		var diagnostic protocol.Diagnostic
+		decodeOne(t, stdout, &diagnostic)
+		if diagnostic.Code != "infrastructure" {
+			t.Fatalf("diagnostic = %+v", diagnostic)
+		}
+	})
+	t.Run("malformed-json", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{malformed`)
+		}))
+		defer server.Close()
+		input := map[string]any{"operationId": "getAccount", "input": map[string]any{}}
+		code, stdout, stderr := invoke(t, "trading", server.URL, input, false)
+		if code != protocol.ExitSuccess || stderr != "" {
+			t.Fatalf("code=%d stderr=%q stdout=%s", code, stderr, stdout)
+		}
+		var result protocol.ExecutionResult
+		decodeOne(t, stdout, &result)
+		if result.GeneratedError == nil || result.GeneratedError.Kind != "decode" {
+			t.Fatalf("result = %+v, want decode error", result)
+		}
+	})
 }
 
 func invoke(t *testing.T, api, baseURL string, input map[string]any, list bool) (int, string, string) {

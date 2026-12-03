@@ -36,18 +36,19 @@ type Body struct {
 }
 
 type Operation struct {
-	API           string      `json:"api"`
-	OperationID   string      `json:"operation_id"`
-	Method        string      `json:"method"`
-	Path          string      `json:"path"`
-	Service       string      `json:"service"`
-	BuilderMethod string      `json:"builder_method"`
-	ExecuteMethod string      `json:"execute_method"`
-	Parameters    []Parameter `json:"parameters,omitempty"`
-	Body          *Body       `json:"body,omitempty"`
-	Applicable    bool        `json:"applicable"`
-	DecisionID    string      `json:"decision_id,omitempty"`
-	Reason        string      `json:"reason,omitempty"`
+	API            string      `json:"api"`
+	OperationID    string      `json:"operation_id"`
+	Method         string      `json:"method"`
+	Path           string      `json:"path"`
+	Service        string      `json:"service"`
+	BuilderMethod  string      `json:"builder_method"`
+	ExecuteMethod  string      `json:"execute_method"`
+	Parameters     []Parameter `json:"parameters,omitempty"`
+	Body           *Body       `json:"body,omitempty"`
+	BinaryResponse bool        `json:"-"`
+	Applicable     bool        `json:"applicable"`
+	DecisionID     string      `json:"decision_id,omitempty"`
+	Reason         string      `json:"reason,omitempty"`
 }
 
 type Registry struct {
@@ -65,21 +66,31 @@ type inventoryCounts struct {
 }
 
 type inventoryOperation struct {
-	API           string          `json:"api"`
-	OperationID   string          `json:"operation_id"`
-	Method        string          `json:"method"`
-	Path          string          `json:"path"`
-	Service       string          `json:"service"`
-	BuilderMethod string          `json:"builder_method"`
-	ExecuteMethod string          `json:"execute_method"`
-	Parameters    []Parameter     `json:"parameters"`
-	Bodies        []inventoryBody `json:"bodies"`
+	API           string              `json:"api"`
+	OperationID   string              `json:"operation_id"`
+	Method        string              `json:"method"`
+	Path          string              `json:"path"`
+	Service       string              `json:"service"`
+	BuilderMethod string              `json:"builder_method"`
+	ExecuteMethod string              `json:"execute_method"`
+	Parameters    []Parameter         `json:"parameters"`
+	Bodies        []inventoryBody     `json:"bodies"`
+	Responses     []inventoryResponse `json:"responses"`
 }
 
 type inventoryBody struct {
 	Required      bool   `json:"required"`
 	PublicBinding string `json:"public_binding"`
 	MediaType     string `json:"media_type"`
+}
+
+type inventoryResponse struct {
+	Status string           `json:"status"`
+	Media  []inventoryMedia `json:"media"`
+}
+
+type inventoryMedia struct {
+	MediaType string `json:"media_type"`
 }
 
 func Load() (Registry, error) {
@@ -125,7 +136,8 @@ func operationsFromInventory(source inventory) ([]Operation, error) {
 		op := Operation{
 			API: src.API, OperationID: src.OperationID, Method: src.Method,
 			Path: src.Path, Service: src.Service, BuilderMethod: src.BuilderMethod,
-			ExecuteMethod: src.ExecuteMethod, Parameters: src.Parameters, Applicable: true,
+			ExecuteMethod: src.ExecuteMethod, Parameters: src.Parameters,
+			BinaryResponse: hasBinarySuccessResponse(src.Responses), Applicable: true,
 		}
 		if len(src.Bodies) > 1 {
 			return nil, fmt.Errorf(
@@ -252,4 +264,20 @@ func validate(ops []Operation, expectedOperations int) error {
 
 func isReviewedSSE(id string) bool {
 	return id == "subscribeToActivitiesSSE" || id == "SubscribeToCorporateActionsEventsSSE"
+}
+
+func hasBinarySuccessResponse(responses []inventoryResponse) bool {
+	for _, resp := range responses {
+		if !strings.HasPrefix(resp.Status, "2") {
+			continue
+		}
+		for _, media := range resp.Media {
+			if media.MediaType != "" &&
+				media.MediaType != "application/json" &&
+				media.MediaType != "text/event-stream" {
+				return true
+			}
+		}
+	}
+	return false
 }
