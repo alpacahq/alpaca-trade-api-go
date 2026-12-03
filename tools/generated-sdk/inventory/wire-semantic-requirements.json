@@ -1,0 +1,3568 @@
+{
+  "schema_version": 1,
+  "source": "tools/generated-sdk/inventory/generated-semantic-deltas.json",
+  "delta_count": 69,
+  "requirement_count": 309,
+  "requirements": [
+    {
+      "id": "WIRE-SEM-020879CCB351F416-KNOWN-001",
+      "delta_id": "WIRE-DELTA-020879CCB351F416",
+      "schema_identity": "#/components/schemas/corporate_action_event_equity_partial_call/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "equity_partial_call_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-020879CCB351F416-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-020879CCB351F416",
+      "schema_identity": "#/components/schemas/corporate_action_event_equity_partial_call/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "equity_partial_call_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-020879CCB351F416-UNKNOWN",
+      "delta_id": "WIRE-DELTA-020879CCB351F416",
+      "schema_identity": "#/components/schemas/corporate_action_event_equity_partial_call/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-02AEC6396517DC5E-KNOWN-001",
+      "delta_id": "WIRE-DELTA-02AEC6396517DC5E",
+      "schema_identity": "inline:getAllOrders:f07d65528a0d",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "asc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-02AEC6396517DC5E-KNOWN-002",
+      "delta_id": "WIRE-DELTA-02AEC6396517DC5E",
+      "schema_identity": "inline:getAllOrders:f07d65528a0d",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "desc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-02AEC6396517DC5E-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-02AEC6396517DC5E",
+      "schema_identity": "inline:getAllOrders:f07d65528a0d",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "asc",
+          "desc"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-02AEC6396517DC5E-UNKNOWN",
+      "delta_id": "WIRE-DELTA-02AEC6396517DC5E",
+      "schema_identity": "inline:getAllOrders:f07d65528a0d",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0437B024200ACF9E-ABSENT",
+      "delta_id": "WIRE-DELTA-0437B024200ACF9E",
+      "schema_identity": "#/components/schemas/Order/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-absent",
+      "input": {
+        "state": "property-absent"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0437B024200ACF9E-EMPTY",
+      "delta_id": "WIRE-DELTA-0437B024200ACF9E",
+      "schema_identity": "#/components/schemas/Order/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-empty",
+      "input": [],
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0437B024200ACF9E-NULL",
+      "delta_id": "WIRE-DELTA-0437B024200ACF9E",
+      "schema_identity": "#/components/schemas/Order/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-null",
+      "input": null,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0437B024200ACF9E-POPULATED",
+      "delta_id": "WIRE-DELTA-0437B024200ACF9E",
+      "schema_identity": "#/components/schemas/Order/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-populated",
+      "input": [
+        {
+          "sentinel": "value"
+        }
+      ],
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0437B024200ACF9E-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-0437B024200ACF9E",
+      "schema_identity": "#/components/schemas/Order/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-roundtrip",
+      "input": {
+        "states": [
+          "absent",
+          "null",
+          "empty",
+          "populated"
+        ]
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-05E17C46279DDFAA-KNOWN-001",
+      "delta_id": "WIRE-DELTA-05E17C46279DDFAA",
+      "schema_identity": "#/components/schemas/Position/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "long",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-05E17C46279DDFAA-KNOWN-002",
+      "delta_id": "WIRE-DELTA-05E17C46279DDFAA",
+      "schema_identity": "#/components/schemas/Position/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "short",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-05E17C46279DDFAA-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-05E17C46279DDFAA",
+      "schema_identity": "#/components/schemas/Position/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "long",
+          "short"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-05E17C46279DDFAA-UNKNOWN",
+      "delta_id": "WIRE-DELTA-05E17C46279DDFAA",
+      "schema_identity": "#/components/schemas/Position/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-KNOWN-001",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "T+0",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-KNOWN-002",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "T+1",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-KNOWN-003",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "T+2",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-KNOWN-004",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "T+3",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-KNOWN-005",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "T+4",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-KNOWN-006",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "T+5",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "T+0",
+          "T+1",
+          "T+2",
+          "T+3",
+          "T+4",
+          "T+5"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-09210198DDCDBFA5-UNKNOWN",
+      "delta_id": "WIRE-DELTA-09210198DDCDBFA5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0ADBBD8964985F02-KNOWN-001",
+      "delta_id": "WIRE-DELTA-0ADBBD8964985F02",
+      "schema_identity": "inline:StockMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "trade",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0ADBBD8964985F02-KNOWN-002",
+      "delta_id": "WIRE-DELTA-0ADBBD8964985F02",
+      "schema_identity": "inline:StockMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "quote",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0ADBBD8964985F02-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-0ADBBD8964985F02",
+      "schema_identity": "inline:StockMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "trade",
+          "quote"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0ADBBD8964985F02-UNKNOWN",
+      "delta_id": "WIRE-DELTA-0ADBBD8964985F02",
+      "schema_identity": "inline:StockMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0E21D77ABF5838EB-KNOWN-001",
+      "delta_id": "WIRE-DELTA-0E21D77ABF5838EB",
+      "schema_identity": "#/components/schemas/Assets/properties/borrow_status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "easy_to_borrow",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0E21D77ABF5838EB-KNOWN-002",
+      "delta_id": "WIRE-DELTA-0E21D77ABF5838EB",
+      "schema_identity": "#/components/schemas/Assets/properties/borrow_status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "hard_to_borrow",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0E21D77ABF5838EB-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-0E21D77ABF5838EB",
+      "schema_identity": "#/components/schemas/Assets/properties/borrow_status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "easy_to_borrow",
+          "hard_to_borrow"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-0E21D77ABF5838EB-UNKNOWN",
+      "delta_id": "WIRE-DELTA-0E21D77ABF5838EB",
+      "schema_identity": "#/components/schemas/Assets/properties/borrow_status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11CF2A4126E2C8D4-KNOWN-001",
+      "delta_id": "WIRE-DELTA-11CF2A4126E2C8D4",
+      "schema_identity": "#/components/schemas/TravelRuleNextAction/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "REQUIRED",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11CF2A4126E2C8D4-KNOWN-002",
+      "delta_id": "WIRE-DELTA-11CF2A4126E2C8D4",
+      "schema_identity": "#/components/schemas/TravelRuleNextAction/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "ONE_OF",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11CF2A4126E2C8D4-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-11CF2A4126E2C8D4",
+      "schema_identity": "#/components/schemas/TravelRuleNextAction/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "REQUIRED",
+          "ONE_OF"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11CF2A4126E2C8D4-UNKNOWN",
+      "delta_id": "WIRE-DELTA-11CF2A4126E2C8D4",
+      "schema_identity": "#/components/schemas/TravelRuleNextAction/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11FB2715D4363E5C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-11FB2715D4363E5C",
+      "schema_identity": "#/components/schemas/Assets/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "active",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11FB2715D4363E5C-KNOWN-002",
+      "delta_id": "WIRE-DELTA-11FB2715D4363E5C",
+      "schema_identity": "#/components/schemas/Assets/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "inactive",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11FB2715D4363E5C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-11FB2715D4363E5C",
+      "schema_identity": "#/components/schemas/Assets/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "active",
+          "inactive"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-11FB2715D4363E5C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-11FB2715D4363E5C",
+      "schema_identity": "#/components/schemas/Assets/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1215EBE23D0483EB-KNOWN-001",
+      "delta_id": "WIRE-DELTA-1215EBE23D0483EB",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_dividend/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "cash_dividend_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1215EBE23D0483EB-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-1215EBE23D0483EB",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_dividend/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "cash_dividend_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1215EBE23D0483EB-UNKNOWN",
+      "delta_id": "WIRE-DELTA-1215EBE23D0483EB",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_dividend/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-136CAE644D410245-KNOWN-001",
+      "delta_id": "WIRE-DELTA-136CAE644D410245",
+      "schema_identity": "inline:listCryptoFundingWallets:eda017c687b0",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "ethereum",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-136CAE644D410245-KNOWN-002",
+      "delta_id": "WIRE-DELTA-136CAE644D410245",
+      "schema_identity": "inline:listCryptoFundingWallets:eda017c687b0",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "solana",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-136CAE644D410245-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-136CAE644D410245",
+      "schema_identity": "inline:listCryptoFundingWallets:eda017c687b0",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "ethereum",
+          "solana"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-136CAE644D410245-UNKNOWN",
+      "delta_id": "WIRE-DELTA-136CAE644D410245",
+      "schema_identity": "inline:listCryptoFundingWallets:eda017c687b0",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1608B22437979A5F-KNOWN-001",
+      "delta_id": "WIRE-DELTA-1608B22437979A5F",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "true",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1608B22437979A5F-KNOWN-002",
+      "delta_id": "WIRE-DELTA-1608B22437979A5F",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "false",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1608B22437979A5F-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-1608B22437979A5F",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "true",
+          "false"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1608B22437979A5F-UNKNOWN",
+      "delta_id": "WIRE-DELTA-1608B22437979A5F",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-18432E34EC0B111E-KNOWN-001",
+      "delta_id": "WIRE-DELTA-18432E34EC0B111E",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "buy",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-18432E34EC0B111E-KNOWN-002",
+      "delta_id": "WIRE-DELTA-18432E34EC0B111E",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "sell",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-18432E34EC0B111E-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-18432E34EC0B111E",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "buy",
+          "sell"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-18432E34EC0B111E-UNKNOWN",
+      "delta_id": "WIRE-DELTA-18432E34EC0B111E",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/side",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1A42F2B2008E92DC-KNOWN-001",
+      "delta_id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 0,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1A42F2B2008E92DC-KNOWN-002",
+      "delta_id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 1,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1A42F2B2008E92DC-KNOWN-003",
+      "delta_id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 2,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1A42F2B2008E92DC-KNOWN-004",
+      "delta_id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 3,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1A42F2B2008E92DC-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "unknown_sentinel": 4
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1A42F2B2008E92DC-UNKNOWN",
+      "delta_id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": 4,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1B49FDE54B424CD1-KNOWN-001",
+      "delta_id": "WIRE-DELTA-1B49FDE54B424CD1",
+      "schema_identity": "#/components/schemas/corporate_action_event_reorganization/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "reorganization_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1B49FDE54B424CD1-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-1B49FDE54B424CD1",
+      "schema_identity": "#/components/schemas/corporate_action_event_reorganization/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "reorganization_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1B49FDE54B424CD1-UNKNOWN",
+      "delta_id": "WIRE-DELTA-1B49FDE54B424CD1",
+      "schema_identity": "#/components/schemas/corporate_action_event_reorganization/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1C4E8C14C216EBF5-KNOWN-001",
+      "delta_id": "WIRE-DELTA-1C4E8C14C216EBF5",
+      "schema_identity": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "all",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1C4E8C14C216EBF5-KNOWN-002",
+      "delta_id": "WIRE-DELTA-1C4E8C14C216EBF5",
+      "schema_identity": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "us",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1C4E8C14C216EBF5-KNOWN-003",
+      "delta_id": "WIRE-DELTA-1C4E8C14C216EBF5",
+      "schema_identity": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "non_us",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1C4E8C14C216EBF5-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-1C4E8C14C216EBF5",
+      "schema_identity": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "all",
+          "us",
+          "non_us"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1C4E8C14C216EBF5-UNKNOWN",
+      "delta_id": "WIRE-DELTA-1C4E8C14C216EBF5",
+      "schema_identity": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1E75FAE263CA7CCE-KNOWN-001",
+      "delta_id": "WIRE-DELTA-1E75FAE263CA7CCE",
+      "schema_identity": "#/components/schemas/corporate_action_event_forward_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "forward_split_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1E75FAE263CA7CCE-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-1E75FAE263CA7CCE",
+      "schema_identity": "#/components/schemas/corporate_action_event_forward_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "forward_split_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-1E75FAE263CA7CCE-UNKNOWN",
+      "delta_id": "WIRE-DELTA-1E75FAE263CA7CCE",
+      "schema_identity": "#/components/schemas/corporate_action_event_forward_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2350388D95CC4718-KNOWN-001",
+      "delta_id": "WIRE-DELTA-2350388D95CC4718",
+      "schema_identity": "#/components/schemas/ca_event_equity_partial_call/allOf/1/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "original",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2350388D95CC4718-KNOWN-002",
+      "delta_id": "WIRE-DELTA-2350388D95CC4718",
+      "schema_identity": "#/components/schemas/ca_event_equity_partial_call/allOf/1/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "supplemental",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2350388D95CC4718-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-2350388D95CC4718",
+      "schema_identity": "#/components/schemas/ca_event_equity_partial_call/allOf/1/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "original",
+          "supplemental"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2350388D95CC4718-UNKNOWN",
+      "delta_id": "WIRE-DELTA-2350388D95CC4718",
+      "schema_identity": "#/components/schemas/ca_event_equity_partial_call/allOf/1/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-247C534260E2619A-KNOWN-001",
+      "delta_id": "WIRE-DELTA-247C534260E2619A",
+      "schema_identity": "#/components/schemas/WhitelistedAddress/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "APPROVED",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-247C534260E2619A-KNOWN-002",
+      "delta_id": "WIRE-DELTA-247C534260E2619A",
+      "schema_identity": "#/components/schemas/WhitelistedAddress/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "PENDING",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-247C534260E2619A-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-247C534260E2619A",
+      "schema_identity": "#/components/schemas/WhitelistedAddress/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "APPROVED",
+          "PENDING"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-247C534260E2619A-UNKNOWN",
+      "delta_id": "WIRE-DELTA-247C534260E2619A",
+      "schema_identity": "#/components/schemas/WhitelistedAddress/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-266D5A00E654C40A-KNOWN-001",
+      "delta_id": "WIRE-DELTA-266D5A00E654C40A",
+      "schema_identity": "inline:getAccountActivities:7d35e66b288a",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "trade_activity",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-266D5A00E654C40A-KNOWN-002",
+      "delta_id": "WIRE-DELTA-266D5A00E654C40A",
+      "schema_identity": "inline:getAccountActivities:7d35e66b288a",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "non_trade_activity",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-266D5A00E654C40A-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-266D5A00E654C40A",
+      "schema_identity": "inline:getAccountActivities:7d35e66b288a",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "trade_activity",
+          "non_trade_activity"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-266D5A00E654C40A-UNKNOWN",
+      "delta_id": "WIRE-DELTA-266D5A00E654C40A",
+      "schema_identity": "inline:getAccountActivities:7d35e66b288a",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-29578C775D06428A-KNOWN-001",
+      "delta_id": "WIRE-DELTA-29578C775D06428A",
+      "schema_identity": "#/components/schemas/OptionContract/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "active",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-29578C775D06428A-KNOWN-002",
+      "delta_id": "WIRE-DELTA-29578C775D06428A",
+      "schema_identity": "#/components/schemas/OptionContract/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "inactive",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-29578C775D06428A-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-29578C775D06428A",
+      "schema_identity": "#/components/schemas/OptionContract/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "active",
+          "inactive"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-29578C775D06428A-UNKNOWN",
+      "delta_id": "WIRE-DELTA-29578C775D06428A",
+      "schema_identity": "#/components/schemas/OptionContract/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F54374AD51B8C80-KNOWN-001",
+      "delta_id": "WIRE-DELTA-2F54374AD51B8C80",
+      "schema_identity": "#/components/schemas/TradingActivities/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "fill",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F54374AD51B8C80-KNOWN-002",
+      "delta_id": "WIRE-DELTA-2F54374AD51B8C80",
+      "schema_identity": "#/components/schemas/TradingActivities/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "partial_fill",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F54374AD51B8C80-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-2F54374AD51B8C80",
+      "schema_identity": "#/components/schemas/TradingActivities/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "fill",
+          "partial_fill"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F54374AD51B8C80-UNKNOWN",
+      "delta_id": "WIRE-DELTA-2F54374AD51B8C80",
+      "schema_identity": "#/components/schemas/TradingActivities/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F9E28F5FFBB2353-KNOWN-001",
+      "delta_id": "WIRE-DELTA-2F9E28F5FFBB2353",
+      "schema_identity": "inline:OptionChain:7163dbf37349",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "call",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F9E28F5FFBB2353-KNOWN-002",
+      "delta_id": "WIRE-DELTA-2F9E28F5FFBB2353",
+      "schema_identity": "inline:OptionChain:7163dbf37349",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "put",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F9E28F5FFBB2353-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-2F9E28F5FFBB2353",
+      "schema_identity": "inline:OptionChain:7163dbf37349",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "call",
+          "put"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-2F9E28F5FFBB2353-UNKNOWN",
+      "delta_id": "WIRE-DELTA-2F9E28F5FFBB2353",
+      "schema_identity": "inline:OptionChain:7163dbf37349",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-342E16A8C2917C83-ABSENT",
+      "delta_id": "WIRE-DELTA-342E16A8C2917C83",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/options",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-absent",
+      "input": {
+        "state": "property-absent"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-342E16A8C2917C83-EMPTY",
+      "delta_id": "WIRE-DELTA-342E16A8C2917C83",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/options",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-empty",
+      "input": [],
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-342E16A8C2917C83-NULL",
+      "delta_id": "WIRE-DELTA-342E16A8C2917C83",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/options",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-null",
+      "input": null,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-342E16A8C2917C83-POPULATED",
+      "delta_id": "WIRE-DELTA-342E16A8C2917C83",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/options",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-populated",
+      "input": [
+        {
+          "sentinel": "value"
+        }
+      ],
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-342E16A8C2917C83-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-342E16A8C2917C83",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/options",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-roundtrip",
+      "input": {
+        "states": [
+          "absent",
+          "null",
+          "empty",
+          "populated"
+        ]
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-3563652C6EFB613B-KNOWN-001",
+      "delta_id": "WIRE-DELTA-3563652C6EFB613B",
+      "schema_identity": "#/components/schemas/corporate_action_event_unit_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "unit_split_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-3563652C6EFB613B-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-3563652C6EFB613B",
+      "schema_identity": "#/components/schemas/corporate_action_event_unit_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "unit_split_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-3563652C6EFB613B-UNKNOWN",
+      "delta_id": "WIRE-DELTA-3563652C6EFB613B",
+      "schema_identity": "#/components/schemas/corporate_action_event_unit_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-3E16F31A70F6CF5B-KNOWN-001",
+      "delta_id": "WIRE-DELTA-3E16F31A70F6CF5B",
+      "schema_identity": "#/components/schemas/corporate_action_event_capital_gains_distribution/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "capital_gains_distribution_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-3E16F31A70F6CF5B-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-3E16F31A70F6CF5B",
+      "schema_identity": "#/components/schemas/corporate_action_event_capital_gains_distribution/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "capital_gains_distribution_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-3E16F31A70F6CF5B-UNKNOWN",
+      "delta_id": "WIRE-DELTA-3E16F31A70F6CF5B",
+      "schema_identity": "#/components/schemas/corporate_action_event_capital_gains_distribution/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-411CC8595E8073A8-KNOWN-001",
+      "delta_id": "WIRE-DELTA-411CC8595E8073A8",
+      "schema_identity": "inline:LegacyCalendar:8ed56ba7eadf",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "TRADING",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-411CC8595E8073A8-KNOWN-002",
+      "delta_id": "WIRE-DELTA-411CC8595E8073A8",
+      "schema_identity": "inline:LegacyCalendar:8ed56ba7eadf",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "SETTLEMENT",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-411CC8595E8073A8-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-411CC8595E8073A8",
+      "schema_identity": "inline:LegacyCalendar:8ed56ba7eadf",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "TRADING",
+          "SETTLEMENT"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-411CC8595E8073A8-UNKNOWN",
+      "delta_id": "WIRE-DELTA-411CC8595E8073A8",
+      "schema_identity": "inline:LegacyCalendar:8ed56ba7eadf",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-428A0CC19FD37886-KNOWN-001",
+      "delta_id": "WIRE-DELTA-428A0CC19FD37886",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "cash_merger_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-428A0CC19FD37886-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-428A0CC19FD37886",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "cash_merger_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-428A0CC19FD37886-UNKNOWN",
+      "delta_id": "WIRE-DELTA-428A0CC19FD37886",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-442F3A3A4CB62B37-KNOWN-001",
+      "delta_id": "WIRE-DELTA-442F3A3A4CB62B37",
+      "schema_identity": "inline:getAccountPortfolioHistory:2a8019a650f3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "market_hours",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-442F3A3A4CB62B37-KNOWN-002",
+      "delta_id": "WIRE-DELTA-442F3A3A4CB62B37",
+      "schema_identity": "inline:getAccountPortfolioHistory:2a8019a650f3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "extended_hours",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-442F3A3A4CB62B37-KNOWN-003",
+      "delta_id": "WIRE-DELTA-442F3A3A4CB62B37",
+      "schema_identity": "inline:getAccountPortfolioHistory:2a8019a650f3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "continuous",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-442F3A3A4CB62B37-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-442F3A3A4CB62B37",
+      "schema_identity": "inline:getAccountPortfolioHistory:2a8019a650f3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "market_hours",
+          "extended_hours",
+          "continuous"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-442F3A3A4CB62B37-UNKNOWN",
+      "delta_id": "WIRE-DELTA-442F3A3A4CB62B37",
+      "schema_identity": "inline:getAccountPortfolioHistory:2a8019a650f3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4500A7F0E77B8A5A-KNOWN-001",
+      "delta_id": "WIRE-DELTA-4500A7F0E77B8A5A",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "true",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4500A7F0E77B8A5A-KNOWN-002",
+      "delta_id": "WIRE-DELTA-4500A7F0E77B8A5A",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "false",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4500A7F0E77B8A5A-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-4500A7F0E77B8A5A",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "true",
+          "false"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4500A7F0E77B8A5A-UNKNOWN",
+      "delta_id": "WIRE-DELTA-4500A7F0E77B8A5A",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4BD2DD63B436104C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-4BD2DD63B436104C",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 0,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4BD2DD63B436104C-KNOWN-002",
+      "delta_id": "WIRE-DELTA-4BD2DD63B436104C",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 1,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4BD2DD63B436104C-KNOWN-003",
+      "delta_id": "WIRE-DELTA-4BD2DD63B436104C",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 2,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4BD2DD63B436104C-KNOWN-004",
+      "delta_id": "WIRE-DELTA-4BD2DD63B436104C",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 3,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4BD2DD63B436104C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-4BD2DD63B436104C",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "unknown_sentinel": 4
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4BD2DD63B436104C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-4BD2DD63B436104C",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": 4,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4C8DEC463E24B63C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 0,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4C8DEC463E24B63C-KNOWN-002",
+      "delta_id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 1,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4C8DEC463E24B63C-KNOWN-003",
+      "delta_id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 2,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4C8DEC463E24B63C-KNOWN-004",
+      "delta_id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": 3,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4C8DEC463E24B63C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "unknown_sentinel": 4
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4C8DEC463E24B63C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": 4,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4EFB7260DFB4EC3E-KNOWN-001",
+      "delta_id": "WIRE-DELTA-4EFB7260DFB4EC3E",
+      "schema_identity": "#/components/schemas/corporate_action_event_name_change/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "name_change_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4EFB7260DFB4EC3E-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-4EFB7260DFB4EC3E",
+      "schema_identity": "#/components/schemas/corporate_action_event_name_change/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "name_change_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-4EFB7260DFB4EC3E-UNKNOWN",
+      "delta_id": "WIRE-DELTA-4EFB7260DFB4EC3E",
+      "schema_identity": "#/components/schemas/corporate_action_event_name_change/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-502B1A9D8B53A1EA-KNOWN-001",
+      "delta_id": "WIRE-DELTA-502B1A9D8B53A1EA",
+      "schema_identity": "#/components/schemas/news_image/properties/size",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "thumb",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-502B1A9D8B53A1EA-KNOWN-002",
+      "delta_id": "WIRE-DELTA-502B1A9D8B53A1EA",
+      "schema_identity": "#/components/schemas/news_image/properties/size",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "small",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-502B1A9D8B53A1EA-KNOWN-003",
+      "delta_id": "WIRE-DELTA-502B1A9D8B53A1EA",
+      "schema_identity": "#/components/schemas/news_image/properties/size",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "large",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-502B1A9D8B53A1EA-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-502B1A9D8B53A1EA",
+      "schema_identity": "#/components/schemas/news_image/properties/size",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "thumb",
+          "small",
+          "large"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-502B1A9D8B53A1EA-UNKNOWN",
+      "delta_id": "WIRE-DELTA-502B1A9D8B53A1EA",
+      "schema_identity": "#/components/schemas/news_image/properties/size",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-51E5170EE7A3F427-KNOWN-001",
+      "delta_id": "WIRE-DELTA-51E5170EE7A3F427",
+      "schema_identity": "inline:MostActives:8ab387e73f50",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "volume",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-51E5170EE7A3F427-KNOWN-002",
+      "delta_id": "WIRE-DELTA-51E5170EE7A3F427",
+      "schema_identity": "inline:MostActives:8ab387e73f50",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "trades",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-51E5170EE7A3F427-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-51E5170EE7A3F427",
+      "schema_identity": "inline:MostActives:8ab387e73f50",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "volume",
+          "trades"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-51E5170EE7A3F427-UNKNOWN",
+      "delta_id": "WIRE-DELTA-51E5170EE7A3F427",
+      "schema_identity": "inline:MostActives:8ab387e73f50",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-52F0CAEF638469BD-KNOWN-001",
+      "delta_id": "WIRE-DELTA-52F0CAEF638469BD",
+      "schema_identity": "inline:Calendar:6b2ae5aab4a3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "UTC",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-52F0CAEF638469BD-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-52F0CAEF638469BD",
+      "schema_identity": "inline:Calendar:6b2ae5aab4a3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "UTC"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-52F0CAEF638469BD-UNKNOWN",
+      "delta_id": "WIRE-DELTA-52F0CAEF638469BD",
+      "schema_identity": "inline:Calendar:6b2ae5aab4a3",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-58C5618F9A5CA09C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-58C5618F9A5CA09C",
+      "schema_identity": "#/components/schemas/corporate_action_event_reverse_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "reverse_split_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-58C5618F9A5CA09C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-58C5618F9A5CA09C",
+      "schema_identity": "#/components/schemas/corporate_action_event_reverse_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "reverse_split_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-58C5618F9A5CA09C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-58C5618F9A5CA09C",
+      "schema_identity": "#/components/schemas/corporate_action_event_reverse_split/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-59EDA62B57D1BDCC-KNOWN-001",
+      "delta_id": "WIRE-DELTA-59EDA62B57D1BDCC",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_dividend/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "stock_dividend_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-59EDA62B57D1BDCC-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-59EDA62B57D1BDCC",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_dividend/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "stock_dividend_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-59EDA62B57D1BDCC-UNKNOWN",
+      "delta_id": "WIRE-DELTA-59EDA62B57D1BDCC",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_dividend/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-5AB38533832D9256-KNOWN-001",
+      "delta_id": "WIRE-DELTA-5AB38533832D9256",
+      "schema_identity": "#/components/schemas/corporate_action_event_worthless_removal/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "worthless_removal_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-5AB38533832D9256-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-5AB38533832D9256",
+      "schema_identity": "#/components/schemas/corporate_action_event_worthless_removal/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "worthless_removal_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-5AB38533832D9256-UNKNOWN",
+      "delta_id": "WIRE-DELTA-5AB38533832D9256",
+      "schema_identity": "#/components/schemas/corporate_action_event_worthless_removal/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-63981EB40847A71C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-63981EB40847A71C",
+      "schema_identity": "inline:getAccountActivitiesByActivityType:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "asc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-63981EB40847A71C-KNOWN-002",
+      "delta_id": "WIRE-DELTA-63981EB40847A71C",
+      "schema_identity": "inline:getAccountActivitiesByActivityType:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "desc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-63981EB40847A71C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-63981EB40847A71C",
+      "schema_identity": "inline:getAccountActivitiesByActivityType:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "asc",
+          "desc"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-63981EB40847A71C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-63981EB40847A71C",
+      "schema_identity": "inline:getAccountActivitiesByActivityType:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6575A3FB76FC5A07-KNOWN-001",
+      "delta_id": "WIRE-DELTA-6575A3FB76FC5A07",
+      "schema_identity": "inline:getAllOrders:efe9bcd26989",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "open",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6575A3FB76FC5A07-KNOWN-002",
+      "delta_id": "WIRE-DELTA-6575A3FB76FC5A07",
+      "schema_identity": "inline:getAllOrders:efe9bcd26989",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "closed",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6575A3FB76FC5A07-KNOWN-003",
+      "delta_id": "WIRE-DELTA-6575A3FB76FC5A07",
+      "schema_identity": "inline:getAllOrders:efe9bcd26989",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "all",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6575A3FB76FC5A07-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-6575A3FB76FC5A07",
+      "schema_identity": "inline:getAllOrders:efe9bcd26989",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "open",
+          "closed",
+          "all"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6575A3FB76FC5A07-UNKNOWN",
+      "delta_id": "WIRE-DELTA-6575A3FB76FC5A07",
+      "schema_identity": "inline:getAllOrders:efe9bcd26989",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6C43A1CE7BD824A8-KNOWN-001",
+      "delta_id": "WIRE-DELTA-6C43A1CE7BD824A8",
+      "schema_identity": "inline:get-options-contracts:b86a6ffff6e2",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "active",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6C43A1CE7BD824A8-KNOWN-002",
+      "delta_id": "WIRE-DELTA-6C43A1CE7BD824A8",
+      "schema_identity": "inline:get-options-contracts:b86a6ffff6e2",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "inactive",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6C43A1CE7BD824A8-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-6C43A1CE7BD824A8",
+      "schema_identity": "inline:get-options-contracts:b86a6ffff6e2",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "active",
+          "inactive"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6C43A1CE7BD824A8-UNKNOWN",
+      "delta_id": "WIRE-DELTA-6C43A1CE7BD824A8",
+      "schema_identity": "inline:get-options-contracts:b86a6ffff6e2",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-KNOWN-001",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "symbol_not_found",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-KNOWN-002",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "easy_to_borrow",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-KNOWN-003",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "threshold_security",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-KNOWN-004",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "corporate_action",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-KNOWN-005",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "quote_unavailable",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "symbol_not_found",
+          "easy_to_borrow",
+          "threshold_security",
+          "corporate_action",
+          "quote_unavailable"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6D37D0C3984E4700-UNKNOWN",
+      "delta_id": "WIRE-DELTA-6D37D0C3984E4700",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6E5741E1A8E691A7-KNOWN-001",
+      "delta_id": "WIRE-DELTA-6E5741E1A8E691A7",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "cash",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6E5741E1A8E691A7-KNOWN-002",
+      "delta_id": "WIRE-DELTA-6E5741E1A8E691A7",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "equity",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6E5741E1A8E691A7-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-6E5741E1A8E691A7",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "cash",
+          "equity"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-6E5741E1A8E691A7-UNKNOWN",
+      "delta_id": "WIRE-DELTA-6E5741E1A8E691A7",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-71C2CC72F564E24D-KNOWN-001",
+      "delta_id": "WIRE-DELTA-71C2CC72F564E24D",
+      "schema_identity": "inline:News:189c8dccdc7b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "asc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-71C2CC72F564E24D-KNOWN-002",
+      "delta_id": "WIRE-DELTA-71C2CC72F564E24D",
+      "schema_identity": "inline:News:189c8dccdc7b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "desc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-71C2CC72F564E24D-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-71C2CC72F564E24D",
+      "schema_identity": "inline:News:189c8dccdc7b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "asc",
+          "desc"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-71C2CC72F564E24D-UNKNOWN",
+      "delta_id": "WIRE-DELTA-71C2CC72F564E24D",
+      "schema_identity": "inline:News:189c8dccdc7b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7B7AB5489F69FBD8-KNOWN-001",
+      "delta_id": "WIRE-DELTA-7B7AB5489F69FBD8",
+      "schema_identity": "#/components/schemas/ca_event_cash_dividend/allOf/1/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "interest",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7B7AB5489F69FBD8-KNOWN-002",
+      "delta_id": "WIRE-DELTA-7B7AB5489F69FBD8",
+      "schema_identity": "#/components/schemas/ca_event_cash_dividend/allOf/1/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "return_of_capital",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7B7AB5489F69FBD8-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-7B7AB5489F69FBD8",
+      "schema_identity": "#/components/schemas/ca_event_cash_dividend/allOf/1/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "interest",
+          "return_of_capital"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7B7AB5489F69FBD8-UNKNOWN",
+      "delta_id": "WIRE-DELTA-7B7AB5489F69FBD8",
+      "schema_identity": "#/components/schemas/ca_event_cash_dividend/allOf/1/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7CD5FDD053C1A58E-KNOWN-001",
+      "delta_id": "WIRE-DELTA-7CD5FDD053C1A58E",
+      "schema_identity": "#/components/schemas/corporate_action_event_spin_off/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "spin_off_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7CD5FDD053C1A58E-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-7CD5FDD053C1A58E",
+      "schema_identity": "#/components/schemas/corporate_action_event_spin_off/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "spin_off_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7CD5FDD053C1A58E-UNKNOWN",
+      "delta_id": "WIRE-DELTA-7CD5FDD053C1A58E",
+      "schema_identity": "#/components/schemas/corporate_action_event_spin_off/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7F27549E3ED6435D-KNOWN-001",
+      "delta_id": "WIRE-DELTA-7F27549E3ED6435D",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "true",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7F27549E3ED6435D-KNOWN-002",
+      "delta_id": "WIRE-DELTA-7F27549E3ED6435D",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "false",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7F27549E3ED6435D-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-7F27549E3ED6435D",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "true",
+          "false"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-7F27549E3ED6435D-UNKNOWN",
+      "delta_id": "WIRE-DELTA-7F27549E3ED6435D",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/special",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-870F215743892127-KNOWN-001",
+      "delta_id": "WIRE-DELTA-870F215743892127",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "declaration_date",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-870F215743892127-KNOWN-002",
+      "delta_id": "WIRE-DELTA-870F215743892127",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "ex_date",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-870F215743892127-KNOWN-003",
+      "delta_id": "WIRE-DELTA-870F215743892127",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "record_date",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-870F215743892127-KNOWN-004",
+      "delta_id": "WIRE-DELTA-870F215743892127",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "payable_date",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-870F215743892127-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-870F215743892127",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "declaration_date",
+          "ex_date",
+          "record_date",
+          "payable_date"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-870F215743892127-UNKNOWN",
+      "delta_id": "WIRE-DELTA-870F215743892127",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-89C324E66E75D540-KNOWN-001",
+      "delta_id": "WIRE-DELTA-89C324E66E75D540",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/value_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "string",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-89C324E66E75D540-KNOWN-002",
+      "delta_id": "WIRE-DELTA-89C324E66E75D540",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/value_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "bool",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-89C324E66E75D540-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-89C324E66E75D540",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/value_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "string",
+          "bool"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-89C324E66E75D540-UNKNOWN",
+      "delta_id": "WIRE-DELTA-89C324E66E75D540",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/value_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-KNOWN-001",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "NYSE",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-KNOWN-002",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "NASDAQ",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-KNOWN-003",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "ARCA",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-KNOWN-004",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "IEX",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-KNOWN-005",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "MEMX",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "NYSE",
+          "NASDAQ",
+          "ARCA",
+          "IEX",
+          "MEMX"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-947C563C7ED3C890-UNKNOWN",
+      "delta_id": "WIRE-DELTA-947C563C7ED3C890",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-001",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "invalid_input",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-002",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "invalid_request_body",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-003",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "invalid_limit_price",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-004",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "invalid_symbols",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-005",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "symbol_not_found",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-006",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "security_not_found",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-007",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "insufficient_buying_power",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-008",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "easy_to_borrow",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-009",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "threshold_security",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-010",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "idempotency_key_conflict",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-KNOWN-011",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "quote_unavailable",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "invalid_input",
+          "invalid_request_body",
+          "invalid_limit_price",
+          "invalid_symbols",
+          "symbol_not_found",
+          "security_not_found",
+          "insufficient_buying_power",
+          "easy_to_borrow",
+          "threshold_security",
+          "idempotency_key_conflict",
+          "quote_unavailable"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-972642DA300205F2-UNKNOWN",
+      "delta_id": "WIRE-DELTA-972642DA300205F2",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "us_equity",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-002",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "us_option",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-003",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "crypto",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-004",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "crypto_perp",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-005",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "treasury",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-006",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "corporate",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-007",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "global_equity",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-008",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "us_index",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-009",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "us_equity_chain",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-010",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "ipo",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-KNOWN-011",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "all",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "us_equity",
+          "us_option",
+          "crypto",
+          "crypto_perp",
+          "treasury",
+          "corporate",
+          "global_equity",
+          "us_index",
+          "us_equity_chain",
+          "ipo",
+          "all"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-97FE69F52446724C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-97FE69F52446724C",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A4498DF3930E778C-KNOWN-001",
+      "delta_id": "WIRE-DELTA-A4498DF3930E778C",
+      "schema_identity": "inline:getAccountActivities:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "asc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A4498DF3930E778C-KNOWN-002",
+      "delta_id": "WIRE-DELTA-A4498DF3930E778C",
+      "schema_identity": "inline:getAccountActivities:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "desc",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A4498DF3930E778C-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-A4498DF3930E778C",
+      "schema_identity": "inline:getAccountActivities:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "asc",
+          "desc"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A4498DF3930E778C-UNKNOWN",
+      "delta_id": "WIRE-DELTA-A4498DF3930E778C",
+      "schema_identity": "inline:getAccountActivities:aa3d3f84f217",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A71787C8D17634DB-KNOWN-001",
+      "delta_id": "WIRE-DELTA-A71787C8D17634DB",
+      "schema_identity": "#/components/schemas/corporate_action_event_rights_distribution/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "rights_distribution_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A71787C8D17634DB-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-A71787C8D17634DB",
+      "schema_identity": "#/components/schemas/corporate_action_event_rights_distribution/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "rights_distribution_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A71787C8D17634DB-UNKNOWN",
+      "delta_id": "WIRE-DELTA-A71787C8D17634DB",
+      "schema_identity": "#/components/schemas/corporate_action_event_rights_distribution/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A7D5E126515261B5-KNOWN-001",
+      "delta_id": "WIRE-DELTA-A7D5E126515261B5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "BTOB",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A7D5E126515261B5-KNOWN-002",
+      "delta_id": "WIRE-DELTA-A7D5E126515261B5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "CADF",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A7D5E126515261B5-KNOWN-003",
+      "delta_id": "WIRE-DELTA-A7D5E126515261B5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "CAFX",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A7D5E126515261B5-KNOWN-004",
+      "delta_id": "WIRE-DELTA-A7D5E126515261B5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "CCC",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A7D5E126515261B5-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-A7D5E126515261B5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "BTOB",
+          "CADF",
+          "CAFX",
+          "CCC"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-A7D5E126515261B5-UNKNOWN",
+      "delta_id": "WIRE-DELTA-A7D5E126515261B5",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AA1F09AE9F848FA5-KNOWN-001",
+      "delta_id": "WIRE-DELTA-AA1F09AE9F848FA5",
+      "schema_identity": "#/components/schemas/cash_dividend/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "interest",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AA1F09AE9F848FA5-KNOWN-002",
+      "delta_id": "WIRE-DELTA-AA1F09AE9F848FA5",
+      "schema_identity": "#/components/schemas/cash_dividend/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "return_of_capital",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AA1F09AE9F848FA5-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-AA1F09AE9F848FA5",
+      "schema_identity": "#/components/schemas/cash_dividend/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "interest",
+          "return_of_capital"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AA1F09AE9F848FA5-UNKNOWN",
+      "delta_id": "WIRE-DELTA-AA1F09AE9F848FA5",
+      "schema_identity": "#/components/schemas/cash_dividend/properties/sub_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AEAD6F5858B51F38-KNOWN-001",
+      "delta_id": "WIRE-DELTA-AEAD6F5858B51F38",
+      "schema_identity": "inline:StockMetaConditions:39512ac0cb22",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "A",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AEAD6F5858B51F38-KNOWN-002",
+      "delta_id": "WIRE-DELTA-AEAD6F5858B51F38",
+      "schema_identity": "inline:StockMetaConditions:39512ac0cb22",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "B",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AEAD6F5858B51F38-KNOWN-003",
+      "delta_id": "WIRE-DELTA-AEAD6F5858B51F38",
+      "schema_identity": "inline:StockMetaConditions:39512ac0cb22",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "C",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AEAD6F5858B51F38-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-AEAD6F5858B51F38",
+      "schema_identity": "inline:StockMetaConditions:39512ac0cb22",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "A",
+          "B",
+          "C"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-AEAD6F5858B51F38-UNKNOWN",
+      "delta_id": "WIRE-DELTA-AEAD6F5858B51F38",
+      "schema_identity": "inline:StockMetaConditions:39512ac0cb22",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C125E3055A1963C4-KNOWN-001",
+      "delta_id": "WIRE-DELTA-C125E3055A1963C4",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "stock_merger_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C125E3055A1963C4-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-C125E3055A1963C4",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "stock_merger_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C125E3055A1963C4-UNKNOWN",
+      "delta_id": "WIRE-DELTA-C125E3055A1963C4",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C1B543D0B484E657-ABSENT",
+      "delta_id": "WIRE-DELTA-C1B543D0B484E657",
+      "schema_identity": "#/components/schemas/OrderLeg/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-absent",
+      "input": {
+        "state": "property-absent"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C1B543D0B484E657-EMPTY",
+      "delta_id": "WIRE-DELTA-C1B543D0B484E657",
+      "schema_identity": "#/components/schemas/OrderLeg/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-empty",
+      "input": [],
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C1B543D0B484E657-NULL",
+      "delta_id": "WIRE-DELTA-C1B543D0B484E657",
+      "schema_identity": "#/components/schemas/OrderLeg/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-null",
+      "input": null,
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C1B543D0B484E657-POPULATED",
+      "delta_id": "WIRE-DELTA-C1B543D0B484E657",
+      "schema_identity": "#/components/schemas/OrderLeg/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-populated",
+      "input": [
+        {
+          "sentinel": "value"
+        }
+      ],
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C1B543D0B484E657-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-C1B543D0B484E657",
+      "schema_identity": "#/components/schemas/OrderLeg/properties/legs",
+      "family": "nullable-collection-collapse",
+      "case_kind": "nullable-collection-roundtrip",
+      "input": {
+        "states": [
+          "absent",
+          "null",
+          "empty",
+          "populated"
+        ]
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-001",
+      "delta_id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "fill",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-002",
+      "delta_id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "partial_fill",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-003",
+      "delta_id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "trade_correct",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-004",
+      "delta_id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "trade_bust",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C52AFFFFC0F4DE39-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "fill",
+          "partial_fill",
+          "trade_correct",
+          "trade_bust"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C52AFFFFC0F4DE39-UNKNOWN",
+      "delta_id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C9EB983B76C61C9D-KNOWN-001",
+      "delta_id": "WIRE-DELTA-C9EB983B76C61C9D",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "true",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C9EB983B76C61C9D-KNOWN-002",
+      "delta_id": "WIRE-DELTA-C9EB983B76C61C9D",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "false",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C9EB983B76C61C9D-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-C9EB983B76C61C9D",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "true",
+          "false"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-C9EB983B76C61C9D-UNKNOWN",
+      "delta_id": "WIRE-DELTA-C9EB983B76C61C9D",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/foreign",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CED00690A1802AF2-KNOWN-001",
+      "delta_id": "WIRE-DELTA-CED00690A1802AF2",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/algorithm",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "DMA",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CED00690A1802AF2-KNOWN-002",
+      "delta_id": "WIRE-DELTA-CED00690A1802AF2",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/algorithm",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "TWAP",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CED00690A1802AF2-KNOWN-003",
+      "delta_id": "WIRE-DELTA-CED00690A1802AF2",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/algorithm",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "VWAP",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CED00690A1802AF2-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-CED00690A1802AF2",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/algorithm",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "DMA",
+          "TWAP",
+          "VWAP"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CED00690A1802AF2-UNKNOWN",
+      "delta_id": "WIRE-DELTA-CED00690A1802AF2",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/algorithm",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CF5633C22C606927-KNOWN-001",
+      "delta_id": "WIRE-DELTA-CF5633C22C606927",
+      "schema_identity": "inline:getAccountPortfolioHistory:0ec711c8b68b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "no_reset",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CF5633C22C606927-KNOWN-002",
+      "delta_id": "WIRE-DELTA-CF5633C22C606927",
+      "schema_identity": "inline:getAccountPortfolioHistory:0ec711c8b68b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "per_day",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CF5633C22C606927-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-CF5633C22C606927",
+      "schema_identity": "inline:getAccountPortfolioHistory:0ec711c8b68b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "no_reset",
+          "per_day"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-CF5633C22C606927-UNKNOWN",
+      "delta_id": "WIRE-DELTA-CF5633C22C606927",
+      "schema_identity": "inline:getAccountPortfolioHistory:0ec711c8b68b",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-D12EA41ACEAE0623-KNOWN-001",
+      "delta_id": "WIRE-DELTA-D12EA41ACEAE0623",
+      "schema_identity": "#/components/schemas/partial_call/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "original",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-D12EA41ACEAE0623-KNOWN-002",
+      "delta_id": "WIRE-DELTA-D12EA41ACEAE0623",
+      "schema_identity": "#/components/schemas/partial_call/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "supplemental",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-D12EA41ACEAE0623-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-D12EA41ACEAE0623",
+      "schema_identity": "#/components/schemas/partial_call/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "original",
+          "supplemental"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-D12EA41ACEAE0623-UNKNOWN",
+      "delta_id": "WIRE-DELTA-D12EA41ACEAE0623",
+      "schema_identity": "#/components/schemas/partial_call/properties/lottery_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-E6B851E619E7C54B-KNOWN-001",
+      "delta_id": "WIRE-DELTA-E6B851E619E7C54B",
+      "schema_identity": "#/components/schemas/NonTradeActivities/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "executed",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-E6B851E619E7C54B-KNOWN-002",
+      "delta_id": "WIRE-DELTA-E6B851E619E7C54B",
+      "schema_identity": "#/components/schemas/NonTradeActivities/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "correct",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-E6B851E619E7C54B-KNOWN-003",
+      "delta_id": "WIRE-DELTA-E6B851E619E7C54B",
+      "schema_identity": "#/components/schemas/NonTradeActivities/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "canceled",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-E6B851E619E7C54B-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-E6B851E619E7C54B",
+      "schema_identity": "#/components/schemas/NonTradeActivities/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "executed",
+          "correct",
+          "canceled"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-E6B851E619E7C54B-UNKNOWN",
+      "delta_id": "WIRE-DELTA-E6B851E619E7C54B",
+      "schema_identity": "#/components/schemas/NonTradeActivities/properties/status",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-F56B24AC7BBEEC3E-KNOWN-001",
+      "delta_id": "WIRE-DELTA-F56B24AC7BBEEC3E",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_and_cash_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "stock_and_cash_merger_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-F56B24AC7BBEEC3E-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-F56B24AC7BBEEC3E",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_and_cash_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "stock_and_cash_merger_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-F56B24AC7BBEEC3E-UNKNOWN",
+      "delta_id": "WIRE-DELTA-F56B24AC7BBEEC3E",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_and_cash_merger/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-F59AB62A7E4976AE-KNOWN-001",
+      "delta_id": "WIRE-DELTA-F59AB62A7E4976AE",
+      "schema_identity": "#/components/schemas/corporate_action_event_redemption/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "redemption_corporateaction_event",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-F59AB62A7E4976AE-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-F59AB62A7E4976AE",
+      "schema_identity": "#/components/schemas/corporate_action_event_redemption/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "redemption_corporateaction_event"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-F59AB62A7E4976AE-UNKNOWN",
+      "delta_id": "WIRE-DELTA-F59AB62A7E4976AE",
+      "schema_identity": "#/components/schemas/corporate_action_event_redemption/allOf/1/properties/event_type",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-FB2B49A038CC8595-KNOWN-001",
+      "delta_id": "WIRE-DELTA-FB2B49A038CC8595",
+      "schema_identity": "inline:OptionMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "trade",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-FB2B49A038CC8595-KNOWN-002",
+      "delta_id": "WIRE-DELTA-FB2B49A038CC8595",
+      "schema_identity": "inline:OptionMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "known-enum-value",
+      "input": "quote",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-FB2B49A038CC8595-ROUNDTRIP",
+      "delta_id": "WIRE-DELTA-FB2B49A038CC8595",
+      "schema_identity": "inline:OptionMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "enum-round-trip",
+      "input": {
+        "known_values": [
+          "trade",
+          "quote"
+        ],
+        "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__"
+      },
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    },
+    {
+      "id": "WIRE-SEM-FB2B49A038CC8595-UNKNOWN",
+      "delta_id": "WIRE-DELTA-FB2B49A038CC8595",
+      "schema_identity": "inline:OptionMetaConditions:3297ab8c290e",
+      "family": "unconstrained-primitive-enum",
+      "case_kind": "unknown-enum-sentinel",
+      "input": "__alpaca_wire_unknown_enum_sentinel__",
+      "expected": "verify generated runtime decode, encode, and round-trip behavior",
+      "failure_action": "fail wire qualification and review generated model or template policy"
+    }
+  ],
+  "closure_policy": [
+    "Every requirement must have an executed passing wire case.",
+    "Missing cases fail wire qualification and are never implicitly accepted.",
+    "Any runtime failure requires review of the generated model or template policy."
+  ]
+}

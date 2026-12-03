@@ -1,5 +1,14 @@
-# Collapse large canonical OpenAPI inputs, generated policy, and generated internal clients in GitHub diffs.
+# Preserve LF line endings across generated clients, conformance schemas/registries, and verification manifests so byte-digest checks pass on Windows checkouts.
+cmd/alpaca-generated-conformance/** text eol=lf
+internal/generated/** text eol=lf
+tools/generated-sdk/** text eol=lf
+
+# Collapse large canonical OpenAPI inputs, generated policy, generated internal clients, and generated manifests in GitHub diffs.
 tools/generated-sdk/specs/*.openapi.json linguist-generated=true
 tools/generated-sdk/specs/feature-allowlist.json linguist-generated=true
 internal/generated/** linguist-generated=true
 tools/generated-sdk/evidence/generated-source-manifest.json linguist-generated=true
+tools/generated-sdk/inventory/*.json linguist-generated=true
+cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json linguist-generated=true
+tools/generated-sdk/evidence/wire/case-manifest.json linguist-generated=true
+tools/generated-sdk/evidence/wire/delta-observations.json linguist-generated=true
