@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"cloud.google.com/go/civil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -408,5 +409,273 @@ func TestHistoricalPaginationMalformedMetadataAndMidPageFailure(t *testing.T) {
 		for _, response := range transport.responses {
 			assertClosedAfterDrain(t, response)
 		}
+	})
+}
+
+func TestOptionPaginationRejectsRepeatedTokens(t *testing.T) {
+	t.Run("option trades", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"trades":{"AAPL271217C00150000":[{}]},"next_page_token":"repeat"}`,
+				`{"trades":{"AAPL271217C00150000":[{}]},"next_page_token":"repeat"}`,
+			},
+		}
+		_, err := newScriptedClient(t, transport, -1).GetOptionTrades(
+			"AAPL271217C00150000",
+			GetOptionTradesRequest{},
+		)
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("option snapshots", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"snapshots":{"AAPL271217C00150000":{}},"next_page_token":"repeat"}`,
+				`{"snapshots":{"AAPL271217C00150000":{}},"next_page_token":"repeat"}`,
+			},
+		}
+		_, err := newScriptedClient(t, transport, -1).GetOptionSnapshots(
+			[]string{"AAPL271217C00150000"},
+			GetOptionSnapshotRequest{},
+		)
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
+
+func TestOptionPaginationEmptyTokenAdvancesOnceAndRejectsRepeat(t *testing.T) {
+	t.Run("advances once on single empty token", func(t *testing.T) {
+		var observedQueries []string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(`{"snapshots":{"AAPL271217C00150000":{}},"next_page_token":""}`)(nil, request)
+			}
+			return mockResp(`{"snapshots":{}}`)(nil, request)
+		}
+
+		snapshots, err := client.GetOptionChain("AAPL", GetOptionChainRequest{PageLimit: 1})
+		require.NoError(t, err)
+		require.Len(t, snapshots, 1)
+		assert.Equal(t, []string{
+			"limit=1",
+			"limit=1&page_token=",
+		}, observedQueries)
+	})
+
+	t.Run("rejects repeated empty token", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"bars":{"AAPL271217C00150000":[{}]},"next_page_token":""}`,
+				`{"bars":{"AAPL271217C00150000":[{}]},"next_page_token":""}`,
+			},
+		}
+		_, err := newScriptedClient(t, transport, -1).GetMultiOptionBars(
+			[]string{"AAPL271217C00150000"},
+			GetOptionBarsRequest{},
+		)
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
+
+func TestOptionPaginationHandlesEmptyIntermediateOversizedAndDuplicateSnapshots(t *testing.T) {
+	t.Run("option bars advances past empty page and retains oversized terminal page", func(t *testing.T) {
+		var observedQueries []string
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"bars":{},"next_page_token":"next"}`,
+				`{"bars":{"AAPL271217C00150000":[{"c":1},{"c":2},{"c":3}]},"next_page_token":"next"}`,
+			},
+		}
+		client := NewClient(ClientOpts{
+			BaseURL:    "https://compat.invalid",
+			RetryLimit: -1,
+			RetryDelay: time.Nanosecond,
+			HTTPClient: &http.Client{
+				Transport: roundTripperFunc(func(request *http.Request) (*http.Response, error) {
+					observedQueries = append(observedQueries, request.URL.RawQuery)
+					return transport.RoundTrip(request)
+				}),
+			},
+		})
+
+		bars, err := client.GetOptionBars(
+			"AAPL271217C00150000",
+			GetOptionBarsRequest{PageLimit: 2, TotalLimit: 2},
+		)
+		require.NoError(t, err)
+		require.Len(t, bars, 3)
+		assert.Equal(t, []string{
+			"limit=2&symbols=AAPL271217C00150000&timeframe=1Day",
+			"limit=2&page_token=next&symbols=AAPL271217C00150000&timeframe=1Day",
+		}, observedQueries)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("option snapshots counts duplicate keys across pages and shrinks final limit", func(t *testing.T) {
+		var observedQueries []string
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"snapshots":{"AAPL271217C00150000":{"impliedVolatility":0.25},` +
+					`"AAPL271217P00150000":{"impliedVolatility":0.30}},"next_page_token":"p2"}`,
+				`{"snapshots":{"AAPL271217C00150000":{"impliedVolatility":0.35}},"next_page_token":"p2"}`,
+			},
+		}
+		client := NewClient(ClientOpts{
+			BaseURL:    "https://compat.invalid",
+			RetryLimit: -1,
+			RetryDelay: time.Nanosecond,
+			HTTPClient: &http.Client{
+				Transport: roundTripperFunc(func(request *http.Request) (*http.Response, error) {
+					observedQueries = append(observedQueries, request.URL.RawQuery)
+					return transport.RoundTrip(request)
+				}),
+			},
+		})
+
+		snapshots, err := client.GetOptionSnapshots(
+			[]string{"AAPL271217C00150000", "AAPL271217P00150000"},
+			GetOptionSnapshotRequest{PageLimit: 2, TotalLimit: 3},
+		)
+		require.NoError(t, err)
+		require.Len(t, snapshots, 2)
+		assert.Equal(t, 0.35, snapshots["AAPL271217C00150000"].ImpliedVolatility)
+		assert.Equal(t, []string{
+			"limit=2&symbols=AAPL271217C00150000%2CAAPL271217P00150000",
+			"limit=1&page_token=p2&symbols=AAPL271217C00150000%2CAAPL271217P00150000",
+		}, observedQueries)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
+
+func TestOptionChainQueryEncodingAndMidPageCleanup(t *testing.T) {
+	t.Run("option chain encodes all filter parameters and advances pages", func(t *testing.T) {
+		var observedPaths, observedQueries []string
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"snapshots":{"AAPL271217C00150000":{"impliedVolatility":0.25}},"next_page_token":"oc-p2"}`,
+				`{"snapshots":{"AAPL271217C00160000":{"impliedVolatility":0.28}},"next_page_token":null}`,
+			},
+		}
+		client := NewClient(ClientOpts{
+			BaseURL:    "https://compat.invalid",
+			RetryLimit: -1,
+			RetryDelay: time.Nanosecond,
+			HTTPClient: &http.Client{
+				Transport: roundTripperFunc(func(request *http.Request) (*http.Response, error) {
+					observedPaths = append(observedPaths, request.URL.Path)
+					observedQueries = append(observedQueries, request.URL.RawQuery)
+					return transport.RoundTrip(request)
+				}),
+			},
+		})
+
+		snapshots, err := client.GetOptionChain("AAPL", GetOptionChainRequest{
+			Feed:              OPRA,
+			PageLimit:         1,
+			Type:              Call,
+			StrikePriceGte:    150.5,
+			StrikePriceLte:    200.25,
+			ExpirationDate:    civil.Date{Year: 2027, Month: time.December, Day: 17},
+			ExpirationDateGte: civil.Date{Year: 2027, Month: time.January, Day: 1},
+			ExpirationDateLte: civil.Date{Year: 2027, Month: time.December, Day: 31},
+			RootSymbol:        "AAPL1",
+		})
+		require.NoError(t, err)
+		require.Len(t, snapshots, 2)
+		assert.Equal(t, []string{
+			"/v1beta1/options/snapshots/AAPL",
+			"/v1beta1/options/snapshots/AAPL",
+		}, observedPaths)
+		assert.Equal(t, []string{
+			"expiration_date=2027-12-17&expiration_date_gte=2027-01-01&expiration_date_lte=2027-12-31" +
+				"&feed=opra&limit=1&root_symbol=AAPL1&strike_price_gte=150.5&strike_price_lte=200.25&type=call",
+			"expiration_date=2027-12-17&expiration_date_gte=2027-01-01&expiration_date_lte=2027-12-31" +
+				"&feed=opra&limit=1&page_token=oc-p2&root_symbol=AAPL1&strike_price_gte=150.5&strike_price_lte=200.25&type=call",
+		}, observedQueries)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("option snapshot nil when symbol absent and mid-page failure closes bodies", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK, http.StatusUnprocessableEntity},
+			bodies: []string{
+				`{"snapshots":{}}`,
+				`{"snapshots":{"AAPL271217C00150000":{}},"next_page_token":"p2"}`,
+				`{"code":42210000,"message":"second page rejected"}`,
+			},
+		}
+		client := newScriptedClient(t, transport, -1)
+
+		missing, err := client.GetOptionSnapshot("AAPL271217C00150000", GetOptionSnapshotRequest{})
+		require.NoError(t, err)
+		assert.Nil(t, missing)
+
+		got, err := client.GetOptionChain("AAPL", GetOptionChainRequest{PageLimit: 1})
+		require.Error(t, err)
+		assert.Nil(t, got)
+		require.Len(t, transport.responses, 3)
+		assert.True(t, transport.closedBeforeCall[2])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("option trades rejects malformed next_page_token and closes body", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK},
+			bodies:   []string{`{"trades":{"AAPL271217C00150000":[{}]},"next_page_token":7}`},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetOptionMultiTrades(
+			[]string{"AAPL271217C00150000"},
+			GetOptionTradesRequest{},
+		)
+		require.Error(t, err)
+		assert.Nil(t, got)
+		require.Len(t, transport.responses, 1)
+		assertClosedAfterDrain(t, transport.responses[0])
 	})
 }

@@ -1,15 +1,10 @@
 package marketdata
 
 import (
-	"fmt"
-	"net/url"
-	"strconv"
 	"time"
 
 	"cloud.google.com/go/civil"
 )
-
-const optionPrefix = "v1beta1/options"
 
 // GetOptionTradesRequest contains optional parameters for getting option trades.
 type GetOptionTradesRequest struct {
@@ -37,40 +32,7 @@ func (c *Client) GetOptionTrades(symbol string, req GetOptionTradesRequest) ([]O
 
 // GetOptionMultiTrades returns option trades for the given symbols.
 func (c *Client) GetOptionMultiTrades(symbols []string, req GetOptionTradesRequest) (map[string][]OptionTrade, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/trades", c.opts.BaseURL, optionPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Symbols: symbols,
-		Start:   req.Start,
-		End:     req.End,
-		Sort:    req.Sort,
-	})
-
-	trades := make(map[string][]OptionTrade, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var tradeResp multiOptionTradeResponse
-		if err = c.getAndUnmarshal(u, &tradeResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, t := range tradeResp.Trades {
-			trades[symbol] = append(trades[symbol], t...)
-			received += len(t)
-		}
-		if tradeResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *tradeResp.NextPageToken)
-	}
-	return trades, nil
+	return c.getOptionMultiTradesGenerated(symbols, req)
 }
 
 // GetOptionBarsRequest contains optional parameters for getting bars
@@ -101,46 +63,7 @@ func (c *Client) GetOptionBars(symbol string, req GetOptionBarsRequest) ([]Optio
 
 // GetMultiOptionBars returns bars for the given symbols.
 func (c *Client) GetMultiOptionBars(symbols []string, req GetOptionBarsRequest) (map[string][]OptionBar, error) {
-	bars := make(map[string][]OptionBar, len(symbols))
-
-	u, err := url.Parse(fmt.Sprintf("%s/%s/bars", c.opts.BaseURL, optionPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Symbols: symbols,
-		Start:   req.Start,
-		End:     req.End,
-		Sort:    req.Sort,
-	})
-	timeframe := OneDay
-	if req.TimeFrame.N != 0 {
-		timeframe = req.TimeFrame
-	}
-	q.Set("timeframe", timeframe.String())
-
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var barResp multiOptionBarResponse
-		if err = c.getAndUnmarshal(u, &barResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, b := range barResp.Bars {
-			bars[symbol] = append(bars[symbol], b...)
-			received += len(b)
-		}
-		if barResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *barResp.NextPageToken)
-	}
-	return bars, nil
+	return c.getMultiOptionBarsGenerated(symbols, req)
 }
 
 type GetLatestOptionTradeRequest struct {
@@ -216,38 +139,7 @@ func (c *Client) GetOptionSnapshot(symbol string, req GetOptionSnapshotRequest) 
 
 // GetOptionSnapshots returns the snapshots for multiple symbols
 func (c *Client) GetOptionSnapshots(symbols []string, req GetOptionSnapshotRequest) (map[string]OptionSnapshot, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/snapshots", c.opts.BaseURL, optionPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Symbols: symbols,
-		Feed:    req.Feed,
-	})
-
-	snapshots := make(map[string]OptionSnapshot, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var snapshotsResp optionSnapshotsResponse
-		if err := c.getAndUnmarshal(u, &snapshotsResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, s := range snapshotsResp.Snapshots {
-			snapshots[symbol] = s
-			received++
-		}
-		if snapshotsResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *snapshotsResp.NextPageToken)
-	}
-	return snapshots, nil
+	return c.getOptionSnapshotsGenerated(symbols, req)
 }
 
 type GetOptionChainRequest struct {
@@ -276,57 +168,7 @@ type GetOptionChainRequest struct {
 
 // GetOptionChain returns the snapshot chain for an underlying symbol (e.g. AAPL)
 func (c *Client) GetOptionChain(underlyingSymbol string, req GetOptionChainRequest) (map[string]OptionSnapshot, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/snapshots/%s", c.opts.BaseURL, optionPrefix, underlyingSymbol))
-	if err != nil {
-		return nil, err
-	}
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Feed: req.Feed,
-	})
-	if req.Type != "" {
-		q.Set("type", req.Type)
-	}
-	if req.StrikePriceGte != 0 {
-		q.Set("strike_price_gte", strconv.FormatFloat(req.StrikePriceGte, 'f', -1, 64))
-	}
-	if req.StrikePriceLte != 0 {
-		q.Set("strike_price_lte", strconv.FormatFloat(req.StrikePriceLte, 'f', -1, 64))
-	}
-	if !req.ExpirationDate.IsZero() {
-		q.Set("expiration_date", req.ExpirationDate.String())
-	}
-	if !req.ExpirationDateLte.IsZero() {
-		q.Set("expiration_date_lte", req.ExpirationDateLte.String())
-	}
-	if !req.ExpirationDateGte.IsZero() {
-		q.Set("expiration_date_gte", req.ExpirationDateGte.String())
-	}
-	if req.RootSymbol != "" {
-		q.Set("root_symbol", req.RootSymbol)
-	}
-
-	snapshots := make(map[string]OptionSnapshot)
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var snapshotsResp optionSnapshotsResponse
-		if err := c.getAndUnmarshal(u, &snapshotsResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, s := range snapshotsResp.Snapshots {
-			snapshots[symbol] = s
-			received++
-		}
-		if snapshotsResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *snapshotsResp.NextPageToken)
-	}
-	return snapshots, nil
+	return c.getOptionChainGenerated(underlyingSymbol, req)
 }
 
 // GetOptionTrades returns the option trades for the given symbol.
