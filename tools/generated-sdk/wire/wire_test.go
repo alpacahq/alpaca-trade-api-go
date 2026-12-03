@@ -210,3 +210,75 @@ func TestInputsExist(t *testing.T) {
 		}
 	}
 }
+
+func TestPlaceOrderDeltaRejectsChangedMissingAndExtraFields(t *testing.T) {
+	expected := []byte(
+		`{"symbol":"AAPL","qty":"2.5","extended_hours":false,` +
+			`"client_order_id":"","legs":null,"position_intent":"buy_to_open"}`,
+	)
+	allowed := []byte(
+		`{"symbol":"AAPL","qty":"2.5","extended_hours":false,` +
+			`"client_order_id":"","position_intent":"buy_to_open"}`,
+	)
+	delta, err := compareJSONBodies(expected, allowed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := validatePlaceOrderDelta("POPULATED", delta); err != nil {
+		t.Fatalf("allowed place-order delta failed: %v", err)
+	}
+
+	for name, generated := range map[string][]byte{
+		"changed-qty": []byte(
+			`{"symbol":"AAPL","qty":"9.9","extended_hours":false,` +
+				`"client_order_id":"","position_intent":"buy_to_open"}`,
+		),
+		"changed-extended-hours": []byte(
+			`{"symbol":"AAPL","qty":"2.5","extended_hours":true,` +
+				`"client_order_id":"","position_intent":"buy_to_open"}`,
+		),
+		"missing-position-intent": []byte(
+			`{"symbol":"AAPL","qty":"2.5","extended_hours":false,"client_order_id":""}`,
+		),
+		"unexpected-extra-field": []byte(
+			`{"symbol":"AAPL","qty":"2.5","extended_hours":false,` +
+				`"client_order_id":"","position_intent":"buy_to_open","extra":1}`,
+		),
+	} {
+		t.Run(name, func(t *testing.T) {
+			badDelta, err := compareJSONBodies(expected, generated)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := validatePlaceOrderDelta("POPULATED", badDelta); err == nil {
+				t.Fatalf("expected place-order delta error for %s, got nil", name)
+			}
+		})
+	}
+}
+
+func TestVerifyMappingSchemaCompletenessRejectsIncompleteMappings(t *testing.T) {
+	complete := mappingFile{
+		Schemas: []schemaMapping{{API: "trading", Identity: "#/components/schemas/Order", Complete: true}},
+		Counts:  mappingCounts{ReachableSchemas: 1, CompleteSchemas: 1, IncompleteSchemas: 0},
+	}
+	if err := verifyMappingSchemaCompleteness(complete); err != nil {
+		t.Fatalf("complete mapping rejected: %v", err)
+	}
+
+	incompleteSchema := mappingFile{
+		Schemas: []schemaMapping{{API: "trading", Identity: "#/components/schemas/Order", Complete: false}},
+		Counts:  mappingCounts{ReachableSchemas: 1, CompleteSchemas: 0, IncompleteSchemas: 1},
+	}
+	if err := verifyMappingSchemaCompleteness(incompleteSchema); err == nil {
+		t.Fatal("incomplete schema mapping was accepted")
+	}
+
+	inconsistentCount := mappingFile{
+		Schemas: []schemaMapping{{API: "trading", Identity: "#/components/schemas/Order", Complete: true}},
+		Counts:  mappingCounts{ReachableSchemas: 1, CompleteSchemas: 1, IncompleteSchemas: 1},
+	}
+	if err := verifyMappingSchemaCompleteness(inconsistentCount); err == nil {
+		t.Fatal("non-zero incomplete_schemas count was accepted")
+	}
+}

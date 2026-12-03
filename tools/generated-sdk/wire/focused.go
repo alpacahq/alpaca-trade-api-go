@@ -414,6 +414,9 @@ func (r *runner) placeOrderBodies() error {
 		if err != nil {
 			return err
 		}
+		if err := validatePlaceOrderDelta(fixture.id, delta); err != nil {
+			return err
+		}
 		r.cases = append(r.cases, CaseRecord{
 			ID:   "WIRE-PLACEORDER-" + fixture.id,
 			Kind: "request-body-qualification", Behavior: "place-order-" + strings.ToLower(fixture.id),
@@ -519,6 +522,28 @@ func compareJSONBodies(before, after []byte) (map[string]interface{}, error) {
 		})
 	}
 	return map[string]interface{}{"counts": counts, "keys": rows}, nil
+}
+
+func validatePlaceOrderDelta(id string, delta map[string]interface{}) error {
+	counts, ok := delta["counts"].(map[string]int)
+	if !ok {
+		return fmt.Errorf("place-order %s missing key delta counts", id)
+	}
+	for kind, count := range counts {
+		if count == 0 {
+			continue
+		}
+		switch kind {
+		case "equal-non-null", "equal-null", "equal-empty-string",
+			"equal-false", "equal-empty-array", "omitted-legacy-null":
+		default:
+			return fmt.Errorf(
+				"place-order %s has %d %s field(s); only equal values and reviewed null omissions are allowed",
+				id, count, kind,
+			)
+		}
+	}
+	return nil
 }
 
 func (r *runner) focusedResponses() error {

@@ -580,6 +580,34 @@ func verifyMappingInputs(repo string, mapping mappingFile, specifications map[st
 	if !reflect.DeepEqual(sse, wantSSE) {
 		return fmt.Errorf("pinned specification SSE set is %v, want %v", sse, wantSSE)
 	}
+	return verifyMappingSchemaCompleteness(mapping)
+}
+
+func verifyMappingSchemaCompleteness(mapping mappingFile) error {
+	var incomplete []string
+	for _, schema := range mapping.Schemas {
+		if !schema.Complete {
+			incomplete = append(incomplete, schema.API+"."+schema.Identity)
+		}
+	}
+	if mapping.Counts.IncompleteSchemas != 0 || len(incomplete) != 0 {
+		sort.Strings(incomplete)
+		return fmt.Errorf(
+			"mapping contains incomplete schema representations: count=%d schemas=%v",
+			mapping.Counts.IncompleteSchemas,
+			incomplete,
+		)
+	}
+	if mapping.Counts.CompleteSchemas != len(mapping.Schemas) ||
+		mapping.Counts.ReachableSchemas != len(mapping.Schemas) {
+		return fmt.Errorf(
+			"mapping schema counts inconsistent: reachable=%d complete=%d incomplete=%d total=%d",
+			mapping.Counts.ReachableSchemas,
+			mapping.Counts.CompleteSchemas,
+			mapping.Counts.IncompleteSchemas,
+			len(mapping.Schemas),
+		)
+	}
 	return nil
 }
 

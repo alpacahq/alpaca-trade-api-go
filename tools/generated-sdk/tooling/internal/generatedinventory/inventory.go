@@ -1123,7 +1123,34 @@ func mapSpecifications(generated GeneratedInventory, inventories map[string]*spe
 	if result.Counts.Operations != expectedOperations || result.Counts.Operations != generated.Counts.Operations {
 		return SpecMapping{}, fmt.Errorf("operation completeness is %d spec mapped versus %d generated", result.Counts.Operations, generated.Counts.Operations)
 	}
+	if err := verifyCompleteSchemas(result); err != nil {
+		return SpecMapping{}, err
+	}
 	return result, nil
+}
+
+func verifyCompleteSchemas(mapping SpecMapping) error {
+	var incomplete []string
+	for _, schema := range mapping.Schemas {
+		if !schema.Complete {
+			incomplete = append(incomplete, schema.API+":"+schema.Identity)
+		}
+	}
+	if mapping.Counts.IncompleteSchemas != len(incomplete) {
+		return fmt.Errorf(
+			"incomplete schema count is %d, want %d",
+			mapping.Counts.IncompleteSchemas,
+			len(incomplete),
+		)
+	}
+	if len(incomplete) != 0 {
+		return fmt.Errorf(
+			"spec mapping has %d incomplete schema representation(s): %s",
+			len(incomplete),
+			strings.Join(incomplete, ", "),
+		)
+	}
+	return nil
 }
 
 func mapOperation(api string, operation spec.Operation, generated GeneratedOperation, inventory *spec.Inventory) (OperationMapping, error) {

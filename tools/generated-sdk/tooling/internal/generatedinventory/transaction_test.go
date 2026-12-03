@@ -259,3 +259,21 @@ func TestInventoryProcessLockBlocksConcurrentPublishAndCheckWithoutDirtyingClean
 		t.Fatalf("concurrent check error = %v, want %v", err, errLiveInventoryTransaction)
 	}
 }
+
+func TestVerifyCompleteSchemasRejectsIncompleteMappings(t *testing.T) {
+	valid := SpecMapping{
+		Schemas: []SchemaMapping{{API: "trading", Identity: "#/components/schemas/Order", Complete: true}},
+		Counts:  MappingCounts{ReachableSchemas: 1, CompleteSchemas: 1, IncompleteSchemas: 0},
+	}
+	if err := verifyCompleteSchemas(valid); err != nil {
+		t.Fatalf("complete mapping rejected: %v", err)
+	}
+
+	incomplete := SpecMapping{
+		Schemas: []SchemaMapping{{API: "trading", Identity: "#/components/schemas/Order", Complete: false}},
+		Counts:  MappingCounts{ReachableSchemas: 1, CompleteSchemas: 0, IncompleteSchemas: 1},
+	}
+	if err := verifyCompleteSchemas(incomplete); err == nil || !strings.Contains(err.Error(), "incomplete schema") {
+		t.Fatalf("verifyCompleteSchemas(incomplete) = %v, want incomplete schema error", err)
+	}
+}
