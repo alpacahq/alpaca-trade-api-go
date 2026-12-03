@@ -17,8 +17,6 @@ ROOTS = (
     Path("internal/generated/marketdata"),
 )
 FILES = (
-    Path("go.mod"),
-    Path("go.sum"),
     Path("cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json"),
     Path("tools/generated-sdk/inventory/spec-to-generated.json"),
     Path("tools/generated-sdk/specs/provenance.json"),
@@ -108,7 +106,7 @@ def main() -> int:
         print(f"updated {MANIFEST}")
         return 0
     if not path.is_file() or path.read_bytes() != expected:
-        print(f"{MANIFEST} is stale")
+        print(f"{MANIFEST} is stale; run 'make generated-sdk-source-manifest-update'")
         return 1
     print(f"{MANIFEST} is current")
     return 0

@@ -97,18 +97,8 @@
     },
     {
       "path": "cmd/alpaca-generated-conformance/main.go",
-      "sha256": "43fb9d35a2ff172ef8aee56f6a6ad8687de11644346bf01338d1cb13338bbd32",
-      "size": 354
-    },
-    {
-      "path": "go.mod",
-      "sha256": "ab7a59b63c19b43765d1893975cb6f094d7ac6b08c4183f05152c5bc10f3b301",
-      "size": 499
-    },
-    {
-      "path": "go.sum",
-      "sha256": "64b5d357b963c3ba216c1abc435990d6787fe7021daa4808e0453839dec43701",
-      "size": 1927
+      "sha256": "c53a5a1cfd18e82c3e6fb692c6128facc94696a9f34af1d79883f5f637cdab93",
+      "size": 587
     },
     {
       "path": "internal/generated/marketdata/api_corporate_actions.go",
@@ -1739,5 +1729,5 @@
   "policy": "exact generated conformance command build inputs",
   "schema_version": 1,
   "status": "current",
-  "tree_sha256": "0f14714f77b7d5149dd55032b28527c34b0a7f300d1dfd141d553a31d7e6f016"
+  "tree_sha256": "77341726211d382af6591659c816edef4ec2e411e2026dbbb6bec1e135a9146c"
 }

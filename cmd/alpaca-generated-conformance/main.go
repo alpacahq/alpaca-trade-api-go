@@ -1,3 +1,6 @@
+// Command alpaca-generated-conformance is an internal loopback-only conformance
+// runner over internal/generated/trading and internal/generated/marketdata. It
+// is not a user-facing trading CLI and rejects non-loopback endpoints.
 package main
 
 import (

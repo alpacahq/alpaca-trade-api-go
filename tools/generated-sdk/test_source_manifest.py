@@ -1,5 +1,8 @@
+import contextlib
 import importlib.util
+import io
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,7 +24,16 @@ class SourceManifestTest(unittest.TestCase):
             first = source_manifest.build(root)
             second = source_manifest.build(root)
             self.assertEqual(first, second)
-            self.assertLess(first.index(b'"go.mod"'), first.index(b'"go.sum"'))
+            self.assertLess(
+                first.index(b'"cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json"'),
+                first.index(b'"internal/generated/marketdata/target.go"'),
+            )
+            self.assertLess(
+                first.index(b'"internal/generated/trading/target.go"'),
+                first.index(b'"tools/generated-sdk/inventory/spec-to-generated.json"'),
+            )
+            self.assertNotIn(b'"go.mod"', first)
+            self.assertNotIn(b'"go.sum"', first)
 
     def test_build_rejects_missing_root(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -52,6 +64,17 @@ class SourceManifestTest(unittest.TestCase):
                     source_manifest.atomic_write_bytes(target, b'{"status":"v2"}\n')
             self.assertEqual(target.read_bytes(), b'{"status":"v1"}\n')
             self.assertEqual(list(Path(temporary).glob("*.tmp")), [])
+
+    def test_stale_manifest_reports_update_command(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.create_fixture(root)
+            stdout = io.StringIO()
+            with mock.patch.object(sys, "argv", ["source_manifest.py", "--repo-root", str(root)]):
+                with contextlib.redirect_stdout(stdout):
+                    code = source_manifest.main()
+            self.assertEqual(code, 1)
+            self.assertIn("make generated-sdk-source-manifest-update", stdout.getvalue())
 
     def create_fixture(self, root: Path) -> None:
         for path in source_manifest.FILES:

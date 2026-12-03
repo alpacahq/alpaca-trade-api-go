@@ -1,4 +1,4 @@
-//nolint:funlen,gocognit,goconst,govet,lll,nestif,perfsprint // Integration plans intentionally expose literal evidence.
+//nolint:funlen,gocognit,goconst,lll,nestif,perfsprint // Integration plans intentionally expose literal evidence.
 package wire
 
 import (
@@ -1056,8 +1056,8 @@ func buildSchemaEnvelope(
 			return nil, false
 		}
 		name := strings.TrimPrefix(reference, "#/components/schemas/")
-		resolved, ok := document.Components.Schemas[name]
-		if !ok {
+		resolved, found := document.Components.Schemas[name]
+		if !found {
 			return nil, false
 		}
 		nextVisited := cloneVisited(visited)

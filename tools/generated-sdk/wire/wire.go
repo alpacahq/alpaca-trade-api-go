@@ -1,6 +1,6 @@
 // Package wire qualifies the installed generated clients without modifying them.
 //
-//nolint:cyclop,errcheck,exhaustive,funlen,gocognit,goconst,gocyclo,govet,lll,nestif,staticcheck,unconvert // Reflection is isolated to the generated-client registry.
+//nolint:cyclop,exhaustive,funlen,gocognit,goconst,gocyclo,lll,nestif,unconvert // Reflection is isolated to the generated-client registry.
 package wire
 
 import (
@@ -493,7 +493,7 @@ func loadRunner(repo string) (*runner, error) {
 		len(deltas.Entries) != deltas.EntryCount ||
 		requirements.DeltaCount != deltas.EntryCount {
 		return nil, fmt.Errorf(
-			"Wire input cardinality inconsistent: requirements=%d (header=%d, delta_count=%d) deltas=%d (header=%d)",
+			"wire input cardinality inconsistent: requirements=%d (header=%d, delta_count=%d) deltas=%d (header=%d)",
 			len(requirements.Requirements), requirements.RequirementCount, requirements.DeltaCount,
 			len(deltas.Entries), deltas.EntryCount,
 		)
@@ -790,14 +790,15 @@ func (r *runner) runModelRequirement(req requirement, d delta) (CaseRecord, erro
 		return CaseRecord{}, fmt.Errorf("round trip exact generated model: %w", err)
 	}
 	roundObserved := observeValue(roundTrip.Elem().FieldByName(leaf.GoField))
-	if req.Family == "unconstrained-primitive-enum" {
+	switch req.Family {
+	case "unconstrained-primitive-enum":
 		if !present || !jsonEquivalent(encodedRaw, expected) {
 			return CaseRecord{}, fmt.Errorf("enum wire value was not preserved: encoded=%s expected=%s", encodedRaw, expected)
 		}
 		if !reflect.DeepEqual(observed, roundObserved) {
 			return CaseRecord{}, fmt.Errorf("enum round trip changed value: before=%v after=%v", observed, roundObserved)
 		}
-	} else if req.Family == "nullable-collection-collapse" {
+	case "nullable-collection-collapse":
 		wantPresent := req.CaseKind == "nullable-collection-empty" ||
 			req.CaseKind == "nullable-collection-populated"
 		if present != wantPresent {
@@ -974,7 +975,7 @@ func requirementFixture(req requirement) (interface{}, json.RawMessage, error) {
 }
 
 func observeValue(v reflect.Value) interface{} {
-	if v.Kind() == reflect.Ptr {
+	if v.Kind() == reflect.Pointer {
 		if v.IsNil() {
 			return map[string]interface{}{"nil": true}
 		}
@@ -1028,7 +1029,7 @@ func jsonEquivalent(left, right []byte) bool {
 }
 
 func (r *runner) runInlineRequirement(req requirement, d delta) (CaseRecord, error) {
-	op, parameter, err := r.inlineOperation(d)
+	op, param, err := r.inlineOperation(d)
 	if err != nil {
 		return CaseRecord{}, err
 	}
@@ -1052,7 +1053,7 @@ func (r *runner) runInlineRequirement(req requirement, d delta) (CaseRecord, err
 	}
 	observations := make([]capture, 0, len(fixtures))
 	for _, fixture := range fixtures {
-		c, rawHeaders, _, err := executeOperation(op, parameter, fixture, responseFixture{
+		c, rawHeaders, _, err := executeOperation(op, param, fixture, responseFixture{
 			Status:      http.StatusBadRequest,
 			ContentType: "application/json",
 			Body:        []byte(`{"code":"wire_fixture"}`),
@@ -1063,7 +1064,7 @@ func (r *runner) runInlineRequirement(req requirement, d delta) (CaseRecord, err
 		if err := r.assertSpecLiteral(op, c); err != nil {
 			return CaseRecord{}, err
 		}
-		if err := assertCapturedParameter(c, rawHeaders, parameter, fixture); err != nil {
+		if err := assertCapturedParameter(c, rawHeaders, param, fixture); err != nil {
 			return CaseRecord{}, err
 		}
 		observations = append(observations, c)
@@ -1228,7 +1229,7 @@ func executeOperationInternal(
 		}
 		argumentType := setter.Type().In(0)
 		var argument reflect.Value
-		if argumentType.Kind() == reflect.Ptr {
+		if argumentType.Kind() == reflect.Pointer {
 			argument = reflect.New(argumentType.Elem())
 			if err := json.Unmarshal(bodyJSON, argument.Interface()); err != nil {
 				return c, nil, nil, err
@@ -1244,7 +1245,7 @@ func executeOperationInternal(
 	}
 	execute := request.MethodByName("Execute")
 	if !execute.IsValid() {
-		return c, nil, nil, fmt.Errorf("Execute missing on %s", request.Type())
+		return c, nil, nil, fmt.Errorf("execute method missing on %s", request.Type())
 	}
 	results := execute.Call(nil)
 	return c, transport.rawHeaders, results, nil
@@ -1324,7 +1325,7 @@ func placeholderValue(t reflect.Type) reflect.Value {
 		v := reflect.New(t).Elem()
 		v.SetUint(1)
 		return v
-	case reflect.Ptr:
+	case reflect.Pointer:
 		v := reflect.New(t.Elem())
 		v.Elem().Set(placeholderValue(t.Elem()))
 		return v
@@ -1405,7 +1406,8 @@ func findHTTPResponse(results []reflect.Value) *http.Response {
 	responseType := reflect.TypeOf((*http.Response)(nil))
 	for _, result := range results {
 		if result.Type() == responseType && !result.IsNil() {
-			return result.Interface().(*http.Response)
+			response, _ := result.Interface().(*http.Response)
+			return response
 		}
 	}
 	return nil
@@ -1415,7 +1417,8 @@ func findError(results []reflect.Value) error {
 	errorType := reflect.TypeOf((*error)(nil)).Elem()
 	for _, result := range results {
 		if result.Type().Implements(errorType) && !result.IsNil() {
-			return result.Interface().(error)
+			err, _ := result.Interface().(error)
+			return err
 		}
 	}
 	return nil

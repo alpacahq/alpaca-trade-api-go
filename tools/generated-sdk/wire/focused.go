@@ -1,4 +1,4 @@
-//nolint:cyclop,errcheck,errorlint,funlen,gocognit,goconst,gocyclo,govet,lll,perfsprint,staticcheck // Literal fixtures favor direct assertions.
+//nolint:cyclop,funlen,gocognit,goconst,gocyclo,lll,perfsprint // Literal fixtures favor direct assertions.
 package wire
 
 import (
@@ -44,8 +44,11 @@ func (r *runner) focusedModels() error {
 		return err
 	}
 	enumJSON, err := json.Marshal(enum)
-	if err != nil || enum.IsValid() || string(enumJSON) != `"__wire_named_unknown__"` {
-		return fmt.Errorf("named enum unknown policy changed: value=%q valid=%t json=%s err=%v", enum, enum.IsValid(), enumJSON, err)
+	if err != nil {
+		return fmt.Errorf("named enum unknown marshal failed: %w", err)
+	}
+	if enum.IsValid() || string(enumJSON) != `"__wire_named_unknown__"` {
+		return fmt.Errorf("named enum unknown policy changed: value=%q valid=%t json=%s", enum, enum.IsValid(), enumJSON)
 	}
 	r.addFocused("WIRE-FOCUSED-NAMED-ENUM-UNKNOWN", "named-enum", "__wire_named_unknown__", []string{"unknown retained", "IsValid false", "round trip exact"}, map[string]interface{}{"value": enum, "is_valid": enum.IsValid(), "json": string(enumJSON)})
 
@@ -104,9 +107,9 @@ func (r *runner) focusedModels() error {
 		if !bytes.Equal(value.RawJSON(), test.payload) {
 			return fmt.Errorf("%s did not retain exact raw JSON", test.id)
 		}
-		rawCopy := value.RawJSON()
-		rawCopy[0] = '['
-		if bytes.Equal(value.RawJSON(), rawCopy) {
+		innerCopy := value.RawJSON()
+		innerCopy[0] = '['
+		if bytes.Equal(value.RawJSON(), innerCopy) {
 			return fmt.Errorf("%s RawJSON exposed mutable storage", test.id)
 		}
 		encoded, err := value.MarshalJSON()
@@ -186,8 +189,11 @@ func (r *runner) focusedModels() error {
 	r.addFocused("WIRE-FOCUSED-DIRECT-UNION-NULL", "anyof-null", json.RawMessage(`null`), []string{"non-nullable direct union rejects null"}, "rejected")
 
 	var nullable trading.NullableGetAccountActivities200ResponseInner
-	if err := json.Unmarshal([]byte(`null`), &nullable); err != nil || !nullable.IsSet() || nullable.Get() != nil {
-		return fmt.Errorf("nested nullable union null state changed: set=%t value=%v err=%v", nullable.IsSet(), nullable.Get(), err)
+	if err := json.Unmarshal([]byte(`null`), &nullable); err != nil {
+		return fmt.Errorf("nested nullable union null state rejected: %w", err)
+	}
+	if !nullable.IsSet() || nullable.Get() != nil {
+		return fmt.Errorf("nested nullable union null state changed: set=%t value=%v", nullable.IsSet(), nullable.Get())
 	}
 	if err := json.Unmarshal([]byte(`{"side":"buy"}`), &nullable); err != nil || nullable.Get() == nil {
 		return fmt.Errorf("nested nullable union populated state changed: %w", err)
@@ -502,11 +508,11 @@ func compareJSONBodies(before, after []byte) (map[string]interface{}, error) {
 			classification = "equal-non-null"
 			if beforeValue == nil {
 				classification = "equal-null"
-			} else if text, ok := beforeValue.(string); ok && text == "" {
+			} else if text, textOK := beforeValue.(string); textOK && text == "" {
 				classification = "equal-empty-string"
-			} else if boolean, ok := beforeValue.(bool); ok && !boolean {
+			} else if boolean, boolOK := beforeValue.(bool); boolOK && !boolean {
 				classification = "equal-false"
-			} else if array, ok := beforeValue.([]interface{}); ok && len(array) == 0 {
+			} else if array, arrOK := beforeValue.([]interface{}); arrOK && len(array) == 0 {
 				classification = "equal-empty-array"
 			}
 		case !beforePresent && afterPresent:
@@ -567,8 +573,11 @@ func (r *runner) focusedResponses() error {
 		"API_Key": {Key: "wire-nonproduction-key"}, "API_Secret": {Key: "wire-nonproduction-secret"},
 	})
 	account, response, err := tradingClient.AccountsAPI.GetAccount(tradingCtx).Execute()
-	if err != nil || account == nil || response == nil || response.Header.Get("X-Wire-Response") != "preserved" || !closeTracker.closed.Load() {
-		return fmt.Errorf("typed success fixture failed: account=%v response=%v err=%v", account, response, err)
+	if err != nil {
+		return fmt.Errorf("typed success fixture failed: %w", err)
+	}
+	if account == nil || response == nil || response.Header.Get("X-Wire-Response") != "preserved" || !closeTracker.closed.Load() {
+		return fmt.Errorf("typed success fixture failed: account=%v response=%v", account, response)
 	}
 	replayed, err := io.ReadAll(response.Body)
 	_ = response.Body.Close()
@@ -595,8 +604,11 @@ func (r *runner) focusedResponses() error {
 	positionBody := []byte(`[{"body":{"asset_class":"us_equity","asset_id":"b0b6dd9d-8b9b-48a9-ba46-b9d54906e415","canceled_at":null,"client_order_id":"52f8574c-96d5-49b6-94c1-2570a268434e","created_at":"2022-02-04T16:53:29.53427917Z","expired_at":null,"extended_hours":false,"failed_at":null,"filled_at":null,"filled_avg_price":null,"filled_qty":"0","hwm":null,"id":"f7f25e89-939a-4587-aaf6-414a6b3c341d","legs":null,"limit_price":null,"notional":null,"order_class":"","order_type":"market","qty":"2","replaced_at":null,"replaced_by":null,"replaces":null,"side":"sell","status":"accepted","stop_price":null,"submitted_at":"2022-02-04T16:53:29.533738219Z","symbol":"AAPL","time_in_force":"day","trail_percent":null,"trail_price":null,"type":"market","updated_at":"2022-02-04T16:53:29.53427917Z"},"status":200,"symbol":"AAPL"}]`)
 	tradingTransport.fixture = responseFixture{Status: http.StatusMultiStatus, ContentType: "application/json", Body: positionBody}
 	positions, positionResponse, err := tradingClient.PositionsAPI.DeleteAllOpenPositions(tradingCtx).CancelOrders(true).Execute()
-	if err != nil || positionResponse == nil || len(positions) != 1 || positions[0].Body.Order == nil {
-		return fmt.Errorf("deleteAllOpenPositions oneOf operation proof failed: positions=%v response=%v err=%v", positions, positionResponse, err)
+	if err != nil {
+		return fmt.Errorf("deleteAllOpenPositions oneOf operation proof failed: %w", err)
+	}
+	if positionResponse == nil || len(positions) != 1 || positions[0].Body.Order == nil {
+		return fmt.Errorf("deleteAllOpenPositions oneOf operation proof failed: positions=%v response=%v", positions, positionResponse)
 	}
 	if err := assertRequestCaptureEqual(tradingCapture, tradingTransport.rawHeaders, requestCaptureExpectation{Method: http.MethodDelete, Path: "/v2/positions", RawQuery: "cancel_orders=true"}); err != nil {
 		return err
@@ -619,8 +631,11 @@ func (r *runner) focusedResponses() error {
 	activityBody := []byte(`[{"activity_type":"FILL","cum_qty":"2","id":"20220202135509981::2d7be4ff-d1f3-43e9-856a-0f5cf5c5088e","leaves_qty":"0","order_id":"b5abe576-6a8a-49f3-a353-46b72c1ccae9","order_status":"filled","price":"174.78","qty":"2","side":"buy","symbol":"AAPL","transaction_time":"2022-02-02T18:55:09.981482Z","type":"fill"}]`)
 	tradingTransport.fixture = responseFixture{Status: http.StatusOK, ContentType: "application/json", Body: activityBody}
 	activities, activityResponse, err := tradingClient.AccountActivitiesAPI.GetAccountActivitiesByActivityType(tradingCtx, trading.ACTIVITYTYPEFILTER_FILL).Execute()
-	if err != nil || activityResponse == nil || len(activities) != 1 || activities[0].TradingActivities == nil {
-		return fmt.Errorf("getAccountActivitiesByActivityType oneOf operation proof failed: activities=%v response=%v err=%v", activities, activityResponse, err)
+	if err != nil {
+		return fmt.Errorf("getAccountActivitiesByActivityType oneOf operation proof failed: %w", err)
+	}
+	if activityResponse == nil || len(activities) != 1 || activities[0].TradingActivities == nil {
+		return fmt.Errorf("getAccountActivitiesByActivityType oneOf operation proof failed: activities=%v response=%v", activities, activityResponse)
 	}
 	if err := assertRequestCaptureEqual(tradingCapture, tradingTransport.rawHeaders, requestCaptureExpectation{Method: http.MethodGet, Path: "/v2/account/activities/FILL", RawQuery: "direction=desc&page_size=100"}); err != nil {
 		return err
@@ -640,8 +655,11 @@ func (r *runner) focusedResponses() error {
 
 	tradingTransport.fixture = responseFixture{Status: http.StatusNoContent, ContentType: "application/json", Body: nil}
 	emptyResponse, err := tradingClient.OrdersAPI.DeleteOrderByOrderID(tradingCtx, "order-id").Execute()
-	if err != nil || emptyResponse == nil || emptyResponse.StatusCode != http.StatusNoContent {
-		return fmt.Errorf("no-content fixture failed: response=%v err=%v", emptyResponse, err)
+	if err != nil {
+		return fmt.Errorf("no-content fixture failed: %w", err)
+	}
+	if emptyResponse == nil || emptyResponse.StatusCode != http.StatusNoContent {
+		return fmt.Errorf("no-content fixture failed: response=%v", emptyResponse)
 	}
 	_ = emptyResponse.Body.Close()
 	r.cases = append(r.cases, CaseRecord{
@@ -694,9 +712,12 @@ func (r *runner) focusedResponses() error {
 		"apiKey": {Key: "wire-nonproduction-key"}, "apiSecret": {Key: "wire-nonproduction-secret"},
 	})
 	logo, logoResponse, err := marketClient.LogosAPI.Logos(marketCtx, "AAPL").Execute()
-	if err != nil || logoResponse == nil || !bytes.Equal([]byte(logo), marketTransport.fixture.Body) ||
+	if err != nil {
+		return fmt.Errorf("binary logo fixture failed: %w", err)
+	}
+	if logoResponse == nil || !bytes.Equal([]byte(logo), marketTransport.fixture.Body) ||
 		headerValueFold(logoResponse.Header, "X-RateLimit-Remaining") != "199" {
-		return fmt.Errorf("binary logo fixture failed: bytes=%x response=%v err=%v", []byte(logo), logoResponse, err)
+		return fmt.Errorf("binary logo fixture failed: bytes=%x response=%v", []byte(logo), logoResponse)
 	}
 	_ = logoResponse.Body.Close()
 	r.cases = append(r.cases, CaseRecord{
@@ -719,18 +740,22 @@ func (r *runner) focusedResponses() error {
 		UserName: "wire-basic-user", Password: "wire-basic-password",
 	})
 	_, basicResponse, basicErr := marketClient.LogosAPI.Logos(basicCtx, "AAPL").Execute()
-	if basicResponse == nil || basicErr == nil ||
+	if basicErr == nil {
+		return fmt.Errorf("market data BasicAuth operation coverage returned nil error: response=%v capture=%v",
+			basicResponse, marketCapture)
+	}
+	if basicResponse == nil ||
 		headerValueFold(marketTransport.rawHeaders, "Authorization") != "Basic d2lyZS1iYXNpYy11c2VyOndpcmUtYmFzaWMtcGFzc3dvcmQ=" ||
 		headerValueFold(marketTransport.rawHeaders, "APCA-API-KEY-ID") != "" ||
 		headerValueFold(marketTransport.rawHeaders, "APCA-API-SECRET-KEY") != "" {
-		return fmt.Errorf("Market Data BasicAuth operation coverage failed: response=%v error=%v capture=%v",
-			basicResponse, basicErr, marketCapture)
+		return fmt.Errorf("market data BasicAuth operation coverage failed: response=%v capture=%v err=%w",
+			basicResponse, marketCapture, basicErr)
 	}
 	_ = basicResponse.Body.Close()
 	const wantBasicErrorBody = "literal non-json error"
 	basicBody, ok := genericBody(basicErr)
 	if !ok || string(basicBody) != wantBasicErrorBody {
-		return fmt.Errorf("Market Data BasicAuth non-JSON error body lost: %q", basicBody)
+		return fmt.Errorf("market data BasicAuth non-JSON error body lost: %q", basicBody)
 	}
 	r.cases = append(r.cases, CaseRecord{
 		ID: "WIRE-TRANSPORT-MARKETDATA-BASIC-AUTH", Kind: "transport", Behavior: "basic-auth-non-json-error",
@@ -952,10 +977,10 @@ func (r *runner) runMutations() ([]mutationResult, error) {
 func (r *runner) qualifyOracleMutations() ([]mutationResult, error) {
 	type oracle struct {
 		id, detector string
-		run          func() (error, []byte)
+		run          func() ([]byte, error)
 	}
 	oracles := []oracle{
-		{"WIRE-ORACLE-REQUEST-CAPTURE", "request capture mismatch: method", func() (error, []byte) {
+		{"WIRE-ORACLE-REQUEST-CAPTURE", "request capture mismatch: method", func() ([]byte, error) {
 			mutated := capture{
 				Method: "POST", Path: "/v2/orders", RawQuery: "a=1&b=2",
 				Body: []byte(`{"qty":"1"}`), ReplayBody: []byte(`{"qty":"1"}`),
@@ -965,37 +990,37 @@ func (r *runner) qualifyOracleMutations() ([]mutationResult, error) {
 				Method: "POST", Path: "/v2/orders", RawQuery: "a=1&b=2",
 				Body: []byte(`{"qty":"1"}`), ReplayBody: []byte(`{"qty":"1"}`),
 			})
-			return err, mustJSON(map[string]interface{}{"method": mutated.Method, "path": mutated.Path})
+			return mustJSON(map[string]interface{}{"method": mutated.Method, "path": mutated.Path}), err
 		}},
-		{"WIRE-ORACLE-RESPONSE-STATUS", "response status mismatch", func() (error, []byte) {
+		{"WIRE-ORACLE-RESPONSE-STATUS", "response status mismatch", func() ([]byte, error) {
 			mutated := &http.Response{StatusCode: http.StatusCreated}
-			return assertResponseStatus(mutated, http.StatusOK), mustJSON(map[string]int{"status": mutated.StatusCode})
+			return mustJSON(map[string]int{"status": mutated.StatusCode}), assertResponseStatus(mutated, http.StatusOK)
 		}},
-		{"WIRE-ORACLE-RESPONSE-MEDIA", "response media mismatch", func() (error, []byte) {
+		{"WIRE-ORACLE-RESPONSE-MEDIA", "response media mismatch", func() ([]byte, error) {
 			mutated := &http.Response{Header: http.Header{"Content-Type": []string{"text/plain"}}}
-			return assertResponseMedia(mutated, "application/json"),
-				mustJSON(map[string]string{"content_type": mutated.Header.Get("Content-Type")})
+			return mustJSON(map[string]string{"content_type": mutated.Header.Get("Content-Type")}),
+				assertResponseMedia(mutated, "application/json")
 		}},
-		{"WIRE-ORACLE-RESPONSE-BODY", "response body mismatch", func() (error, []byte) {
+		{"WIRE-ORACLE-RESPONSE-BODY", "response body mismatch", func() ([]byte, error) {
 			mutated := []byte(`{"mutated":true}`)
-			return assertResponseBody(mutated, []byte(`{"ok":true}`)), mutated
+			return mutated, assertResponseBody(mutated, []byte(`{"ok":true}`))
 		}},
-		{"WIRE-ORACLE-CASE-ID", "mandatory case ID set mismatch", func() (error, []byte) {
+		{"WIRE-ORACLE-CASE-ID", "mandatory case ID set mismatch", func() ([]byte, error) {
 			expected := make([]string, 0, len(r.requirements))
 			for _, requirement := range r.requirements {
 				expected = append(expected, requirement.ID)
 			}
 			mutated := append([]string(nil), expected[1:]...)
-			return assertExactStringSet("mandatory case ID", mutated, expected), mustJSON(mutated)
+			return mustJSON(mutated), assertExactStringSet("mandatory case ID", mutated, expected)
 		}},
-		{"WIRE-ORACLE-ASSERTION-BRANCH", "expected non-nil empty collection", func() (error, []byte) {
+		{"WIRE-ORACLE-ASSERTION-BRANCH", "expected non-nil empty collection", func() ([]byte, error) {
 			mutated := map[string]interface{}{"nil": true, "length": 0}
-			return assertModelState("nullable-collection-empty", mutated, json.RawMessage("[]")), mustJSON(mutated)
+			return mustJSON(mutated), assertModelState("nullable-collection-empty", mutated, json.RawMessage("[]"))
 		}},
 	}
 	results := make([]mutationResult, 0, len(oracles))
 	for _, candidate := range oracles {
-		err, proof := candidate.run()
+		proof, err := candidate.run()
 		if !detectorMatches(err, candidate.detector) {
 			return nil, fmt.Errorf("%s oracle mutant used wrong detector %q: %w",
 				candidate.id, candidate.detector, err)
@@ -1159,8 +1184,11 @@ func (r *runner) qualifyADR6Mutations() ([]mutationResult, error) {
 			return nil, runErr
 		}
 		detectorErr := assertADR6UniqueReachability(mutated)
+		if detectorErr == nil {
+			return nil, fmt.Errorf("%s did not fail with detector %q", candidate.id, candidate.detector)
+		}
 		if !detectorMatches(detectorErr, candidate.detector) {
-			return nil, fmt.Errorf("%s used wrong detector %q: %v",
+			return nil, fmt.Errorf("%s used wrong detector %q: %w",
 				candidate.id, candidate.detector, detectorErr)
 		}
 		proof, marshalErr := canonicalJSON(mutated)
@@ -1272,7 +1300,9 @@ func (r *runner) artifacts(mutations []mutationResult) ([]Artifact, error) {
 	}
 	sort.Slice(registry, func(i, j int) bool { return registry[i]["delta_id"] < registry[j]["delta_id"] })
 	sort.Slice(observations, func(i, j int) bool {
-		return observations[i]["delta_id"].(string) < observations[j]["delta_id"].(string)
+		leftDelta, _ := observations[i]["delta_id"].(string)
+		rightDelta, _ := observations[j]["delta_id"].(string)
+		return leftDelta < rightDelta
 	})
 
 	registrySource, err := os.ReadFile(r.repo + "/tools/generated-sdk/wire/registry.go")

@@ -1,4 +1,4 @@
-//nolint:errorlint,goconst,gosec,lll // Mutation definitions intentionally preserve exact source snippets.
+//nolint:goconst,lll // Mutation definitions intentionally preserve exact source snippets.
 package wire
 
 import (
@@ -101,6 +101,7 @@ func (r *runner) qualifySourceMutation(mutation sourceMutation) (mutationResult,
 	}
 	defer os.RemoveAll(temp)
 	mutantPath := filepath.Join(temp, filepath.Base(mutation.Path))
+	// #nosec G703 -- mutantPath is joined under MkdirTemp using filepath.Base of a fixed source mutation path.
 	if err := os.WriteFile(mutantPath, mutant, 0o600); err != nil {
 		return mutationResult{}, err
 	}
@@ -110,6 +111,7 @@ func (r *runner) qualifySourceMutation(mutation sourceMutation) (mutationResult,
 	if err := os.WriteFile(overlayPath, overlayData, 0o600); err != nil {
 		return mutationResult{}, err
 	}
+	// #nosec G204 -- currentGoExecutable resolves the local Go toolchain and overlayPath is created in MkdirTemp above.
 	command := exec.Command(currentGoExecutable(), "test", "-count=1", "-run", "^TestMutationProbe$",
 		"-overlay", overlayPath, "./wire")
 	command.Dir = filepath.Join(r.repo, "tools", "generated-sdk")
@@ -117,8 +119,11 @@ func (r *runner) qualifySourceMutation(mutation sourceMutation) (mutationResult,
 		"WIRE_MUTATION_PROBE=1", "WIRE_MUTATION_ID="+mutation.ID, "WIRE_MUTATION_DETECTOR="+mutation.Detector)
 	output, runErr := command.CombinedOutput()
 	killedMarker := "WIRE-MUTATION-KILLED:" + mutation.ID + ":" + mutation.Detector
-	if runErr == nil || !bytes.Contains(output, []byte(killedMarker)) {
-		return mutationResult{}, fmt.Errorf("%s invalid mutation run: %v\n%s", mutation.ID, runErr, output)
+	if runErr == nil {
+		return mutationResult{}, fmt.Errorf("%s mutation survived:\n%s", mutation.ID, output)
+	}
+	if !bytes.Contains(output, []byte(killedMarker)) {
+		return mutationResult{}, fmt.Errorf("%s invalid mutation run: %w\n%s", mutation.ID, runErr, output)
 	}
 	logicalOverlay, _ := canonicalJSON(map[string]interface{}{
 		"source": mutation.Path, "mutant_sha256": digest(mutant),
@@ -165,6 +170,7 @@ func detectorMatches(err error, detector string) bool {
 func currentGoExecutable() string {
 	if goRoot := os.Getenv("GOROOT"); goRoot != "" {
 		candidate := filepath.Join(goRoot, "bin", goExecutableName())
+		// #nosec G703 -- candidate inspects the active GOROOT toolchain binary path.
 		if info, err := os.Stat(candidate); err == nil && info.Mode().IsRegular() {
 			return candidate
 		}
