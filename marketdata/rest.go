@@ -197,7 +197,6 @@ func (c *Client) setBaseQuery(q url.Values, req baseRequest) {
 const (
 	v2MaxLimit   = 10000
 	newsMaxLimit = 50
-	stockPrefix  = "v2/stocks"
 )
 
 func setQueryLimit(q url.Values, totalLimit, pageLimit, received, maxLimit int) {
@@ -252,43 +251,7 @@ func (c *Client) GetTrades(symbol string, req GetTradesRequest) ([]Trade, error)
 
 // GetMultiTrades returns trades for the given symbols.
 func (c *Client) GetMultiTrades(symbols []string, req GetTradesRequest) (map[string][]Trade, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/trades", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Symbols:  symbols,
-		Start:    req.Start,
-		End:      req.End,
-		Feed:     req.Feed,
-		AsOf:     req.AsOf,
-		Currency: req.Currency,
-		Sort:     req.Sort,
-	})
-
-	trades := make(map[string][]Trade, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var tradeResp multiTradeResponse
-		if err = c.getAndUnmarshal(u, &tradeResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, t := range tradeResp.Trades {
-			trades[symbol] = append(trades[symbol], t...)
-			received += len(t)
-		}
-		if tradeResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *tradeResp.NextPageToken)
-	}
-	return trades, nil
+	return c.getMultiTradesGenerated(symbols, req)
 }
 
 // GetQuotesRequest contains optional parameters for getting quotes
@@ -323,43 +286,7 @@ func (c *Client) GetQuotes(symbol string, req GetQuotesRequest) ([]Quote, error)
 
 // GetMultiQuotes returns quotes for the given symbols.
 func (c *Client) GetMultiQuotes(symbols []string, req GetQuotesRequest) (map[string][]Quote, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/quotes", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Symbols:  symbols,
-		Start:    req.Start,
-		End:      req.End,
-		Feed:     req.Feed,
-		AsOf:     req.AsOf,
-		Currency: req.Currency,
-		Sort:     req.Sort,
-	})
-
-	quotes := make(map[string][]Quote, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var quoteResp multiQuoteResponse
-		if err = c.getAndUnmarshal(u, &quoteResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, q := range quoteResp.Quotes {
-			quotes[symbol] = append(quotes[symbol], q...)
-			received += len(q)
-		}
-		if quoteResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *quoteResp.NextPageToken)
-	}
-	return quotes, nil
+	return c.getMultiQuotesGenerated(symbols, req)
 }
 
 // GetBarsRequest contains optional parameters for getting bars
@@ -421,36 +348,7 @@ func (c *Client) GetBars(symbol string, req GetBarsRequest) ([]Bar, error) {
 
 // GetMultiBars returns bars for the given symbols.
 func (c *Client) GetMultiBars(symbols []string, req GetBarsRequest) (map[string][]Bar, error) {
-	bars := make(map[string][]Bar, len(symbols))
-
-	u, err := url.Parse(fmt.Sprintf("%s/%s/bars", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setQueryBarRequest(q, symbols, req)
-
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var barResp multiBarResponse
-		if err = c.getAndUnmarshal(u, &barResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, b := range barResp.Bars {
-			bars[symbol] = append(bars[symbol], b...)
-			received += len(b)
-		}
-		if barResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *barResp.NextPageToken)
-	}
-	return bars, nil
+	return c.getMultiBarsGenerated(symbols, req)
 }
 
 // GetAuctionsRequest contains optional parameters for getting auctions
@@ -485,43 +383,7 @@ func (c *Client) GetAuctions(symbol string, req GetAuctionsRequest) ([]DailyAuct
 func (c *Client) GetMultiAuctions(
 	symbols []string, req GetAuctionsRequest,
 ) (map[string][]DailyAuctions, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/auctions", c.opts.BaseURL, stockPrefix))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	c.setBaseQuery(q, baseRequest{
-		Symbols:  symbols,
-		Start:    req.Start,
-		End:      req.End,
-		Feed:     "sip",
-		AsOf:     req.AsOf,
-		Currency: req.Currency,
-		Sort:     req.Sort,
-	})
-
-	auctions := make(map[string][]DailyAuctions, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var auctionsResp multiAuctionsResponse
-		if err = c.getAndUnmarshal(u, &auctionsResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, a := range auctionsResp.Auctions {
-			auctions[symbol] = append(auctions[symbol], a...)
-			received += len(a)
-		}
-		if auctionsResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *auctionsResp.NextPageToken)
-	}
-	return auctions, nil
+	return c.getMultiAuctionsGenerated(symbols, req)
 }
 
 type GetLatestBarRequest struct {
@@ -670,40 +532,7 @@ func (c *Client) GetCryptoTrades(symbol string, req GetCryptoTradesRequest) ([]C
 
 // GetCryptoMultiTrades returns trades for the given crypto symbols.
 func (c *Client) GetCryptoMultiTrades(symbols []string, req GetCryptoTradesRequest) (map[string][]CryptoTrade, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/trades", c.cryptoURL(req)))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	setCryptoBaseQuery(q, cryptoBaseRequest{
-		Symbols: symbols,
-		Start:   req.Start,
-		End:     req.End,
-		Sort:    req.Sort,
-	})
-
-	trades := make(map[string][]CryptoTrade, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var tradeResp cryptoMultiTradeResponse
-		if err = c.getAndUnmarshal(u, &tradeResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, t := range tradeResp.Trades {
-			trades[symbol] = append(trades[symbol], t...)
-			received += len(t)
-		}
-		if tradeResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *tradeResp.NextPageToken)
-	}
-	return trades, nil
+	return c.getCryptoMultiTradesGenerated(symbols, req)
 }
 
 // GetCryptoQuotesRequest contains optional parameters for getting crypto quotes
@@ -739,40 +568,7 @@ func (c *Client) GetCryptoQuotes(symbol string, req GetCryptoQuotesRequest) ([]C
 
 // GetCryptoMultiQuotes returns quotes for the given crypto symbols.
 func (c *Client) GetCryptoMultiQuotes(symbols []string, req GetCryptoQuotesRequest) (map[string][]CryptoQuote, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/quotes", c.cryptoURL(req)))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	setCryptoBaseQuery(q, cryptoBaseRequest{
-		Symbols: symbols,
-		Start:   req.Start,
-		End:     req.End,
-		Sort:    req.Sort,
-	})
-
-	quotes := make(map[string][]CryptoQuote, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var quoteResp cryptoMultiQuoteResponse
-		if err = c.getAndUnmarshal(u, &quoteResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, t := range quoteResp.Quotes {
-			quotes[symbol] = append(quotes[symbol], t...)
-			received += len(t)
-		}
-		if quoteResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *quoteResp.NextPageToken)
-	}
-	return quotes, nil
+	return c.getCryptoMultiQuotesGenerated(symbols, req)
 }
 
 // GetCryptoBarsRequest contains optional parameters for getting crypto bars
@@ -824,36 +620,7 @@ func (c *Client) GetCryptoBars(symbol string, req GetCryptoBarsRequest) ([]Crypt
 
 // GetCryptoMultiBars returns bars for the given crypto symbols.
 func (c *Client) GetCryptoMultiBars(symbols []string, req GetCryptoBarsRequest) (map[string][]CryptoBar, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/%s/bars",
-		c.opts.BaseURL, cryptoPrefix, c.cryptoFeed(req.CryptoFeed)))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	setQueryCryptoBarRequest(q, symbols, req)
-
-	bars := make(map[string][]CryptoBar, len(symbols))
-	received := 0
-	for req.TotalLimit == 0 || received < req.TotalLimit {
-		setQueryLimit(q, req.TotalLimit, req.PageLimit, received, v2MaxLimit)
-		u.RawQuery = q.Encode()
-
-		var barResp cryptoMultiBarResponse
-		if err = c.getAndUnmarshal(u, &barResp); err != nil {
-			return nil, err
-		}
-
-		for symbol, b := range barResp.Bars {
-			bars[symbol] = append(bars[symbol], b...)
-			received += len(b)
-		}
-		if barResp.NextPageToken == nil {
-			break
-		}
-		q.Set("page_token", *barResp.NextPageToken)
-	}
-	return bars, nil
+	return c.getCryptoMultiBarsGenerated(symbols, req)
 }
 
 type cryptoBaseLatestRequest struct {

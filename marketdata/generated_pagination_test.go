@@ -1,0 +1,412 @@
+package marketdata
+
+import (
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/alpacahq/alpaca-trade-api-go/v3/internal/pagination"
+)
+
+func TestStockPaginationRejectsRepeatedTokens(t *testing.T) {
+	transport := &scriptedTransport{
+		t:        t,
+		statuses: []int{http.StatusOK, http.StatusOK},
+		bodies: []string{
+			`{"trades":{"AAPL":[{}]},"next_page_token":"repeat"}`,
+			`{"trades":{"AAPL":[{}]},"next_page_token":"repeat"}`,
+		},
+	}
+	_, err := newScriptedClient(t, transport, -1).GetTrades(
+		"AAPL",
+		GetTradesRequest{},
+	)
+	require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+	require.Len(t, transport.responses, 2)
+	for _, response := range transport.responses {
+		assertClosedAfterDrain(t, response)
+	}
+	assert.True(t, transport.closedBeforeCall[1])
+}
+
+func TestCryptoPaginationRejectsRepeatedTokens(t *testing.T) {
+	transport := &scriptedTransport{
+		t:        t,
+		statuses: []int{http.StatusOK, http.StatusOK},
+		bodies: []string{
+			`{"trades":{"BTC/USD":[{}]},"next_page_token":"repeat"}`,
+			`{"trades":{"BTC/USD":[{}]},"next_page_token":"repeat"}`,
+		},
+	}
+	_, err := newScriptedClient(t, transport, -1).GetCryptoTrades(
+		"BTC/USD",
+		GetCryptoTradesRequest{},
+	)
+	require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+	require.Len(t, transport.responses, 2)
+	for _, response := range transport.responses {
+		assertClosedAfterDrain(t, response)
+	}
+	assert.True(t, transport.closedBeforeCall[1])
+}
+
+func TestHistoricalPaginationEmptyTokenAdvancesOnceAndRejectsRepeat(t *testing.T) {
+	t.Run("advances once on single empty token", func(t *testing.T) {
+		var observedQueries []string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(`{"trades":{"AAPL":[{"i":1}]},"next_page_token":""}`)(nil, request)
+			}
+			return mockResp(`{"trades":{}}`)(nil, request)
+		}
+
+		trades, err := client.GetMultiTrades([]string{"AAPL"}, GetTradesRequest{PageLimit: 1})
+		require.NoError(t, err)
+		require.Len(t, trades["AAPL"], 1)
+		assert.Equal(t, []string{
+			"limit=1&symbols=AAPL",
+			"limit=1&page_token=&symbols=AAPL",
+		}, observedQueries)
+	})
+
+	t.Run("rejects repeated empty token", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"quotes":{"AAPL":[{}]},"next_page_token":""}`,
+				`{"quotes":{"AAPL":[{}]},"next_page_token":""}`,
+			},
+		}
+		_, err := newScriptedClient(t, transport, -1).GetMultiQuotes(
+			[]string{"AAPL"},
+			GetQuotesRequest{},
+		)
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
+
+func TestHistoricalPaginationHandlesEmptyIntermediateAndOversizedPages(t *testing.T) {
+	var observedQueries []string
+	transport := &scriptedTransport{
+		t:        t,
+		statuses: []int{http.StatusOK, http.StatusOK},
+		bodies: []string{
+			`{"trades":{},"next_page_token":"next"}`,
+			`{"trades":{"BTC/USD":[{"i":1},{"i":2},{"i":3}]},"next_page_token":"next"}`,
+		},
+	}
+	client := NewClient(ClientOpts{
+		BaseURL:    "https://compat.invalid",
+		RetryLimit: -1,
+		RetryDelay: time.Nanosecond,
+		HTTPClient: &http.Client{
+			Transport: roundTripperFunc(func(request *http.Request) (*http.Response, error) {
+				observedQueries = append(observedQueries, request.URL.RawQuery)
+				return transport.RoundTrip(request)
+			}),
+		},
+	})
+
+	trades, err := client.GetCryptoMultiTrades(
+		[]string{"BTC/USD"},
+		GetCryptoTradesRequest{PageLimit: 2, TotalLimit: 2},
+	)
+	require.NoError(t, err)
+	require.Len(t, trades["BTC/USD"], 3)
+	assert.Equal(t, []string{
+		"limit=2&symbols=BTC%2FUSD",
+		"limit=2&page_token=next&symbols=BTC%2FUSD",
+	}, observedQueries)
+	require.Len(t, transport.responses, 2)
+	assert.True(t, transport.closedBeforeCall[1])
+	for _, response := range transport.responses {
+		assertClosedAfterDrain(t, response)
+	}
+}
+
+func TestHistoricalPaginationShrinksFinalPageLimit(t *testing.T) {
+	var observedQueries []string
+	client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+	callCount := 0
+	client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+		observedQueries = append(observedQueries, request.URL.RawQuery)
+		callCount++
+		if callCount == 1 {
+			return mockResp(`{"bars":{"AAPL":[{"c":1},{"c":2}]},"next_page_token":"p2"}`)(nil, request)
+		}
+		return mockResp(`{"bars":{"AAPL":[{"c":3}]},"next_page_token":null}`)(nil, request)
+	}
+
+	bars, err := client.GetMultiBars(
+		[]string{"AAPL"},
+		GetBarsRequest{PageLimit: 2, TotalLimit: 3},
+	)
+	require.NoError(t, err)
+	require.Len(t, bars["AAPL"], 3)
+	assert.Equal(t, []string{
+		"adjustment=raw&limit=2&symbols=AAPL&timeframe=1Day",
+		"adjustment=raw&limit=1&page_token=p2&symbols=AAPL&timeframe=1Day",
+	}, observedQueries)
+}
+
+func TestHistoricalStockDefaultsAndEmptySymbolsParity(t *testing.T) {
+	client := NewClient(ClientOpts{
+		BaseURL:  "https://compat.invalid",
+		Feed:     IEX,
+		Currency: "EUR",
+	})
+
+	var gotPath, gotQuery string
+	client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+		gotPath = request.URL.Path
+		gotQuery = request.URL.RawQuery
+		return mockResp(`{}`)(nil, request)
+	}
+
+	_, err := client.GetMultiTrades(nil, GetTradesRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, "/v2/stocks/trades", gotPath)
+	assert.Equal(t, "currency=EUR&feed=iex", gotQuery)
+
+	_, err = client.GetMultiQuotes(
+		[]string{"AAPL"},
+		GetQuotesRequest{Feed: SIP, Currency: "CHF", AsOf: "2026-01-02", Sort: SortDesc},
+	)
+	require.NoError(t, err)
+	assert.Equal(t, "/v2/stocks/quotes", gotPath)
+	assert.Equal(t, "asof=2026-01-02&currency=CHF&feed=sip&sort=desc&symbols=AAPL", gotQuery)
+
+	_, err = client.GetMultiBars(
+		[]string{"AAPL", "MSFT"},
+		GetBarsRequest{},
+	)
+	require.NoError(t, err)
+	assert.Equal(t, "/v2/stocks/bars", gotPath)
+	assert.Equal(
+		t,
+		"adjustment=raw&currency=EUR&feed=iex&symbols=AAPL%2CMSFT&timeframe=1Day",
+		gotQuery,
+	)
+
+	_, err = client.GetMultiAuctions(
+		[]string{"AAPL"},
+		GetAuctionsRequest{},
+	)
+	require.NoError(t, err)
+	assert.Equal(t, "/v2/stocks/auctions", gotPath)
+	assert.Equal(t, "currency=EUR&feed=sip&symbols=AAPL", gotQuery)
+}
+
+func TestHistoricalCryptoPreservesFeedDefaultsOverridesAndEmptySymbols(t *testing.T) {
+	client := NewClient(ClientOpts{
+		BaseURL:    "https://compat.invalid",
+		CryptoFeed: US1,
+	})
+
+	var gotPath, gotQuery string
+	client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+		gotPath = request.URL.Path
+		gotQuery = request.URL.RawQuery
+		return mockResp(`{}`)(nil, request)
+	}
+
+	_, err := client.GetCryptoTrades("BTC/USD", GetCryptoTradesRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta3/crypto/us-1/trades", gotPath)
+	assert.Equal(t, "symbols=BTC%2FUSD", gotQuery)
+
+	_, err = client.GetCryptoMultiTrades(nil, GetCryptoTradesRequest{CryptoFeed: US})
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta3/crypto/us/trades", gotPath)
+	assert.Equal(t, "symbols=", gotQuery)
+
+	_, err = client.GetCryptoQuotes("ETH/USD", GetCryptoQuotesRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta3/crypto/us-1/quotes", gotPath)
+	assert.Equal(t, "symbols=ETH%2FUSD", gotQuery)
+
+	_, err = client.GetCryptoMultiQuotes(
+		[]string{"ETH/USD"},
+		GetCryptoQuotesRequest{CryptoFeed: BS1},
+	)
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta3/crypto/bs-1/quotes", gotPath)
+	assert.Equal(t, "symbols=ETH%2FUSD", gotQuery)
+
+	_, err = client.GetCryptoMultiBars([]string{"BTC/USD"}, GetCryptoBarsRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta3/crypto/us-1/bars", gotPath)
+	assert.Equal(t, "symbols=BTC%2FUSD&timeframe=1Day", gotQuery)
+
+	_, err = client.GetCryptoMultiBars(
+		[]string{"BTC/USD"},
+		GetCryptoBarsRequest{CryptoFeed: US, TimeFrame: NewTimeFrame(5, Min)},
+	)
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta3/crypto/us/bars", gotPath)
+	assert.Equal(t, "symbols=BTC%2FUSD&timeframe=5Min", gotQuery)
+}
+
+func TestHistoricalCryptoMultiBarsAndQuotesAdvanceAcrossPages(t *testing.T) {
+	t.Run("crypto multi bars advances across two pages", func(t *testing.T) {
+		var observedPaths, observedQueries []string
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"bars":{"BTC/USD":[{"c":101.5}]},"next_page_token":"cb-p2"}`,
+				`{"bars":{"BTC/USD":[{"c":102.5}],"ETH/USD":[{"c":202.5}]},"next_page_token":null}`,
+			},
+		}
+		client := NewClient(ClientOpts{
+			BaseURL:    "https://compat.invalid",
+			CryptoFeed: US1,
+			RetryLimit: -1,
+			RetryDelay: time.Nanosecond,
+			HTTPClient: &http.Client{
+				Transport: roundTripperFunc(func(request *http.Request) (*http.Response, error) {
+					observedPaths = append(observedPaths, request.URL.Path)
+					observedQueries = append(observedQueries, request.URL.RawQuery)
+					return transport.RoundTrip(request)
+				}),
+			},
+		})
+
+		bars, err := client.GetCryptoMultiBars(
+			[]string{"BTC/USD", "ETH/USD"},
+			GetCryptoBarsRequest{PageLimit: 1},
+		)
+		require.NoError(t, err)
+		require.Len(t, bars["BTC/USD"], 2)
+		require.Len(t, bars["ETH/USD"], 1)
+		assert.Equal(t, 102.5, bars["BTC/USD"][1].Close)
+		assert.Equal(t, 202.5, bars["ETH/USD"][0].Close)
+		assert.Equal(t, []string{
+			"/v1beta3/crypto/us-1/bars",
+			"/v1beta3/crypto/us-1/bars",
+		}, observedPaths)
+		assert.Equal(t, []string{
+			"limit=1&symbols=BTC%2FUSD%2CETH%2FUSD&timeframe=1Day",
+			"limit=1&page_token=cb-p2&symbols=BTC%2FUSD%2CETH%2FUSD&timeframe=1Day",
+		}, observedQueries)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("crypto multi quotes advances across two pages", func(t *testing.T) {
+		var observedPaths, observedQueries []string
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"quotes":{"ETH/USD":[{"bp":1800.5,"ap":1801.5}]},"next_page_token":"cq-p2"}`,
+				`{"quotes":{"ETH/USD":[{"bp":1802.5,"ap":1803.5}]},"next_page_token":null}`,
+			},
+		}
+		client := NewClient(ClientOpts{
+			BaseURL:    "https://compat.invalid",
+			CryptoFeed: BS1,
+			RetryLimit: -1,
+			RetryDelay: time.Nanosecond,
+			HTTPClient: &http.Client{
+				Transport: roundTripperFunc(func(request *http.Request) (*http.Response, error) {
+					observedPaths = append(observedPaths, request.URL.Path)
+					observedQueries = append(observedQueries, request.URL.RawQuery)
+					return transport.RoundTrip(request)
+				}),
+			},
+		})
+
+		quotes, err := client.GetCryptoMultiQuotes(
+			[]string{"ETH/USD"},
+			GetCryptoQuotesRequest{PageLimit: 1},
+		)
+		require.NoError(t, err)
+		require.Len(t, quotes["ETH/USD"], 2)
+		assert.Equal(t, 1800.5, quotes["ETH/USD"][0].BidPrice)
+		assert.Equal(t, 1802.5, quotes["ETH/USD"][1].BidPrice)
+		assert.Equal(t, []string{
+			"/v1beta3/crypto/bs-1/quotes",
+			"/v1beta3/crypto/bs-1/quotes",
+		}, observedPaths)
+		assert.Equal(t, []string{
+			"limit=1&symbols=ETH%2FUSD",
+			"limit=1&page_token=cq-p2&symbols=ETH%2FUSD",
+		}, observedQueries)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
+
+func TestHistoricalPaginationMalformedMetadataAndMidPageFailure(t *testing.T) {
+	t.Run("nil page response returns defensive error", func(t *testing.T) {
+		var page multiTradeResponse
+		err := fetchGeneratedMarketDataPage(
+			func(_ func(*http.Request)) (*http.Response, error) {
+				return nil, nil
+			},
+			nil,
+			&page,
+		)
+		require.EqualError(t, err, "generated marketdata page response is nil")
+	})
+
+	t.Run("rejects malformed next_page_token and closes body", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK},
+			bodies: []string{
+				`{"trades":{"AAPL":[{"i":1}]},"next_page_token":7}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetMultiTrades(
+			[]string{"AAPL"},
+			GetTradesRequest{},
+		)
+		require.Error(t, err)
+		assert.Nil(t, got)
+		require.Len(t, transport.responses, 1)
+		assertClosedAfterDrain(t, transport.responses[0])
+	})
+
+	t.Run("mid-page failure returns nil map and closes all bodies", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusUnprocessableEntity},
+			bodies: []string{
+				`{"quotes":{"BTC/USD":[{"bp":100.5,"bs":1,"ap":101.5,"as":2}]},"next_page_token":"p2"}`,
+				`{"code":42210000,"message":"second page rejected"}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetCryptoMultiQuotes(
+			[]string{"BTC/USD"},
+			GetCryptoQuotesRequest{PageLimit: 1},
+		)
+		require.Error(t, err)
+		assert.Nil(t, got)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
