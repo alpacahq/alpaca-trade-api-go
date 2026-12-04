@@ -1,0 +1,454 @@
+package alpaca
+
+import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"reflect"
+	"testing"
+
+	"github.com/mailru/easyjson"
+	"github.com/shopspring/decimal"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	generated "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/trading"
+)
+
+type typedTradingMutationCase struct {
+	name   string
+	call   func(*Client) (any, error)
+	decode func([]byte) error
+}
+
+func typedTradingMutationCases() []typedTradingMutationCase {
+	decodeConfigurations := func(body []byte) error {
+		var value AccountConfigurations
+		return easyjson.Unmarshal(body, &value)
+	}
+	decodeOrder := func(body []byte) error {
+		var value Order
+		return easyjson.Unmarshal(body, &value)
+	}
+	decodeWatchlist := func(body []byte) error {
+		var value Watchlist
+		return easyjson.Unmarshal(body, &value)
+	}
+	return []typedTradingMutationCase{
+		{
+			name: "account configurations",
+			call: func(client *Client) (any, error) {
+				return client.UpdateAccountConfigurations(
+					UpdateAccountConfigurationsRequest{},
+				)
+			},
+			decode: decodeConfigurations,
+		},
+		{
+			name: "place order",
+			call: func(client *Client) (any, error) {
+				return client.PlaceOrder(PlaceOrderRequest{})
+			},
+			decode: decodeOrder,
+		},
+		{
+			name: "replace order",
+			call: func(client *Client) (any, error) {
+				return client.ReplaceOrder("order-id", ReplaceOrderRequest{})
+			},
+			decode: decodeOrder,
+		},
+		{
+			name: "create watchlist",
+			call: func(client *Client) (any, error) {
+				return client.CreateWatchlist(CreateWatchlistRequest{})
+			},
+			decode: decodeWatchlist,
+		},
+		{
+			name: "update watchlist",
+			call: func(client *Client) (any, error) {
+				return client.UpdateWatchlist("watchlist-id", UpdateWatchlistRequest{})
+			},
+			decode: decodeWatchlist,
+		},
+		{
+			name: "add watchlist symbol",
+			call: func(client *Client) (any, error) {
+				return client.AddSymbolToWatchlist(
+					"watchlist-id",
+					AddSymbolToWatchlistRequest{Symbol: "AAPL"},
+				)
+			},
+			decode: decodeWatchlist,
+		},
+	}
+}
+
+func TestGeneratedTradingMutationRequestBodiesPreservePublicJSON(t *testing.T) {
+	tests := []struct {
+		name     string
+		method   string
+		path     string
+		wantBody string
+		response string
+		call     func(*Client) error
+	}{
+		{
+			name:   "account configurations",
+			method: http.MethodPatch,
+			path:   "/v2/account/configurations",
+			wantBody: `{"dtbp_check":"both","trade_confirm_email":"none",` +
+				`"suspend_trade":false,"no_shorting":true,"fractional_trading":false}`,
+			response: `{}`,
+			call: func(client *Client) error {
+				_, err := client.UpdateAccountConfigurations(
+					UpdateAccountConfigurationsRequest{
+						DtbpCheck:         "both",
+						TradeConfirmEmail: "none",
+						NoShorting:        true,
+					},
+				)
+				return err
+			},
+		},
+		{
+			name:   "replace order",
+			method: http.MethodPatch,
+			path:   "/v2/orders/order-id",
+			wantBody: `{"qty":"0.123456789123456789","limit_price":"123.456789123456789",` +
+				`"stop_price":null,"trail":null,"time_in_force":"day","client_order_id":"replacement"}`,
+			response: `{"qty":0.123456789123456789,"limit_price":123.456789123456789}`,
+			call: func(client *Client) error {
+				qty := decimal.RequireFromString("0.123456789123456789")
+				limit := decimal.RequireFromString("123.456789123456789")
+				order, err := client.ReplaceOrder("order-id", ReplaceOrderRequest{
+					Qty:           &qty,
+					LimitPrice:    &limit,
+					TimeInForce:   Day,
+					ClientOrderID: "replacement",
+				})
+				if err == nil {
+					require.Equal(t, qty.String(), order.Qty.String())
+					require.Equal(t, limit.String(), order.LimitPrice.String())
+				}
+				return err
+			},
+		},
+		{
+			name:     "create watchlist nil symbols",
+			method:   http.MethodPost,
+			path:     "/v2/watchlists",
+			wantBody: `{"name":"empty","symbols":null}`,
+			response: `{}`,
+			call: func(client *Client) error {
+				_, err := client.CreateWatchlist(CreateWatchlistRequest{Name: "empty"})
+				return err
+			},
+		},
+		{
+			name:     "update watchlist empty symbols",
+			method:   http.MethodPut,
+			path:     "/v2/watchlists/watchlist-id",
+			wantBody: `{"name":"empty","symbols":[]}`,
+			response: `{}`,
+			call: func(client *Client) error {
+				_, err := client.UpdateWatchlist(
+					"watchlist-id",
+					UpdateWatchlistRequest{Name: "empty", Symbols: []string{}},
+				)
+				return err
+			},
+		},
+		{
+			name:     "add watchlist symbol",
+			method:   http.MethodPost,
+			path:     "/v2/watchlists/watchlist-id",
+			wantBody: `{"symbol":"BTC/USD"}`,
+			response: `{}`,
+			call: func(client *Client) error {
+				_, err := client.AddSymbolToWatchlist(
+					"watchlist-id",
+					AddSymbolToWatchlistRequest{Symbol: "BTC/USD"},
+				)
+				return err
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(
+				writer http.ResponseWriter,
+				request *http.Request,
+			) {
+				assert.Equal(t, test.method, request.Method)
+				assert.Equal(t, test.path, request.URL.Path)
+				assert.Empty(t, request.Header.Get("Content-Type"))
+				body, err := io.ReadAll(request.Body)
+				if assert.NoError(t, err) {
+					assert.JSONEq(t, test.wantBody, string(body))
+				}
+				writer.Header().Set("Content-Type", "application/json")
+				_, _ = writer.Write([]byte(test.response))
+			}))
+			defer server.Close()
+
+			client := NewClient(ClientOpts{BaseURL: server.URL, RetryLimit: -1})
+			require.NoError(t, test.call(client))
+		})
+	}
+}
+
+func TestGeneratedPlaceOrderRequestBodiesPreservePublicJSON(t *testing.T) {
+	qty := decimal.RequireFromString("0.123456789123456789")
+	notional := decimal.RequireFromString("250.75")
+	limit := decimal.RequireFromString("123.456789123456789")
+	takeProfitLimit := decimal.RequireFromString("150.5")
+	stopLossStop := decimal.RequireFromString("110.25")
+	stopLossLimit := decimal.RequireFromString("109.75")
+	trailPrice := decimal.RequireFromString("2.5")
+	trailPercent := decimal.RequireFromString("1.25")
+
+	tests := []struct {
+		name     string
+		req      PlaceOrderRequest
+		wantBody string
+	}{
+		{
+			name: "qty limit extended hours omits empty position intent",
+			req: PlaceOrderRequest{
+				Symbol:        "AAPL",
+				Qty:           &qty,
+				Side:          Buy,
+				Type:          Limit,
+				TimeInForce:   Day,
+				LimitPrice:    &limit,
+				ExtendedHours: true,
+				ClientOrderID: "limit-order",
+			},
+			wantBody: `{"symbol":"AAPL","qty":"0.123456789123456789","notional":null,` +
+				`"side":"buy","type":"limit","time_in_force":"day",` +
+				`"limit_price":"123.456789123456789","extended_hours":true,"stop_price":null,` +
+				`"client_order_id":"limit-order","order_class":"","take_profit":null,` +
+				`"stop_loss":null,"trail_price":null,"trail_percent":null,"legs":null}`,
+		},
+		{
+			name: "notional order with position intent",
+			req: PlaceOrderRequest{
+				Symbol:         "MSFT",
+				Notional:       &notional,
+				Side:           Buy,
+				Type:           Market,
+				TimeInForce:    Day,
+				PositionIntent: BuyToOpen,
+			},
+			wantBody: `{"symbol":"MSFT","qty":null,"notional":"250.75",` +
+				`"side":"buy","type":"market","time_in_force":"day","limit_price":null,` +
+				`"extended_hours":false,"stop_price":null,"client_order_id":"","order_class":"",` +
+				`"take_profit":null,"stop_loss":null,"trail_price":null,"trail_percent":null,` +
+				`"position_intent":"buy_to_open","legs":null}`,
+		},
+		{
+			name: "bracket take profit and stop loss",
+			req: PlaceOrderRequest{
+				Symbol:      "AAPL",
+				Qty:         &qty,
+				Side:        Buy,
+				Type:        Market,
+				TimeInForce: GTC,
+				OrderClass:  Bracket,
+				TakeProfit:  &TakeProfit{LimitPrice: &takeProfitLimit},
+				StopLoss: &StopLoss{
+					StopPrice:  &stopLossStop,
+					LimitPrice: &stopLossLimit,
+				},
+			},
+			wantBody: `{"symbol":"AAPL","qty":"0.123456789123456789","notional":null,` +
+				`"side":"buy","type":"market","time_in_force":"gtc","limit_price":null,` +
+				`"extended_hours":false,"stop_price":null,"client_order_id":"",` +
+				`"order_class":"bracket","take_profit":{"limit_price":"150.5"},` +
+				`"stop_loss":{"limit_price":"109.75","stop_price":"110.25"},` +
+				`"trail_price":null,"trail_percent":null,"legs":null}`,
+		},
+		{
+			name: "trailing stop price and percent",
+			req: PlaceOrderRequest{
+				Symbol:       "NVDA",
+				Qty:          &qty,
+				Side:         Sell,
+				Type:         TrailingStop,
+				TimeInForce:  Day,
+				TrailPrice:   &trailPrice,
+				TrailPercent: &trailPercent,
+			},
+			wantBody: `{"symbol":"NVDA","qty":"0.123456789123456789","notional":null,` +
+				`"side":"sell","type":"trailing_stop","time_in_force":"day","limit_price":null,` +
+				`"extended_hours":false,"stop_price":null,"client_order_id":"","order_class":"",` +
+				`"take_profit":null,"stop_loss":null,"trail_price":"2.5","trail_percent":"1.25",` +
+				`"legs":null}`,
+		},
+		{
+			name: "mleg option legs",
+			req: PlaceOrderRequest{
+				Qty:         &qty,
+				Type:        Limit,
+				TimeInForce: Day,
+				LimitPrice:  &limit,
+				OrderClass:  MLeg,
+				Legs: []Leg{
+					{
+						Side:           Buy,
+						PositionIntent: BuyToOpen,
+						Symbol:         "AAPL271217C00150000",
+						RatioQty:       decimal.NewFromInt(1),
+					},
+					{
+						Side:           Sell,
+						PositionIntent: SellToOpen,
+						Symbol:         "AAPL271217C00160000",
+						RatioQty:       decimal.NewFromInt(2),
+					},
+				},
+			},
+			wantBody: `{"symbol":"","qty":"0.123456789123456789","notional":null,` +
+				`"side":"","type":"limit","time_in_force":"day",` +
+				`"limit_price":"123.456789123456789","extended_hours":false,"stop_price":null,` +
+				`"client_order_id":"","order_class":"mleg","take_profit":null,"stop_loss":null,` +
+				`"trail_price":null,"trail_percent":null,"legs":[` +
+				`{"side":"buy","position_intent":"buy_to_open",` +
+				`"symbol":"AAPL271217C00150000","ratio_qty":"1"},` +
+				`{"side":"sell","position_intent":"sell_to_open",` +
+				`"symbol":"AAPL271217C00160000","ratio_qty":"2"}]}`,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(
+				writer http.ResponseWriter,
+				request *http.Request,
+			) {
+				assert.Equal(t, http.MethodPost, request.Method)
+				assert.Equal(t, "/v2/orders", request.URL.Path)
+				assert.Empty(t, request.Header.Get("Content-Type"))
+				body, err := io.ReadAll(request.Body)
+				if assert.NoError(t, err) {
+					assert.JSONEq(t, test.wantBody, string(body))
+				}
+				writer.Header().Set("Content-Type", "application/json")
+				_, _ = writer.Write([]byte(`{"id":"order-1","qty":0.123456789123456789}`))
+			}))
+			defer server.Close()
+
+			client := NewClient(ClientOpts{BaseURL: server.URL, RetryLimit: -1})
+			order, err := client.PlaceOrder(test.req)
+			require.NoError(t, err)
+			require.NotNil(t, order)
+			assert.Equal(t, "order-1", order.ID)
+			assert.Equal(t, qty.String(), order.Qty.String())
+		})
+	}
+}
+
+func TestGeneratedAddSymbolToWatchlistValidatesEmptySymbol(t *testing.T) {
+	transport := &scriptedTransport{t: t}
+	watchlist, err := newScriptedClient(t, transport, -1).AddSymbolToWatchlist(
+		"watchlist-id",
+		AddSymbolToWatchlistRequest{},
+	)
+	require.ErrorIs(t, err, ErrSymbolMissing)
+	assert.Nil(t, watchlist)
+	assert.Empty(t, transport.responses)
+}
+
+func TestGeneratedTradingTypedMutationsPreservePublicResponseSemantics(t *testing.T) {
+	responses := []struct {
+		name       string
+		status     int
+		body       string
+		wantError  bool
+		wantNonNil bool
+	}{
+		{"empty 200", http.StatusOK, "", true, false},
+		{"empty 204", http.StatusNoContent, "", true, false},
+		{"null", http.StatusOK, "null", false, true},
+		{"empty object", http.StatusOK, "{}", false, true},
+		{"malformed", http.StatusOK, "{", true, false},
+	}
+	for _, mutation := range typedTradingMutationCases() {
+		for _, response := range responses {
+			t.Run(mutation.name+"/"+response.name, func(t *testing.T) {
+				transport := &scriptedTransport{
+					t:        t,
+					statuses: []int{response.status},
+					bodies:   []string{response.body},
+				}
+				value, err := mutation.call(newScriptedClient(t, transport, -1))
+				if response.wantError {
+					require.Error(t, err)
+					assert.Nil(t, value)
+					expected := mutation.decode([]byte(response.body))
+					require.Error(t, expected)
+					assert.Equal(t, reflect.TypeOf(expected), reflect.TypeOf(err))
+					assert.Equal(t, expected.Error(), err.Error())
+					var generatedError *generated.GenericOpenAPIError
+					assert.NotErrorAs(t, err, &generatedError)
+				} else {
+					require.NoError(t, err)
+					if response.wantNonNil {
+						require.NotNil(t, value)
+					}
+				}
+				require.Len(t, transport.responses, 1)
+				assertClosedAfterDrain(t, transport.responses[0])
+			})
+		}
+	}
+}
+
+func TestGeneratedTradingMutationsDoNotRetryRateLimitedRequests(t *testing.T) {
+	for _, mutation := range typedTradingMutationCases() {
+		t.Run(mutation.name, func(t *testing.T) {
+			transport := &scriptedTransport{
+				t:        t,
+				statuses: []int{http.StatusTooManyRequests, http.StatusOK},
+				bodies: []string{
+					`{"code":42910000,"message":"rate limit exceeded"}`,
+					`{}`,
+				},
+			}
+			value, err := mutation.call(newScriptedClient(t, transport, 3))
+			assert.Nil(t, value)
+			var apiError *APIError
+			require.ErrorAs(t, err, &apiError)
+			assert.Equal(t, http.StatusTooManyRequests, apiError.StatusCode)
+			assert.Equal(t, 42910000, apiError.Code)
+			assert.Equal(t, "rate limit exceeded", apiError.Message)
+			var generatedError *generated.GenericOpenAPIError
+			assert.NotErrorAs(t, err, &generatedError)
+			require.Len(t, transport.responses, 1,
+				"non-safe mutation must not retry on 429")
+			assertClosedAfterDrain(t, transport.responses[0])
+		})
+	}
+}
+
+func TestGeneratedTradingMutationAPIErrorsRemainPublic(t *testing.T) {
+	transport := &scriptedTransport{
+		t:        t,
+		statuses: []int{http.StatusUnprocessableEntity},
+		bodies:   []string{`{"code":42210000,"message":"rejected"}`},
+	}
+	_, err := newScriptedClient(t, transport, -1).ReplaceOrder(
+		"order-id",
+		ReplaceOrderRequest{},
+	)
+	var apiError *APIError
+	require.ErrorAs(t, err, &apiError)
+	assert.Equal(t, 42210000, apiError.Code)
+	assert.Equal(t, "rejected", apiError.Message)
+	assert.Equal(t, reflect.TypeOf((*APIError)(nil)), reflect.TypeOf(err))
+	require.Len(t, transport.responses, 1)
+	assertClosedAfterDrain(t, transport.responses[0])
+}
