@@ -2,9 +2,9 @@ name: Go
 
 on:
   push:
-    branches: [master]
+    branches: [master, generated-sdk/beta]
   pull_request:
-    branches: [master]
+    branches: [master, 'generated-sdk/**']
 
 permissions:
   contents: read
