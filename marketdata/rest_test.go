@@ -1535,7 +1535,12 @@ func TestGetCorporateActions(t *testing.T) {
 
 func TestLatestCryptoPerpBar(t *testing.T) {
 	c := DefaultClient
-	c.do = mockResp(`{"bars": {"BTC-PERP": {"c": 101785.3,"h": 101807.9,"l": 101762.8,"n": 314,"o": 101789.1,"t": "2024-12-19T09:52:00Z","v": 25.9751,"vw": 101783.9767854599}}}`)
+	const payload = `{"bars": {"BTC-PERP": {"c": 101785.3,"h": 101807.9,"l": 101762.8,` +
+		`"n": 314,"o": 101789.1,"t": "2024-12-19T09:52:00Z","v": 25.9751,"vw": 101783.9767854599}}}`
+	c.do = func(_ *Client, req *http.Request) (*http.Response, error) {
+		assert.Equal(t, "/v1beta1/crypto-perps/global/latest/bars", req.URL.Path)
+		return mockResp(payload)(nil, req)
+	}
 	got, err := c.GetLatestCryptoPerpBar("BTC-PERP", GetLatestCryptoBarRequest{})
 	require.NoError(t, err)
 	require.NotNil(t, got)
