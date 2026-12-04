@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -124,6 +125,11 @@ func TestLegacySymbolSlashesPreserveEncodedBasePathAndOtherSegments(t *testing.T
 	) {
 		requestURIs = append(requestURIs, request.RequestURI)
 		writer.Header().Set("Content-Type", "application/json")
+		if request.Method == http.MethodDelete &&
+			request.URL.Path != "/proxy/tenant/v2/positions/BTC/USD" {
+			writer.WriteHeader(http.StatusNoContent)
+			return
+		}
 		_, _ = writer.Write([]byte(`{}`))
 	}))
 	defer server.Close()
@@ -136,9 +142,19 @@ func TestLegacySymbolSlashesPreserveEncodedBasePathAndOtherSegments(t *testing.T
 	require.NoError(t, err)
 	_, err = client.GetPosition("BTC/USD")
 	require.NoError(t, err)
+	_, err = client.ClosePosition("BTC/USD", ClosePositionRequest{
+		Qty: decimal.RequireFromString("0.125"),
+	})
+	require.NoError(t, err)
+	require.NoError(t, client.RemoveSymbolFromWatchlist(
+		"bad/id",
+		RemoveSymbolFromWatchlistRequest{Symbol: "BTC/USD"},
+	))
 
 	assert.Equal(t, []string{
 		"/proxy%2Ftenant/v2/assets/BTC/USDT",
 		"/proxy%2Ftenant/v2/positions/BTC/USD?symbol=BTC%2FUSD",
+		"/proxy%2Ftenant/v2/positions/BTC/USD?qty=0.125",
+		"/proxy%2Ftenant/v2/watchlists/bad%2Fid/BTC/USD",
 	}, requestURIs)
 }
