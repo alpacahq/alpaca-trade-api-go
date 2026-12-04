@@ -521,6 +521,13 @@ func TestLateSubscriptionResponseAfterTimeout(t *testing.T) {
 	trades := make(chan Trade, 1)
 	started := make(chan struct{})
 	release := make(chan struct{})
+	var releaseOnce sync.Once
+	closeRelease := func() {
+		releaseOnce.Do(func() {
+			close(release)
+		})
+	}
+	t.Cleanup(closeRelease)
 	var once sync.Once
 
 	c := NewStocksClient(marketdata.IEX,
@@ -590,7 +597,7 @@ func TestLateSubscriptionResponseAfterTimeout(t *testing.T) {
 	case <-time.After(time.Second):
 		require.Fail(t, "subscription timeout was not received")
 	}
-	close(release)
+	closeRelease()
 
 	select {
 	case err = <-subErrCh:
