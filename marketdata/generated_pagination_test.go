@@ -1,7 +1,9 @@
 package marketdata
 
 import (
+	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -9,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/alpacahq/alpaca-trade-api-go/v3/alpaca"
 	"github.com/alpacahq/alpaca-trade-api-go/v3/internal/pagination"
 )
 
@@ -677,5 +680,436 @@ func TestOptionChainQueryEncodingAndMidPageCleanup(t *testing.T) {
 		assert.Nil(t, got)
 		require.Len(t, transport.responses, 1)
 		assertClosedAfterDrain(t, transport.responses[0])
+	})
+}
+
+func newsPagePayload(startID, count int, nextPageToken *string) string {
+	var builder strings.Builder
+	builder.WriteString(`{"news":[`)
+	for i := range count {
+		if i > 0 {
+			builder.WriteByte(',')
+		}
+		fmt.Fprintf(&builder, `{"id":%d}`, startID+i)
+	}
+	builder.WriteString(`],"next_page_token":`)
+	if nextPageToken == nil {
+		builder.WriteString(`null}`)
+	} else {
+		fmt.Fprintf(&builder, `%q}`, *nextPageToken)
+	}
+	return builder.String()
+}
+
+func TestNewsPaginationDefaultsAndNoTotalLimit(t *testing.T) {
+	t.Run("empty request suppresses openapi sort default and returns non-nil empty slice", func(t *testing.T) {
+		var gotPath, gotQuery string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			gotPath = request.URL.Path
+			gotQuery = request.URL.RawQuery
+			return mockResp(`{"news":[],"next_page_token":null}`)(nil, request)
+		}
+
+		got, err := client.GetNews(GetNewsRequest{})
+		require.NoError(t, err)
+		require.NotNil(t, got)
+		assert.Empty(t, got)
+		assert.Equal(t, "/v1beta1/news", gotPath)
+		assert.Equal(t, "limit=50", gotQuery)
+	})
+
+	t.Run("default total limit shrinks final page and stops at 50", func(t *testing.T) {
+		p2 := "news-p2"
+		ignored := "news-p3"
+		var observedQueries []string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(newsPagePayload(1, 30, &p2))(nil, request)
+			}
+			return mockResp(newsPagePayload(31, 20, &ignored))(nil, request)
+		}
+
+		got, err := client.GetNews(GetNewsRequest{PageLimit: 30})
+		require.NoError(t, err)
+		require.Len(t, got, 50)
+		assert.Equal(t, 1, got[0].ID)
+		assert.Equal(t, 50, got[49].ID)
+		assert.Equal(t, []string{
+			"limit=30",
+			"limit=20&page_token=news-p2",
+		}, observedQueries)
+	})
+
+	t.Run("no total limit continues past 50 items and encodes all filters", func(t *testing.T) {
+		p2 := "news-p2"
+		var observedQueries []string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(newsPagePayload(1, 30, &p2))(nil, request)
+			}
+			return mockResp(newsPagePayload(31, 25, nil))(nil, request)
+		}
+
+		got, err := client.GetNews(GetNewsRequest{
+			Symbols:            []string{"AAPL", "TSLA"},
+			Start:              time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC),
+			End:                time.Date(2026, time.January, 3, 0, 0, 0, 0, time.UTC),
+			Sort:               SortAsc,
+			IncludeContent:     true,
+			ExcludeContentless: true,
+			NoTotalLimit:       true,
+		})
+		require.NoError(t, err)
+		require.Len(t, got, 55)
+		assert.Equal(t, []string{
+			"end=2026-01-03T00%3A00%3A00Z&exclude_contentless=true&include_content=true" +
+				"&sort=asc&start=2026-01-02T00%3A00%3A00Z&symbols=AAPL%2CTSLA",
+			"end=2026-01-03T00%3A00%3A00Z&exclude_contentless=true&include_content=true" +
+				"&page_token=news-p2&sort=asc&start=2026-01-02T00%3A00%3A00Z&symbols=AAPL%2CTSLA",
+		}, observedQueries)
+	})
+}
+
+func TestNewsPaginationTokensOversizedAndErrors(t *testing.T) {
+	t.Run("advances once on single empty token and rejects repeated empty token", func(t *testing.T) {
+		var observedQueries []string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(`{"news":[{"id":1}],"next_page_token":""}`)(nil, request)
+			}
+			return mockResp(`{"news":[]}`)(nil, request)
+		}
+
+		got, err := client.GetNews(GetNewsRequest{PageLimit: 1})
+		require.NoError(t, err)
+		require.Len(t, got, 1)
+		assert.Equal(t, []string{"limit=1", "limit=1&page_token="}, observedQueries)
+
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"news":[{"id":1}],"next_page_token":""}`,
+				`{"news":[{"id":2}],"next_page_token":""}`,
+			},
+		}
+		got, err = newScriptedClient(t, transport, -1).GetNews(GetNewsRequest{PageLimit: 1})
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		assert.Nil(t, got)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("rejects repeated non-empty token and closes page bodies", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"news":[{"id":1}],"next_page_token":"repeat"}`,
+				`{"news":[{"id":2}],"next_page_token":"repeat"}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetNews(GetNewsRequest{PageLimit: 1})
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		assert.Nil(t, got)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("empty intermediate page and oversized page exit before cycle check", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"news":[],"next_page_token":"cycle"}`,
+				`{"news":[{"id":1},{"id":2},{"id":3}],"next_page_token":"cycle"}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetNews(
+			GetNewsRequest{PageLimit: 2, TotalLimit: 2},
+		)
+		require.NoError(t, err)
+		require.Len(t, got, 3)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("invalid base url and wrapped api, decode, and nil response errors", func(t *testing.T) {
+		badURLClient := NewClient(ClientOpts{BaseURL: "http://[::1]:namedport"})
+		badURLClient.do = func(_ *Client, _ *http.Request) (*http.Response, error) {
+			t.Fatal("server should not be called on invalid news url")
+			return nil, nil
+		}
+		_, err := badURLClient.GetNews(GetNewsRequest{})
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "invalid news url:")
+
+		apiTransport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusUnprocessableEntity},
+			bodies:   []string{`{"code":42220000,"message":"news rejected"}`},
+		}
+		_, err = newScriptedClient(t, apiTransport, -1).GetNews(GetNewsRequest{})
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get news:")
+		var apiErr *alpaca.APIError
+		require.ErrorAs(t, err, &apiErr)
+		assert.Equal(t, 42220000, apiErr.Code)
+		require.Len(t, apiTransport.responses, 1)
+		assertClosedAfterDrain(t, apiTransport.responses[0])
+
+		decodeTransport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK},
+			bodies:   []string{`{"news":[{"id":1}],"next_page_token":7}`},
+		}
+		_, err = newScriptedClient(t, decodeTransport, -1).GetNews(GetNewsRequest{})
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to unmarshal news:")
+		require.Len(t, decodeTransport.responses, 1)
+		assertClosedAfterDrain(t, decodeTransport.responses[0])
+
+		nilClient := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		nilClient.do = func(_ *Client, _ *http.Request) (*http.Response, error) {
+			return nil, nil
+		}
+		_, err = nilClient.GetNews(GetNewsRequest{})
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get news:")
+
+		var page newsResponse
+		err = fetchGeneratedNewsPage(
+			func(_ func(*http.Request)) (*http.Response, error) {
+				return nil, nil
+			},
+			nil,
+			&page,
+		)
+		require.EqualError(t, err, "generated marketdata page response is nil")
+	})
+
+	t.Run("mid-page api error discards partial news and closes all bodies", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusUnprocessableEntity},
+			bodies: []string{
+				`{"news":[{"id":1}],"next_page_token":"p2"}`,
+				`{"code":42220001,"message":"second news page rejected"}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetNews(GetNewsRequest{PageLimit: 1})
+		require.Error(t, err)
+		assert.Nil(t, got)
+		assert.Contains(t, err.Error(), "failed to get news:")
+		var apiErr *alpaca.APIError
+		require.ErrorAs(t, err, &apiErr)
+		assert.Equal(t, 42220001, apiErr.Code)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+}
+
+func TestCorporateActionsPaginationQueryAccumulationAndCycles(t *testing.T) {
+	t.Run("empty request suppresses openapi defaults", func(t *testing.T) {
+		var gotPath, gotQuery string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			gotPath = request.URL.Path
+			gotQuery = request.URL.RawQuery
+			return mockResp(`{"corporate_actions":{},"next_page_token":null}`)(nil, request)
+		}
+
+		got, err := client.GetCorporateActions(GetCorporateActionsRequest{})
+		require.NoError(t, err)
+		assert.Equal(t, CorporateActions{}, got)
+		assert.Equal(t, "/v1/corporate-actions", gotPath)
+		assert.Empty(t, gotQuery)
+	})
+
+	t.Run("encodes filters, shrinks final page limit, and accumulates all 15 action slices", func(t *testing.T) {
+		var observedQueries []string
+		page1 := `{"corporate_actions":{` +
+			`"reverse_splits":[{"id":"rs-1"}],"forward_splits":[{"id":"fs-1"}],` +
+			`"unit_splits":[{"id":"us-1"}],"cash_dividends":[{"id":"cd-1"}],` +
+			`"cash_mergers":[{"id":"cm-1"}],"stock_mergers":[{"id":"sm-1"}],` +
+			`"stock_and_cash_mergers":[{"id":"scm-1"}],"stock_dividends":[{"id":"sd-1"}]` +
+			`},"next_page_token":"ca-p2"}`
+		page2 := `{"corporate_actions":{` +
+			`"redemptions":[{"id":"rd-1"}],"spin_offs":[{"id":"so-1"}],` +
+			`"name_changes":[{"id":"nc-1"}],"worthless_removals":[{"id":"wr-1"}],` +
+			`"rights_distributions":[{"id":"rg-1"}],"partial_calls":[{"id":"pc-1"}],` +
+			`"reorganizations":[{"id":"ro-1"}]` +
+			`},"next_page_token":null}`
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(page1)(nil, request)
+			}
+			return mockResp(page2)(nil, request)
+		}
+
+		got, err := client.GetCorporateActions(GetCorporateActionsRequest{
+			Symbols:    []string{"AAPL", "MSFT"},
+			Cusips:     []string{"037833100"},
+			Types:      []string{"cash_dividend", "forward_split"},
+			IDs:        []string{"id-1", "id-2"},
+			Start:      civil.Date{Year: 2026, Month: time.January, Day: 1},
+			End:        civil.Date{Year: 2026, Month: time.January, Day: 31},
+			Sort:       SortAsc,
+			PageLimit:  10,
+			TotalLimit: 15,
+		})
+		require.NoError(t, err)
+		require.Len(t, got.ReverseSplits, 1)
+		require.Len(t, got.ForwardSplits, 1)
+		require.Len(t, got.UnitSplits, 1)
+		require.Len(t, got.CashDividends, 1)
+		require.Len(t, got.CashMergers, 1)
+		require.Len(t, got.StockMergers, 1)
+		require.Len(t, got.StockAndCashMergers, 1)
+		require.Len(t, got.StockDividends, 1)
+		require.Len(t, got.Redemptions, 1)
+		require.Len(t, got.SpinOffs, 1)
+		require.Len(t, got.NameChanges, 1)
+		require.Len(t, got.WorthlessRemovals, 1)
+		require.Len(t, got.RightsDistributions, 1)
+		require.Len(t, got.PartialCalls, 1)
+		require.Len(t, got.Reorganizations, 1)
+		assert.Equal(t, []string{
+			"cusips=037833100&end=2026-01-31&ids=id-1%2Cid-2&limit=10" +
+				"&sort=asc&start=2026-01-01&symbols=AAPL%2CMSFT&types=cash_dividend%2Cforward_split",
+			"cusips=037833100&end=2026-01-31&ids=id-1%2Cid-2&limit=7&page_token=ca-p2" +
+				"&sort=asc&start=2026-01-01&symbols=AAPL%2CMSFT&types=cash_dividend%2Cforward_split",
+		}, observedQueries)
+	})
+
+	t.Run("empty intermediate page and oversized page exit before cycle check", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"corporate_actions":{},"next_page_token":"cycle"}`,
+				`{"corporate_actions":{"cash_dividends":[{"id":"ca-1"},{"id":"ca-2"},{"id":"ca-3"}]},` +
+					`"next_page_token":"cycle"}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetCorporateActions(
+			GetCorporateActionsRequest{PageLimit: 2, TotalLimit: 2},
+		)
+		require.NoError(t, err)
+		require.Len(t, got.CashDividends, 3)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("empty token advances once and repeated token preserves partial results", func(t *testing.T) {
+		var observedQueries []string
+		client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		callCount := 0
+		client.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			observedQueries = append(observedQueries, request.URL.RawQuery)
+			callCount++
+			if callCount == 1 {
+				return mockResp(`{"corporate_actions":{"cash_dividends":[{"id":"ca-1"}]},"next_page_token":""}`)(
+					nil,
+					request,
+				)
+			}
+			return mockResp(`{"corporate_actions":{}}`)(nil, request)
+		}
+
+		got, err := client.GetCorporateActions(GetCorporateActionsRequest{PageLimit: 1})
+		require.NoError(t, err)
+		require.Len(t, got.CashDividends, 1)
+		assert.Equal(t, []string{"limit=1", "limit=1&page_token="}, observedQueries)
+
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusOK},
+			bodies: []string{
+				`{"corporate_actions":{"cash_dividends":[{"id":"ca-1"}]},"next_page_token":"repeat"}`,
+				`{"corporate_actions":{"cash_dividends":[{"id":"ca-2"}]},"next_page_token":"repeat"}`,
+			},
+		}
+		got, err = newScriptedClient(t, transport, -1).GetCorporateActions(GetCorporateActionsRequest{})
+		require.ErrorIs(t, err, pagination.ErrRepeatedToken)
+		require.Len(t, got.CashDividends, 2)
+		assert.Equal(t, "ca-1", got.CashDividends[0].ID)
+		assert.Equal(t, "ca-2", got.CashDividends[1].ID)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
+	})
+
+	t.Run("rejects malformed next_page_token and closes body", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK},
+			bodies:   []string{`{"corporate_actions":{"cash_dividends":[{"id":"ca-1"}]},"next_page_token":7}`},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetCorporateActions(GetCorporateActionsRequest{})
+		require.Error(t, err)
+		assert.Equal(t, CorporateActions{}, got)
+		require.Len(t, transport.responses, 1)
+		assertClosedAfterDrain(t, transport.responses[0])
+	})
+
+	t.Run("mid-page api error preserves partial corporate actions and closes all bodies", func(t *testing.T) {
+		transport := &scriptedTransport{
+			t:        t,
+			statuses: []int{http.StatusOK, http.StatusUnprocessableEntity},
+			bodies: []string{
+				`{"corporate_actions":{"cash_dividends":[{"id":"ca-1"}]},"next_page_token":"p2"}`,
+				`{"code":42220002,"message":"second corporate actions page rejected"}`,
+			},
+		}
+		got, err := newScriptedClient(t, transport, -1).GetCorporateActions(
+			GetCorporateActionsRequest{PageLimit: 1},
+		)
+		require.Error(t, err)
+		assert.NotContains(t, err.Error(), "failed to get")
+		var apiErr *alpaca.APIError
+		require.ErrorAs(t, err, &apiErr)
+		assert.Equal(t, 42220002, apiErr.Code)
+		require.Len(t, got.CashDividends, 1)
+		assert.Equal(t, "ca-1", got.CashDividends[0].ID)
+		require.Len(t, transport.responses, 2)
+		assert.True(t, transport.closedBeforeCall[1])
+		for _, response := range transport.responses {
+			assertClosedAfterDrain(t, response)
+		}
 	})
 }
