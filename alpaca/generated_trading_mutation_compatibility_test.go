@@ -1,6 +1,7 @@
 package alpaca
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -55,6 +56,13 @@ func typedTradingMutationCases() []typedTradingMutationCase {
 			name: "replace order",
 			call: func(client *Client) (any, error) {
 				return client.ReplaceOrder("order-id", ReplaceOrderRequest{})
+			},
+			decode: decodeOrder,
+		},
+		{
+			name: "close position",
+			call: func(client *Client) (any, error) {
+				return client.ClosePosition("AAPL", ClosePositionRequest{})
 			},
 			decode: decodeOrder,
 		},
@@ -362,6 +370,16 @@ func TestGeneratedAddSymbolToWatchlistValidatesEmptySymbol(t *testing.T) {
 	assert.Empty(t, transport.responses)
 }
 
+func TestGeneratedRemoveSymbolFromWatchlistValidatesEmptySymbol(t *testing.T) {
+	transport := &scriptedTransport{t: t}
+	err := newScriptedClient(t, transport, -1).RemoveSymbolFromWatchlist(
+		"watchlist-id",
+		RemoveSymbolFromWatchlistRequest{},
+	)
+	require.ErrorIs(t, err, ErrSymbolMissing)
+	assert.Empty(t, transport.responses)
+}
+
 func TestGeneratedTradingTypedMutationsPreservePublicResponseSemantics(t *testing.T) {
 	responses := []struct {
 		name       string
@@ -451,4 +469,335 @@ func TestGeneratedTradingMutationAPIErrorsRemainPublic(t *testing.T) {
 	assert.Equal(t, reflect.TypeOf((*APIError)(nil)), reflect.TypeOf(err))
 	require.Len(t, transport.responses, 1)
 	assertClosedAfterDrain(t, transport.responses[0])
+}
+
+func TestGeneratedDeleteMutationsDoNotRetryRateLimitedRequests(t *testing.T) {
+	tests := []struct {
+		name string
+		call func(*Client) error
+	}{
+		{
+			name: "cancel order",
+			call: func(client *Client) error {
+				return client.CancelOrder("order-id")
+			},
+		},
+		{
+			name: "cancel all orders",
+			call: func(client *Client) error {
+				return client.CancelAllOrders()
+			},
+		},
+		{
+			name: "close all positions",
+			call: func(client *Client) error {
+				orders, err := client.CloseAllPositions(CloseAllPositionsRequest{})
+				assert.Nil(t, orders)
+				return err
+			},
+		},
+		{
+			name: "remove watchlist symbol",
+			call: func(client *Client) error {
+				return client.RemoveSymbolFromWatchlist(
+					"watchlist-id",
+					RemoveSymbolFromWatchlistRequest{Symbol: "AAPL"},
+				)
+			},
+		},
+		{
+			name: "delete watchlist",
+			call: func(client *Client) error {
+				return client.DeleteWatchlist("watchlist-id")
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			transport := &scriptedTransport{
+				t:        t,
+				statuses: []int{http.StatusTooManyRequests, http.StatusOK},
+				bodies: []string{
+					`{"code":42910000,"message":"rate limit exceeded"}`,
+					`[]`,
+				},
+			}
+			err := test.call(newScriptedClient(t, transport, 3))
+			var apiError *APIError
+			require.ErrorAs(t, err, &apiError)
+			assert.Equal(t, http.StatusTooManyRequests, apiError.StatusCode)
+			assert.Equal(t, 42910000, apiError.Code)
+			assert.Equal(t, "rate limit exceeded", apiError.Message)
+			var generatedError *generated.GenericOpenAPIError
+			assert.NotErrorAs(t, err, &generatedError)
+			require.Len(t, transport.responses, 1,
+				"non-safe delete mutation must not retry on 429")
+			assertClosedAfterDrain(t, transport.responses[0])
+		})
+	}
+}
+
+func TestGeneratedTradingMutationsPreserveLegacySlashPaths(t *testing.T) {
+	tests := []struct {
+		name     string
+		wantURI  string
+		response string
+		call     func(*Client) error
+	}{
+		{
+			name:     "close position",
+			wantURI:  "/v2/positions/BTC/USD?qty=0.125",
+			response: `{}`,
+			call: func(client *Client) error {
+				_, err := client.ClosePosition("BTC/USD", ClosePositionRequest{
+					Qty: decimal.RequireFromString("0.125"),
+				})
+				return err
+			},
+		},
+		{
+			name:    "remove watchlist symbol",
+			wantURI: "/v2/watchlists/watchlist-id/BTC/USD",
+			call: func(client *Client) error {
+				return client.RemoveSymbolFromWatchlist(
+					"watchlist-id",
+					RemoveSymbolFromWatchlistRequest{Symbol: "BTC/USD"},
+				)
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(
+				writer http.ResponseWriter,
+				request *http.Request,
+			) {
+				assert.Equal(t, test.wantURI, request.RequestURI)
+				writer.Header().Set("Content-Type", "application/json")
+				if test.response == "" {
+					writer.WriteHeader(http.StatusNoContent)
+					return
+				}
+				_, _ = writer.Write([]byte(test.response))
+			}))
+			defer server.Close()
+			client := NewClient(ClientOpts{BaseURL: server.URL, RetryLimit: -1})
+			require.NoError(t, test.call(client))
+		})
+	}
+}
+
+func TestGeneratedPositionMutationsPreserveLegacyQueries(t *testing.T) {
+	tests := []struct {
+		name     string
+		wantURI  string
+		response string
+		call     func(*Client) error
+	}{
+		{
+			name:     "close position qty and percentage",
+			wantURI:  "/v2/positions/AAPL?percentage=12.3456789123456789&qty=0.123456789123456789",
+			response: `{}`,
+			call: func(client *Client) error {
+				_, err := client.ClosePosition("AAPL", ClosePositionRequest{
+					Qty:        decimal.RequireFromString("0.123456789123456789"),
+					Percentage: decimal.RequireFromString("12.3456789123456789"),
+				})
+				return err
+			},
+		},
+		{
+			name:     "close all positions false",
+			wantURI:  "/v2/positions?cancel_orders=false",
+			response: `[]`,
+			call: func(client *Client) error {
+				orders, err := client.CloseAllPositions(
+					CloseAllPositionsRequest{CancelOrders: false},
+				)
+				if err == nil {
+					require.NotNil(t, orders)
+					require.Empty(t, orders)
+				}
+				return err
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(
+				writer http.ResponseWriter,
+				request *http.Request,
+			) {
+				assert.Equal(t, http.MethodDelete, request.Method)
+				assert.Equal(t, test.wantURI, request.RequestURI)
+				writer.Header().Set("Content-Type", "application/json")
+				_, _ = writer.Write([]byte(test.response))
+			}))
+			defer server.Close()
+			client := NewClient(ClientOpts{BaseURL: server.URL, RetryLimit: -1})
+			require.NoError(t, test.call(client))
+		})
+	}
+}
+
+func TestGeneratedOrderDeletesPreserveRoutesAndMultiStatusDrain(t *testing.T) {
+	tests := []struct {
+		name     string
+		wantURI  string
+		status   int
+		response string
+		call     func(*Client) error
+	}{
+		{
+			name:    "cancel order escapes id and handles 204",
+			wantURI: "/v2/orders/order%2F1",
+			status:  http.StatusNoContent,
+			call: func(client *Client) error {
+				return client.CancelOrder("order/1")
+			},
+		},
+		{
+			name:     "cancel all orders drains 207 multi-status",
+			wantURI:  "/v2/orders",
+			status:   http.StatusMultiStatus,
+			response: `[{"id":"ord-1","status":200},{"id":"ord-2","status":500}]`,
+			call: func(client *Client) error {
+				return client.CancelAllOrders()
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(
+				writer http.ResponseWriter,
+				request *http.Request,
+			) {
+				assert.Equal(t, http.MethodDelete, request.Method)
+				assert.Equal(t, test.wantURI, request.RequestURI)
+				if test.response != "" {
+					writer.Header().Set("Content-Type", "application/json")
+				}
+				writer.WriteHeader(test.status)
+				if test.response != "" {
+					_, _ = writer.Write([]byte(test.response))
+				}
+			}))
+			defer server.Close()
+
+			client := NewClient(ClientOpts{BaseURL: server.URL, RetryLimit: -1})
+			require.NoError(t, test.call(client))
+		})
+	}
+}
+
+func TestGeneratedCloseAllPositionsMultiStatusJoinsErrors(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(
+		writer http.ResponseWriter,
+		request *http.Request,
+	) {
+		assert.Equal(t, http.MethodDelete, request.Method)
+		assert.Equal(t, "/v2/positions?cancel_orders=true", request.RequestURI)
+		writer.Header().Set("Content-Type", "application/json")
+		writer.Header().Set("X-Request-ID", "req-multi-207")
+		writer.WriteHeader(http.StatusMultiStatus)
+		_, _ = writer.Write([]byte(
+			`[{"symbol":"AAPL","status":200,"body":{"id":"order-1","symbol":"AAPL"}},` +
+				`{"symbol":"MSFT","status":422,"body":{"code":42210000,"message":"insufficient qty"}},` +
+				`{"symbol":"NVDA","status":500,"body":{"code":50010000,"message":"internal failure"}}]`,
+		))
+	}))
+	defer server.Close()
+
+	client := NewClient(ClientOpts{BaseURL: server.URL, RetryLimit: -1})
+	orders, err := client.CloseAllPositions(CloseAllPositionsRequest{CancelOrders: true})
+	require.Len(t, orders, 1)
+	assert.Equal(t, "order-1", orders[0].ID)
+	assert.Equal(t, "AAPL", orders[0].Symbol)
+
+	var joined interface{ Unwrap() []error }
+	require.ErrorAs(t, err, &joined)
+	joinedErrs := joined.Unwrap()
+	require.Len(t, joinedErrs, 2)
+
+	var firstErr *APIError
+	require.ErrorAs(t, joinedErrs[0], &firstErr)
+	assert.Equal(t, http.StatusUnprocessableEntity, firstErr.StatusCode)
+	assert.Equal(t, 42210000, firstErr.Code)
+	assert.Equal(t, "insufficient qty", firstErr.Message)
+	assert.Equal(t, "req-multi-207", firstErr.RequestID)
+
+	var secondErr *APIError
+	require.ErrorAs(t, joinedErrs[1], &secondErr)
+	assert.Equal(t, http.StatusInternalServerError, secondErr.StatusCode)
+	assert.Equal(t, 50010000, secondErr.Code)
+	assert.Equal(t, "internal failure", secondErr.Message)
+	assert.Equal(t, "req-multi-207", secondErr.RequestID)
+}
+
+func TestDeleteWatchlistIgnoresSuccessfulResponseReadError(t *testing.T) {
+	tests := []struct {
+		name   string
+		status int
+		call   func(*Client) error
+	}{
+		{
+			name:   "delete watchlist 204",
+			status: http.StatusNoContent,
+			call: func(client *Client) error {
+				return client.DeleteWatchlist("watchlist-id")
+			},
+		},
+		{
+			name:   "remove watchlist symbol 200",
+			status: http.StatusOK,
+			call: func(client *Client) error {
+				return client.RemoveSymbolFromWatchlist(
+					"watchlist-id",
+					RemoveSymbolFromWatchlistRequest{Symbol: "AAPL"},
+				)
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			body := &mutationReadErrorBody{}
+			client := NewClient(ClientOpts{
+				BaseURL: "http://alpaca.test",
+				HTTPClient: &http.Client{Transport: alpacaRoundTripperFunc(
+					func(request *http.Request) (*http.Response, error) {
+						return &http.Response{
+							StatusCode: test.status,
+							Status:     http.StatusText(test.status),
+							Header:     http.Header{},
+							Body:       body,
+							Request:    request,
+						}, nil
+					},
+				)},
+				RetryLimit: -1,
+			})
+
+			require.NoError(t, test.call(client))
+			assert.True(t, body.closed)
+			assert.Equal(t, 1, body.closeCalls)
+		})
+	}
+}
+
+type mutationReadErrorBody struct {
+	closed     bool
+	closeCalls int
+}
+
+func (*mutationReadErrorBody) Read([]byte) (int, error) {
+	return 0, errors.New("terminal read failure")
+}
+
+func (body *mutationReadErrorBody) Close() error {
+	body.closed = true
+	body.closeCalls++
+	return nil
 }
