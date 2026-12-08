@@ -6,10 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/registry"
 	md "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/marketdata"
 	tr "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/trading"
-
-	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-conformance/internal/registry"
 )
 
 //nolint:gocognit // Keeping every reflection assertion local makes all 100 mappings auditable.
@@ -19,12 +18,12 @@ func TestEveryRegistryIdentityResolvesToGeneratedMethods(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	clients := map[string]reflect.Value{
-		"trading":     reflect.ValueOf(tr.NewAPIClient(tr.NewConfiguration())),
-		"market_data": reflect.ValueOf(md.NewAPIClient(md.NewConfiguration())),
+	clients := map[registry.API]reflect.Value{
+		registry.APITrading:    reflect.ValueOf(tr.NewAPIClient(tr.NewConfiguration())),
+		registry.APIMarketData: reflect.ValueOf(md.NewAPIClient(md.NewConfiguration())),
 	}
 	for _, op := range reg.Operations {
-		t.Run(op.API+"/"+op.OperationID, func(t *testing.T) {
+		t.Run(string(op.API)+"/"+string(op.OperationID), func(t *testing.T) {
 			t.Parallel()
 			client := clients[op.API]
 			serviceName := strings.TrimSuffix(op.Service, "Service")

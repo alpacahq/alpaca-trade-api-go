@@ -12,12 +12,12 @@ from pathlib import Path
 
 MANIFEST = Path("tools/generated-sdk/source-manifest.json")
 ROOTS = (
-    Path("cmd/alpaca-generated-conformance"),
+    Path("cmd/alpaca-generated-client-conformance"),
     Path("internal/generated/trading"),
     Path("internal/generated/marketdata"),
 )
 FILES = (
-    Path("cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json"),
+    Path("cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json"),
     Path("tools/generated-sdk/inventory/spec-to-generated.json"),
     Path("tools/generated-sdk/specs/provenance.json"),
     Path("tools/generated-sdk/specs/trading.openapi.json"),

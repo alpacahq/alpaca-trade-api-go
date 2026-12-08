@@ -75,9 +75,11 @@ func guardCommandSources(root string) ([]string, error) {
 			if !strings.HasPrefix(value, "github.com/alpacahq/alpaca-trade-api-go/v3") {
 				continue
 			}
-			if strings.Contains(value, "/internal/generated/") ||
-				strings.Contains(value, "/cmd/alpaca-generated-conformance/internal/") ||
-				strings.HasSuffix(value, "/cmd/alpaca-generated-conformance/internal/protocol") {
+			if strings.HasPrefix(value, "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/") ||
+				strings.HasPrefix(
+					value,
+					"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/",
+				) {
 				continue
 			}
 			findings = append(findings, fmt.Sprintf("%s imports forbidden repository package %s", path, value))

@@ -14,8 +14,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-conformance/internal/protocol"
-	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-conformance/internal/registry"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/protocol"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/registry"
 )
 
 //nolint:gocognit // Explicit per-record assertions are easier to audit than hidden helpers.
@@ -24,10 +24,10 @@ func TestOperationListsAreCompleteAndExposeExactSSEExclusions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"trading", "data"} {
+	for _, api := range []protocol.API{protocol.APITrading, protocol.APIData} {
 		want := len(reg.ForAPI(api))
-		t.Run(api, func(t *testing.T) {
-			code, stdout, stderr := invoke(t, api, "", nil, true)
+		t.Run(string(api), func(t *testing.T) {
+			code, stdout, stderr := invoke(t, string(api), "", nil, true)
 			if code != 0 || stderr != "" {
 				t.Fatalf("code=%d stderr=%q", code, stderr)
 			}
@@ -318,6 +318,75 @@ func TestInputAndExitClassificationFailsClosed(t *testing.T) {
 	}
 }
 
+func TestInvalidCLIFlagsFailClosed(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name    string
+		args    []string
+		wantAPI protocol.API
+		wantMsg string
+	}{
+		{"empty args", nil, "", "expected subcommand: contract"},
+		{"wrong subcommand", []string{"verify"}, "", "expected subcommand: contract"},
+		{"unknown flag", []string{"contract", "--unknown"}, "", "flag provided but not defined"},
+		{
+			"unexpected positional",
+			[]string{"contract", "--api", "trading", "--list-operations", "extra"},
+			protocol.APITrading,
+			"unexpected positional arguments",
+		},
+		{"missing api", []string{"contract", "--list-operations"}, "", "--api must be trading or data"},
+		{
+			"invalid api",
+			[]string{"contract", "--api", "broker", "--list-operations"},
+			"",
+			"--api must be trading or data",
+		},
+		{
+			"neither mode",
+			[]string{"contract", "--api", "trading"},
+			protocol.APITrading,
+			"exactly one of --list-operations or --case-json-file is required",
+		},
+		{
+			"both modes",
+			[]string{"contract", "--api", "trading", "--list-operations", "--case-json-file", "case.json"},
+			protocol.APITrading,
+			"exactly one of --list-operations or --case-json-file is required",
+		},
+		{
+			"list with base url",
+			[]string{"contract", "--api", "trading", "--list-operations", "--base-url", "http://127.0.0.1:1"},
+			protocol.APITrading,
+			"--base-url is not accepted with --list-operations",
+		},
+		{
+			"case without base url",
+			[]string{"contract", "--api", "trading", "--case-json-file", "case.json"},
+			protocol.APITrading,
+			"--base-url is required with --case-json-file",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var stdout, stderr bytes.Buffer
+			exit := Run(context.Background(), tc.args, &stdout, &stderr)
+			if exit != protocol.ExitInvalid {
+				t.Fatalf("exit = %d, want %d (stdout=%s)", exit, protocol.ExitInvalid, stdout.String())
+			}
+			var diagnostic protocol.Diagnostic
+			decodeOne(t, strings.TrimSpace(stdout.String()), &diagnostic)
+			if diagnostic.API != tc.wantAPI ||
+				diagnostic.Code != codeInvalidCLI ||
+				diagnostic.ExitCode != protocol.ExitInvalid ||
+				!strings.Contains(diagnostic.Message, tc.wantMsg) {
+				t.Fatalf("diagnostic = %+v, want api=%q code=%q msg~%q", diagnostic, tc.wantAPI, codeInvalidCLI, tc.wantMsg)
+			}
+		})
+	}
+}
+
 func TestInvalidAPIDiagnosticOmitsOutOfSchemaValue(t *testing.T) {
 	t.Parallel()
 	var stdout, stderr bytes.Buffer
@@ -383,7 +452,7 @@ func TestExactOptionalMetadataReachesTransport(t *testing.T) {
 		_, _ = io.WriteString(w, `{}`)
 	}))
 	defer server.Close()
-	specVersion, ok := registry.SpecVersion("trading")
+	specVersion, ok := registry.SpecVersion(protocol.APITrading)
 	if !ok {
 		t.Fatal("missing trading spec version")
 	}
@@ -467,6 +536,28 @@ func TestEveryEnvelopeWriteFailureIsInfrastructure(t *testing.T) {
 				t.Fatalf("code=%d stderr=%q", code, stderr.String())
 			}
 		})
+	}
+}
+
+func TestDiagnosticStderrWriteFailurePromotesToInfrastructure(t *testing.T) {
+	t.Parallel()
+	var stdout bytes.Buffer
+	code := Run(
+		context.Background(),
+		[]string{"contract", "--api", "trading"},
+		&stdout,
+		errorWriter{},
+	)
+	if code != protocol.ExitInfra {
+		t.Fatalf("code=%d stdout=%s, want %d", code, stdout.String(), protocol.ExitInfra)
+	}
+	var diagnostic protocol.Diagnostic
+	decodeOne(t, strings.TrimSpace(stdout.String()), &diagnostic)
+	if diagnostic.API != protocol.APITrading ||
+		diagnostic.Code != "infrastructure" ||
+		diagnostic.ExitCode != protocol.ExitInfra ||
+		!strings.Contains(diagnostic.Message, "write stderr diagnostic") {
+		t.Fatalf("diagnostic = %+v", diagnostic)
 	}
 }
 

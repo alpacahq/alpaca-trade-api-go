@@ -158,8 +158,8 @@ generated-sdk-registry-update: generated-sdk-require-offline-go generated-sdk-re
 
 .PHONY: generated-sdk-command-check
 generated-sdk-command-check: generated-sdk-require-offline-go generated-sdk-registry-check ## Build and test the generated conformance command offline
-	@output=$$(mktemp); trap 'rm -f "$$output"' EXIT; $(GENERATED_SDK_OFFLINE_GO) build -o "$$output" ./cmd/alpaca-generated-conformance
-	$(GENERATED_SDK_OFFLINE_GO) test -count=1 ./cmd/alpaca-generated-conformance/...
+	@output=$$(mktemp); trap 'rm -f "$$output"' EXIT; $(GENERATED_SDK_OFFLINE_GO) build -o "$$output" ./cmd/alpaca-generated-client-conformance
+	$(GENERATED_SDK_OFFLINE_GO) test -count=1 ./cmd/alpaca-generated-client-conformance/...
 
 .PHONY: generated-sdk-wire-check
 generated-sdk-wire-check: generated-sdk-require-offline-go ## Run generated wire-fidelity, strict-decoder, publication, and mutation checks offline

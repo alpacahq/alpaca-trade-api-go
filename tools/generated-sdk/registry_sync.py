@@ -14,10 +14,10 @@ from typing import Any
 
 CANONICAL = Path("tools/generated-sdk/inventory/spec-to-generated.json")
 EMBEDDED = Path(
-    "cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json"
+    "cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json"
 )
 REGISTRY_SOURCE = Path(
-    "cmd/alpaca-generated-conformance/internal/registry/registry.go"
+    "cmd/alpaca-generated-client-conformance/internal/registry/registry.go"
 )
 GENERATION_MANIFEST = Path("tools/generated-sdk/evidence/generation.json")
 SPECS = {

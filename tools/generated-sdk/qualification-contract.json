@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "sdk_owned_inputs": {
-    "generated_command": "cmd/alpaca-generated-conformance",
+    "generated_command": "cmd/alpaca-generated-client-conformance",
     "source_manifest": "tools/generated-sdk/source-manifest.json",
     "specs": "tools/generated-sdk/specs",
     "registry": "tools/generated-sdk/inventory/spec-to-generated.json",
-    "embedded_registry": "cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json"
+    "embedded_registry": "cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json"
   },
   "command_capabilities": {
     "generated_conformance_protocol": "stage2.generated-conformance.v1",

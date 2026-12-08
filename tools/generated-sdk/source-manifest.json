@@ -1,104 +1,104 @@
 {
   "files": [
     {
-      "path": "cmd/alpaca-generated-conformance/guards_test.go",
-      "sha256": "6843e824f080d41247acfbd16c5926d1ebb80756ff051b7efa468957291c459e",
-      "size": 3293
+      "path": "cmd/alpaca-generated-client-conformance/guards_test.go",
+      "sha256": "303ea4c42fb033c80c7121d37d71a2628c39b9011779d2212fa6c6ec12ba08f6",
+      "size": 3316
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/app/app.go",
-      "sha256": "e8216dd408ee8ee1cfac9143dfc59b3aa1778375f585813576fdcf2b62430df8",
-      "size": 6705
+      "path": "cmd/alpaca-generated-client-conformance/internal/app/app.go",
+      "sha256": "96f6dfcc0a0aff6ce084cf906de7300f0fc35a15d4c22e7fa0fe1a9a9ceadaa4",
+      "size": 8573
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/app/app_test.go",
-      "sha256": "5974c693385e4c85e2dd52b5163db04873f34621f9e6dbbd1bd1d9a4f6aa0d4b",
-      "size": 22565
+      "path": "cmd/alpaca-generated-client-conformance/internal/app/app_test.go",
+      "sha256": "296d287a578d65c1682549577b15253f729daaa580e3189d14efc2a496c71c2a",
+      "size": 25668
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/driver/driver.go",
-      "sha256": "32df90aad82c357f208bb7643683ef1826af1c453ba2f4917a8c596f07c4acc3",
-      "size": 18708
+      "path": "cmd/alpaca-generated-client-conformance/internal/driver/driver.go",
+      "sha256": "fe32f27a36363c77a31091caaa5b14815860b45ba42e6c810a4ab629316be27d",
+      "size": 18782
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/driver/registry_test.go",
-      "sha256": "056cb3adb7883d66faa70b945ce49e8bc7da80764ffe31b6a6b91b72566d2573",
-      "size": 2315
+      "path": "cmd/alpaca-generated-client-conformance/internal/driver/registry_test.go",
+      "sha256": "b9dd1fbd1cae801b6a5c69935d4c0a28f5728b6c2bdefb1786628bd1c9e4e554",
+      "size": 2361
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/protocol.go",
-      "sha256": "b06cd496ed58310a56b77ae4451e654a3b6d2e63d8808316b01294aaec641d65",
-      "size": 13832
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/protocol.go",
+      "sha256": "9112abf515b57c9b5d22622a7f54a6d189e0809f8a348d57bf83f989f18a979b",
+      "size": 14433
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/protocol_test.go",
-      "sha256": "74843cfb7c5b43a3d55b6ecaf136955ec3f9e4f0fa1e5e3dacc285095d4fdc39",
-      "size": 3614
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/protocol_test.go",
+      "sha256": "972cbd999cc6194f3e60beacd02a063451834f2a841426f488cc60e3fdf4a95f",
+      "size": 3938
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schema-digests.v1.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schema-digests.v1.json",
       "sha256": "a9c8189f2e7e60dfb26535ec567dec2862345eb33251c977045d29c2f18f12aa",
       "size": 1073
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schemas/case-input.v1.schema.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schemas/case-input.v1.schema.json",
       "sha256": "888146e9e104b6048302f2e219fbc1b979be02fc97e92d655f761b8d4ccaee08",
       "size": 2578
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schemas/diagnostic.v1.schema.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schemas/diagnostic.v1.schema.json",
       "sha256": "efb7a82950277f56fbcedd53b814f1cb685fe928b7c56335dedf05ce3dfe4ddb",
       "size": 1126
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schemas/execution-result.v1.schema.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schemas/execution-result.v1.schema.json",
       "sha256": "277264467906aeeae019e9243b0f8144778d157d03c6043952da0c6ae4cf63f3",
       "size": 2207
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schemas/generated-error.v1.schema.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schemas/generated-error.v1.schema.json",
       "sha256": "72b6ccab4c0a16328616d4eec7870225f0fe10b7dded0c5167893bd127246550",
       "size": 578
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schemas/not-applicable.v1.schema.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schemas/not-applicable.v1.schema.json",
       "sha256": "5df616c195eaceca4d0951df3ebb02c55045ed2763390f651f9848a0205260dd",
       "size": 362
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/protocol/schemas/operation-list.v1.schema.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/protocol/schemas/operation-list.v1.schema.json",
       "sha256": "8133962cedb335a9235280a3cb084085582adda0c5f7d386dc090c0b1b9aad8f",
       "size": 1617
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/registry/registry.go",
-      "sha256": "4d415986b4b0e8dc4778111f3965e9a7cce1bfc3e5c127ee1f330275f123b8d7",
-      "size": 8220
+      "path": "cmd/alpaca-generated-client-conformance/internal/registry/registry.go",
+      "sha256": "03762d8adc6e7df2be9c1aac211fa2e94457028d4668cb36b00d72d8d19af961",
+      "size": 8420
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/registry/registry_test.go",
-      "sha256": "71757812b519c4d02d005490d9c07b609edbb0f358feec4163548a74a1254762",
-      "size": 2618
+      "path": "cmd/alpaca-generated-client-conformance/internal/registry/registry_test.go",
+      "sha256": "94f038a5e375aa280637599fccdceac4c70303ee0551a085b0f619b31e9f70c1",
+      "size": 3253
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json",
+      "path": "cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json",
       "sha256": "25a9657d13ba5960936a555c90e46e1870ba9e9a090ef4b09e9c486fdd5d3a03",
       "size": 4156757
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/safety/safety.go",
-      "sha256": "02de9c1e73f83cbc9c0eabd89306436748f1af2aecdfe0249967b7a0c1220c28",
-      "size": 4974
+      "path": "cmd/alpaca-generated-client-conformance/internal/safety/safety.go",
+      "sha256": "e7081235273f3d93bbaf49f06e5a8385dd7f3230d58551c7267f9df4d99e2168",
+      "size": 4685
     },
     {
-      "path": "cmd/alpaca-generated-conformance/internal/safety/safety_test.go",
+      "path": "cmd/alpaca-generated-client-conformance/internal/safety/safety_test.go",
       "sha256": "77ec0b5eea91cd6c5b85d2f8e84e80a1ed116fb8783be1f191e34102a72846ac",
       "size": 3129
     },
     {
-      "path": "cmd/alpaca-generated-conformance/main.go",
-      "sha256": "c53a5a1cfd18e82c3e6fb692c6128facc94696a9f34af1d79883f5f637cdab93",
-      "size": 587
+      "path": "cmd/alpaca-generated-client-conformance/main.go",
+      "sha256": "3b98f93f30f668c9ff9dad39511d6e7ab53e0af37bce5bebe665c2313b6ac6ca",
+      "size": 676
     },
     {
       "path": "internal/generated/marketdata/api_corporate_actions.go",
@@ -1729,5 +1729,5 @@
   "policy": "exact generated conformance command build inputs",
   "schema_version": 1,
   "status": "current",
-  "tree_sha256": "77341726211d382af6591659c816edef4ec2e411e2026dbbb6bec1e135a9146c"
+  "tree_sha256": "ff1e3dda934a53209203b33164f72c72e68f3d5ab9583cafb2c6a4547f8f402e"
 }

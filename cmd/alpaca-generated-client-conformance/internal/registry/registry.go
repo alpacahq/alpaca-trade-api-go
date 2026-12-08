@@ -8,6 +8,18 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/protocol"
+)
+
+// API identifies the API partition inside spec-to-generated.json. Inventory
+// records use APITrading ("trading") and APIMarketData ("market_data"), whereas
+// CLI flags and wire-protocol envelopes use protocol.APIData ("data").
+type API string
+
+const (
+	APITrading    API = "trading"
+	APIMarketData API = "market_data"
 )
 
 const (
@@ -32,23 +44,26 @@ type Parameter struct {
 type Body struct {
 	Required      bool   `json:"required"`
 	PublicBinding string `json:"public_binding"`
-	MediaType     string `json:"-"`
+}
+
+type operationCore struct {
+	API           API                  `json:"api"`
+	OperationID   protocol.OperationID `json:"operation_id"`
+	Method        string               `json:"method"`
+	Path          string               `json:"path"`
+	Service       string               `json:"service"`
+	BuilderMethod string               `json:"builder_method"`
+	ExecuteMethod string               `json:"execute_method"`
+	Parameters    []Parameter          `json:"parameters,omitempty"`
 }
 
 type Operation struct {
-	API            string      `json:"api"`
-	OperationID    string      `json:"operation_id"`
-	Method         string      `json:"method"`
-	Path           string      `json:"path"`
-	Service        string      `json:"service"`
-	BuilderMethod  string      `json:"builder_method"`
-	ExecuteMethod  string      `json:"execute_method"`
-	Parameters     []Parameter `json:"parameters,omitempty"`
-	Body           *Body       `json:"body,omitempty"`
-	BinaryResponse bool        `json:"-"`
-	Applicable     bool        `json:"applicable"`
-	DecisionID     string      `json:"decision_id,omitempty"`
-	Reason         string      `json:"reason,omitempty"`
+	operationCore
+	Body           *Body  `json:"body,omitempty"`
+	BinaryResponse bool   `json:"-"`
+	Applicable     bool   `json:"applicable"`
+	DecisionID     string `json:"decision_id,omitempty"`
+	Reason         string `json:"reason,omitempty"`
 }
 
 type Registry struct {
@@ -66,22 +81,14 @@ type inventoryCounts struct {
 }
 
 type inventoryOperation struct {
-	API           string              `json:"api"`
-	OperationID   string              `json:"operation_id"`
-	Method        string              `json:"method"`
-	Path          string              `json:"path"`
-	Service       string              `json:"service"`
-	BuilderMethod string              `json:"builder_method"`
-	ExecuteMethod string              `json:"execute_method"`
-	Parameters    []Parameter         `json:"parameters"`
-	Bodies        []inventoryBody     `json:"bodies"`
-	Responses     []inventoryResponse `json:"responses"`
+	operationCore
+	Bodies    []inventoryBody     `json:"bodies"`
+	Responses []inventoryResponse `json:"responses"`
 }
 
 type inventoryBody struct {
-	Required      bool   `json:"required"`
-	PublicBinding string `json:"public_binding"`
-	MediaType     string `json:"media_type"`
+	Body
+	MediaType string `json:"media_type"`
 }
 
 type inventoryResponse struct {
@@ -91,6 +98,19 @@ type inventoryResponse struct {
 
 type inventoryMedia struct {
 	MediaType string `json:"media_type"`
+}
+
+// FromProtocolAPI translates a CLI/wire-protocol API identifier into the
+// corresponding spec-to-generated.json inventory API identifier.
+func FromProtocolAPI(api protocol.API) (API, bool) {
+	switch api {
+	case protocol.APITrading:
+		return APITrading, true
+	case protocol.APIData:
+		return APIMarketData, true
+	default:
+		return "", false
+	}
 }
 
 func Load() (Registry, error) {
@@ -134,10 +154,9 @@ func operationsFromInventory(source inventory) ([]Operation, error) {
 	operations := make([]Operation, 0, len(source.Operations))
 	for _, src := range source.Operations {
 		op := Operation{
-			API: src.API, OperationID: src.OperationID, Method: src.Method,
-			Path: src.Path, Service: src.Service, BuilderMethod: src.BuilderMethod,
-			ExecuteMethod: src.ExecuteMethod, Parameters: src.Parameters,
-			BinaryResponse: hasBinarySuccessResponse(src.Responses), Applicable: true,
+			operationCore:  src.operationCore,
+			BinaryResponse: hasBinarySuccessResponse(src.Responses),
+			Applicable:     true,
 		}
 		if len(src.Bodies) > 1 {
 			return nil, fmt.Errorf(
@@ -154,10 +173,8 @@ func operationsFromInventory(source inventory) ([]Operation, error) {
 					src.Bodies[0].MediaType,
 				)
 			}
-			op.Body = &Body{
-				Required: src.Bodies[0].Required, PublicBinding: src.Bodies[0].PublicBinding,
-				MediaType: src.Bodies[0].MediaType,
-			}
+			body := src.Bodies[0].Body
+			op.Body = &body
 		}
 		if isReviewedSSE(op.OperationID) {
 			op.Applicable = false
@@ -182,10 +199,10 @@ func contentAddressedRegistry(operations []Operation) (Registry, error) {
 	return Registry{Operations: operations, SHA256: got}, nil
 }
 
-func (r Registry) ForAPI(api string) []Operation {
-	inventoryAPI := api
-	if api == "data" {
-		inventoryAPI = "market_data"
+func (r Registry) ForAPI(api protocol.API) []Operation {
+	inventoryAPI, ok := FromProtocolAPI(api)
+	if !ok {
+		return nil
 	}
 	var out []Operation
 	for _, op := range r.Operations {
@@ -196,7 +213,7 @@ func (r Registry) ForAPI(api string) []Operation {
 	return out
 }
 
-func (r Registry) Lookup(api, operationID string) (Operation, bool) {
+func (r Registry) Lookup(api protocol.API, operationID protocol.OperationID) (Operation, bool) {
 	for _, op := range r.ForAPI(api) {
 		if op.OperationID == operationID {
 			return op, true
@@ -205,11 +222,11 @@ func (r Registry) Lookup(api, operationID string) (Operation, bool) {
 	return Operation{}, false
 }
 
-func SpecVersion(api string) (string, bool) {
+func SpecVersion(api protocol.API) (string, bool) {
 	switch api {
-	case "trading":
+	case protocol.APITrading:
 		return TradingSpecVersion, true
-	case "data":
+	case protocol.APIData:
 		return MarketDataSpecVersion, true
 	default:
 		return "", false
@@ -228,14 +245,17 @@ func validate(ops []Operation, expectedOperations int) error {
 	if expectedOperations <= 0 || len(ops) != expectedOperations {
 		return fmt.Errorf("registry has %d operations, want %d", len(ops), expectedOperations)
 	}
-	counts := map[string]int{}
+	counts := map[API]int{
+		APITrading:    0,
+		APIMarketData: 0,
+	}
 	seen := map[string]bool{}
-	notApplicable := map[string]bool{}
+	notApplicable := map[protocol.OperationID]bool{}
 	for _, op := range ops {
 		if op.OperationID == "" || op.Service == "" || op.BuilderMethod == "" || op.ExecuteMethod == "" {
 			return fmt.Errorf("operation has incomplete generated identity: %+v", op)
 		}
-		key := op.API + "\x00" + op.OperationID
+		key := string(op.API) + "\x00" + string(op.OperationID)
 		if seen[key] {
 			return fmt.Errorf("duplicate operation %s/%s", op.API, op.OperationID)
 		}
@@ -248,10 +268,10 @@ func validate(ops []Operation, expectedOperations int) error {
 			return fmt.Errorf("invalid generated identity for %s", op.OperationID)
 		}
 	}
-	if counts["trading"] == 0 || counts["market_data"] == 0 || counts["trading"]+counts["market_data"] != len(ops) {
+	if counts[APITrading] == 0 || counts[APIMarketData] == 0 || counts[APITrading]+counts[APIMarketData] != len(ops) {
 		return fmt.Errorf(
 			"registry counts are trading=%d market_data=%d, total=%d",
-			counts["trading"], counts["market_data"], len(ops),
+			counts[APITrading], counts[APIMarketData], len(ops),
 		)
 	}
 	if len(notApplicable) != 2 ||
@@ -262,7 +282,7 @@ func validate(ops []Operation, expectedOperations int) error {
 	return nil
 }
 
-func isReviewedSSE(id string) bool {
+func isReviewedSSE(id protocol.OperationID) bool {
 	return id == "subscribeToActivitiesSSE" || id == "SubscribeToCorporateActionsEventsSSE"
 }
 

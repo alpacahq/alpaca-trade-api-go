@@ -7,21 +7,37 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 )
+
+// API identifies the Alpaca API targeted by CLI flags and wire-protocol
+// envelopes. Valid values are APITrading ("trading") and APIData ("data").
+type API string
+
+// OperationID is an exact OpenAPI operationId from the pinned Trading or Market
+// Data specification (for example, "getAccount" or "Logos").
+type OperationID string
 
 const (
-	Version      = "stage2.generated-conformance.v1"
-	APITrading   = "trading"
-	APIData      = "data"
-	ExitSuccess  = 0
-	ExitInvalid  = 2
-	ExitUnknown  = 3
-	ExitInfra    = 4
-	MaxInputSize = 1 << 20
+	Version          = "stage2.generated-conformance.v1"
+	APITrading   API = "trading"
+	APIData      API = "data"
+	ExitSuccess      = 0
+	ExitInvalid      = 2
+	ExitUnknown      = 3
+	ExitInfra        = 4
+	MaxInputSize     = 1 << 20
 )
 
+var validAPIs = []API{APITrading, APIData}
+
+// IsValid reports whether a is a recognized wire-protocol API identifier.
+func (a API) IsValid() bool {
+	return slices.Contains(validAPIs, a)
+}
+
 type CaseInput struct {
-	OperationID     string          `json:"operationId"`
+	OperationID     OperationID     `json:"operationId"`
 	SpecVersion     string          `json:"spec_version,omitempty"`
 	EndpointVersion string          `json:"endpoint_version,omitempty"`
 	Method          string          `json:"method,omitempty"`
@@ -34,7 +50,7 @@ type CaseInput struct {
 }
 
 type Manifest struct {
-	OperationID          string         `json:"operationId"`
+	OperationID          OperationID    `json:"operationId"`
 	SpecVersion          string         `json:"spec_version,omitempty"`
 	EndpointVersion      string         `json:"endpoint_version,omitempty"`
 	Method               string         `json:"method,omitempty"`
@@ -68,7 +84,7 @@ type GeneratedMethod struct {
 }
 
 type OperationRecord struct {
-	OperationID string          `json:"operationId"`
+	OperationID OperationID     `json:"operationId"`
 	Applicable  bool            `json:"applicable"`
 	Generated   GeneratedMethod `json:"generated_method"`
 	SDKMethod   string          `json:"sdk_method"`
@@ -79,7 +95,7 @@ type OperationRecord struct {
 type OperationList struct {
 	ProtocolVersion string            `json:"protocol_version"`
 	Type            string            `json:"type"`
-	API             string            `json:"api"`
+	API             API               `json:"api"`
 	RegistrySHA256  string            `json:"registry_sha256"`
 	InventorySHA256 string            `json:"inventory_sha256"`
 	Operations      []OperationRecord `json:"operations"`
@@ -109,8 +125,8 @@ type BinaryResult struct {
 type ExecutionResult struct {
 	ProtocolVersion  string            `json:"protocol_version"`
 	Type             string            `json:"type"`
-	API              string            `json:"api"`
-	OperationID      string            `json:"operationId"`
+	API              API               `json:"api"`
+	OperationID      OperationID       `json:"operationId"`
 	SpecVersion      string            `json:"spec_version,omitempty"`
 	EndpointVersion  string            `json:"endpoint_version,omitempty"`
 	Invoked          bool              `json:"invoked"`
@@ -130,13 +146,13 @@ type ResponseMetadata struct {
 }
 
 type Diagnostic struct {
-	ProtocolVersion string `json:"protocol_version"`
-	Type            string `json:"type"`
-	API             string `json:"api,omitempty"`
-	OperationID     string `json:"operationId,omitempty"`
-	Code            string `json:"code"`
-	Message         string `json:"message"`
-	ExitCode        int    `json:"exit_code"`
+	ProtocolVersion string      `json:"protocol_version"`
+	Type            string      `json:"type"`
+	API             API         `json:"api,omitempty"`
+	OperationID     OperationID `json:"operationId,omitempty"`
+	Code            string      `json:"code"`
+	Message         string      `json:"message"`
+	ExitCode        int         `json:"exit_code"`
 }
 
 func DecodeCase(r io.Reader) (CaseInput, error) {

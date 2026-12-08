@@ -88,6 +88,18 @@ func TestExitPolicyIsFrozen(t *testing.T) {
 	}
 }
 
+func TestAPIValidation(t *testing.T) {
+	t.Parallel()
+	if !APITrading.IsValid() || !APIData.IsValid() {
+		t.Fatal("expected trading and data APIs to be valid")
+	}
+	for _, invalid := range []API{"", "market_data", "broker", "TRADING"} {
+		if invalid.IsValid() {
+			t.Fatalf("API(%q) was accepted as valid", invalid)
+		}
+	}
+}
+
 func TestSchemaRunsBeforeTypedDecode(t *testing.T) {
 	t.Parallel()
 	_, err := DecodeCase(strings.NewReader(`{"operationId":"getAccount","unknown":true}`))

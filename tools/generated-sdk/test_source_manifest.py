@@ -25,7 +25,7 @@ class SourceManifestTest(unittest.TestCase):
             second = source_manifest.build(root)
             self.assertEqual(first, second)
             self.assertLess(
-                first.index(b'"cmd/alpaca-generated-conformance/internal/registry/spec-to-generated.json"'),
+                first.index(b'"cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json"'),
                 first.index(b'"internal/generated/marketdata/target.go"'),
             )
             self.assertLess(

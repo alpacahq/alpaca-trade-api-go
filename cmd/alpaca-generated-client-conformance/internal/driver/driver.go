@@ -13,12 +13,11 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-conformance/internal/protocol"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/protocol"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/registry"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/safety"
 	md "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/marketdata"
 	tr "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/trading"
-
-	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-conformance/internal/registry"
-	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-conformance/internal/safety"
 )
 
 var pathParameter = regexp.MustCompile(`\{([^{}]+)\}`)
@@ -44,22 +43,32 @@ type InfrastructureError struct {
 func (e *InfrastructureError) Error() string { return e.Err.Error() }
 func (e *InfrastructureError) Unwrap() error { return e.Err }
 
+type execution struct {
+	api       protocol.API
+	endpoint  safety.Endpoint
+	op        registry.Operation
+	caseInput protocol.CaseInput
+}
+
 func Execute(
 	ctx context.Context,
-	api string,
+	api protocol.API,
 	endpoint safety.Endpoint,
 	op registry.Operation,
 	c protocol.CaseInput,
 ) (protocol.ExecutionResult, error) {
-	result := baseResult(api, op, c)
+	exec := execution{
+		api:       api,
+		endpoint:  endpoint,
+		op:        op,
+		caseInput: c,
+	}
+	result := exec.baseResult()
 	if !op.Applicable {
 		result.NotApplicable = &protocol.NotApplicable{DecisionID: op.DecisionID, Reason: op.Reason}
 		return result, nil
 	}
-	if err := validateInput(op, c.Input); err != nil {
-		return result, &InvalidInputError{Message: err.Error()}
-	}
-	if err := validateAuthAlternative(api, c.AuthAlternative); err != nil {
+	if err := exec.validate(); err != nil {
 		return result, &InvalidInputError{Message: err.Error()}
 	}
 
@@ -75,26 +84,17 @@ func Execute(
 				}
 			}
 		}()
-		invocationErr = invokeGenerated(ctx, api, endpoint, op, c, &result)
+		invocationErr = exec.invoke(ctx, &result)
 	}()
 	return result, invocationErr
 }
 
-func invokeGenerated(
-	ctx context.Context,
-	api string,
-	endpoint safety.Endpoint,
-	op registry.Operation,
-	c protocol.CaseInput,
-	result *protocol.ExecutionResult,
-) error {
-	client, authenticatedContext, clientErr := generatedClient(
-		ctx, api, endpoint, op, c.AuthAlternative,
-	)
+func (e execution) invoke(ctx context.Context, result *protocol.ExecutionResult) error {
+	client, authenticatedContext, clientErr := e.generatedClient(ctx)
 	if clientErr != nil {
 		return clientErr
 	}
-	request, requestErr := buildRequest(authenticatedContext, client, op, c.Input)
+	request, requestErr := e.buildRequest(authenticatedContext, client)
 	if requestErr != nil {
 		return requestErr
 	}
@@ -106,27 +106,21 @@ func invokeGenerated(
 	}
 	result.Invoked = true
 	values := execute.Call(nil)
-	classified, err := classify(values, op.BinaryResponse, *result)
+	classified, err := classify(values, e.op.BinaryResponse, *result)
 	*result = classified
 	return err
 }
 
-func generatedClient(
-	ctx context.Context,
-	api string,
-	endpoint safety.Endpoint,
-	op registry.Operation,
-	authAlternative string,
-) (reflect.Value, context.Context, error) {
-	switch api {
+func (e execution) generatedClient(ctx context.Context) (reflect.Value, context.Context, error) {
+	switch e.api {
 	case protocol.APITrading:
 		cfg := tr.NewConfiguration()
-		cfg.HTTPClient = endpoint.Client
+		cfg.HTTPClient = e.endpoint.Client
 		cfg.Servers = tr.ServerConfigurations{
-			{URL: endpoint.URL, Description: "generated conformance loopback"},
+			{URL: e.endpoint.URL, Description: "generated conformance loopback"},
 		}
 		cfg.OperationServers = map[string]tr.ServerConfigurations{
-			op.Service + "." + op.BuilderMethod: cfg.Servers,
+			e.op.Service + "." + e.op.BuilderMethod: cfg.Servers,
 		}
 		auth := map[string]tr.APIKey{
 			"API_Key":    {Key: nonproductionAPIKey},
@@ -137,28 +131,23 @@ func generatedClient(
 		return reflect.ValueOf(tr.NewAPIClient(cfg)),
 			context.WithValue(ctx, tr.ContextAPIKeys, auth), nil
 	case protocol.APIData:
-		return marketDataClient(ctx, endpoint, op, authAlternative)
+		return e.marketDataClient(ctx)
 	default:
 		return reflect.Value{}, ctx,
-			&InfrastructureError{Err: fmt.Errorf("unsupported API %q", api)}
+			&InfrastructureError{Err: fmt.Errorf("unsupported API %q", e.api)}
 	}
 }
 
-func marketDataClient(
-	ctx context.Context,
-	endpoint safety.Endpoint,
-	op registry.Operation,
-	authAlternative string,
-) (reflect.Value, context.Context, error) {
+func (e execution) marketDataClient(ctx context.Context) (reflect.Value, context.Context, error) {
 	cfg := md.NewConfiguration()
-	cfg.HTTPClient = endpoint.Client
+	cfg.HTTPClient = e.endpoint.Client
 	cfg.Servers = md.ServerConfigurations{
-		{URL: endpoint.URL, Description: "generated conformance loopback"},
+		{URL: e.endpoint.URL, Description: "generated conformance loopback"},
 	}
 	cfg.OperationServers = map[string]md.ServerConfigurations{
-		op.Service + "." + op.BuilderMethod: cfg.Servers,
+		e.op.Service + "." + e.op.BuilderMethod: cfg.Servers,
 	}
-	if authAlternative == "" || authAlternative == "api-key" {
+	if e.caseInput.AuthAlternative == "" || e.caseInput.AuthAlternative == "api-key" {
 		auth := map[string]md.APIKey{
 			"API_Key":    {Key: nonproductionAPIKey},
 			"API_Secret": {Key: nonproductionSecret},
@@ -175,42 +164,27 @@ func marketDataClient(
 	return reflect.ValueOf(md.NewAPIClient(cfg)), ctx, nil
 }
 
-func validateAuthAlternative(api, alternative string) error {
-	if alternative == "" || alternative == "api-key" {
-		return nil
-	}
-	if api == protocol.APIData && alternative == "basic" {
-		return nil
-	}
-	return fmt.Errorf("auth_alternative %q is invalid for API %q", alternative, api)
-}
-
-func buildRequest(
-	ctx context.Context,
-	client reflect.Value,
-	op registry.Operation,
-	input protocol.Input,
-) (reflect.Value, error) {
-	serviceField := strings.TrimSuffix(op.Service, "Service")
+func (e execution) buildRequest(ctx context.Context, client reflect.Value) (reflect.Value, error) {
+	serviceField := strings.TrimSuffix(e.op.Service, "Service")
 	service := client.Elem().FieldByName(serviceField)
 	if !service.IsValid() || service.IsNil() {
 		return reflect.Value{}, &InfrastructureError{
 			Err: fmt.Errorf("generated service field %s is unavailable", serviceField),
 		}
 	}
-	builder := service.MethodByName(op.BuilderMethod)
+	builder := service.MethodByName(e.op.BuilderMethod)
 	if !builder.IsValid() {
 		return reflect.Value{}, &InfrastructureError{
 			Err: fmt.Errorf(
 				"generated builder %s.%s is unavailable",
-				op.Service,
-				op.BuilderMethod,
+				e.op.Service,
+				e.op.BuilderMethod,
 			),
 		}
 	}
 	builderArgs := []reflect.Value{reflect.ValueOf(ctx)}
-	for i, name := range builderParameterNames(op) {
-		raw := input.Path[name]
+	for i, name := range builderParameterNames(e.op) {
+		raw := e.caseInput.Input.Path[name]
 		if raw == nil {
 			return reflect.Value{}, &InvalidInputError{
 				Message: fmt.Sprintf("required path input %q is missing", name),
@@ -232,11 +206,11 @@ func buildRequest(
 		}
 	}
 	request := built[0]
-	for _, parameter := range op.Parameters {
+	for _, parameter := range e.op.Parameters {
 		if parameter.BindingType != "setter" {
 			continue
 		}
-		values := inputLocation(input, parameter.In)
+		values := inputLocation(e.caseInput.Input, parameter.In)
 		raw, ok := values[parameter.Name]
 		if !ok {
 			continue
@@ -254,9 +228,9 @@ func buildRequest(
 			}
 		}
 	}
-	if op.Body != nil && len(input.Body) != 0 {
+	if e.op.Body != nil && len(e.caseInput.Input.Body) != 0 {
 		var bodyErr error
-		request, bodyErr = callBodySetter(request, op.Body.PublicBinding, input.Body)
+		request, bodyErr = callBodySetter(request, e.op.Body.PublicBinding, e.caseInput.Input.Body)
 		if bodyErr != nil {
 			return reflect.Value{}, &InvalidInputError{
 				Message: fmt.Sprintf("body: %v", bodyErr),
@@ -266,27 +240,39 @@ func buildRequest(
 	return request, nil
 }
 
-func baseResult(api string, op registry.Operation, c protocol.CaseInput) protocol.ExecutionResult {
+func (e execution) baseResult() protocol.ExecutionResult {
 	pkg := "trading"
-	if api == protocol.APIData {
+	if e.api == protocol.APIData {
 		pkg = "marketdata"
 	}
 	return protocol.ExecutionResult{
-		ProtocolVersion: protocol.Version, Type: "execution-result", API: api,
-		OperationID: c.OperationID, SpecVersion: c.SpecVersion, EndpointVersion: c.EndpointVersion,
-		SDKMethod: pkg + "." + op.Service + "." + op.ExecuteMethod,
+		ProtocolVersion: protocol.Version, Type: "execution-result", API: e.api,
+		OperationID: e.caseInput.OperationID, SpecVersion: e.caseInput.SpecVersion,
+		EndpointVersion: e.caseInput.EndpointVersion,
+		SDKMethod:       pkg + "." + e.op.Service + "." + e.op.ExecuteMethod,
 		Generated: protocol.GeneratedMethod{
-			Package: pkg, Service: op.Service, Builder: op.BuilderMethod, Execute: op.ExecuteMethod,
+			Package: pkg, Service: e.op.Service, Builder: e.op.BuilderMethod, Execute: e.op.ExecuteMethod,
 		},
 		Parsed: json.RawMessage("null"),
 	}
 }
 
-func validateInput(op registry.Operation, input protocol.Input) error {
+func (e execution) validate() error {
+	if err := e.validateParameters(); err != nil {
+		return err
+	}
+	if err := e.validateBody(); err != nil {
+		return err
+	}
+	return e.validateAuthAlternative()
+}
+
+func (e execution) validateParameters() error {
+	input := e.caseInput.Input
 	known := map[string]map[string]registry.Parameter{
 		locationPath: {}, locationQuery: {}, locationHeader: {},
 	}
-	for _, parameter := range op.Parameters {
+	for _, parameter := range e.op.Parameters {
 		known[parameter.In][parameter.Name] = parameter
 		var values map[string]json.RawMessage
 		switch parameter.In {
@@ -314,17 +300,18 @@ func validateInput(op registry.Operation, input protocol.Input) error {
 			}
 		}
 	}
-	return validateBodyInput(op, input.Body)
+	return nil
 }
 
-func validateBodyInput(op registry.Operation, rawBody json.RawMessage) error {
-	if op.Body != nil && op.Body.Required && len(rawBody) == 0 {
+func (e execution) validateBody() error {
+	rawBody := e.caseInput.Input.Body
+	if e.op.Body != nil && e.op.Body.Required && len(rawBody) == 0 {
 		return errors.New("required body input is missing")
 	}
-	if op.Body == nil && len(rawBody) != 0 {
+	if e.op.Body == nil && len(rawBody) != 0 {
 		return errors.New("operation does not accept a body input")
 	}
-	if op.Body != nil && len(rawBody) != 0 {
+	if e.op.Body != nil && len(rawBody) != 0 {
 		var body map[string]json.RawMessage
 		if bytes.Equal(bytes.TrimSpace(rawBody), []byte("null")) {
 			return errors.New("body input must be an object, not null")
@@ -334,6 +321,17 @@ func validateBodyInput(op registry.Operation, rawBody json.RawMessage) error {
 		}
 	}
 	return nil
+}
+
+func (e execution) validateAuthAlternative() error {
+	alternative := e.caseInput.AuthAlternative
+	if alternative == "" || alternative == "api-key" {
+		return nil
+	}
+	if e.api == protocol.APIData && alternative == "basic" {
+		return nil
+	}
+	return fmt.Errorf("auth_alternative %q is invalid for API %q", alternative, e.api)
 }
 
 func builderParameterNames(op registry.Operation) []string {
