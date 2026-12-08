@@ -18,55 +18,82 @@ type API string
 // Data specification (for example, "getAccount" or "Logos").
 type OperationID string
 
+// AuthAlternative selects an authentication scheme in case inputs. Valid
+// non-empty values are AuthAlternativeAPIKey ("api-key") and
+// AuthAlternativeBasic ("basic"); an omitted field defaults to API-key auth.
+type AuthAlternative string
+
 const (
-	Version          = "stage2.generated-conformance.v1"
-	APITrading   API = "trading"
-	APIData      API = "data"
-	ExitSuccess      = 0
-	ExitInvalid      = 2
-	ExitUnknown      = 3
-	ExitInfra        = 4
-	MaxInputSize     = 1 << 20
+	Version                               = "stage2.generated-conformance.v1"
+	APITrading            API             = "trading"
+	APIData               API             = "data"
+	AuthAlternativeAPIKey AuthAlternative = "api-key"
+	AuthAlternativeBasic  AuthAlternative = "basic"
+	ExitSuccess                           = 0
+	ExitInvalid                           = 2
+	ExitUnknown                           = 3
+	ExitInfra                             = 4
+	MaxInputSize                          = 1 << 20
 )
 
-var validAPIs = []API{APITrading, APIData}
+var (
+	validAPIs             = []API{APITrading, APIData}
+	validAuthAlternatives = []AuthAlternative{AuthAlternativeAPIKey, AuthAlternativeBasic}
+)
 
 // IsValid reports whether a is a recognized wire-protocol API identifier.
 func (a API) IsValid() bool {
 	return slices.Contains(validAPIs, a)
 }
 
-type CaseInput struct {
-	OperationID     OperationID     `json:"operationId"`
-	SpecVersion     string          `json:"spec_version,omitempty"`
-	EndpointVersion string          `json:"endpoint_version,omitempty"`
-	Method          string          `json:"method,omitempty"`
-	Path            string          `json:"path,omitempty"`
+// GeneratedPackage returns the generated Go package name corresponding to a.
+func (a API) GeneratedPackage() string {
+	switch a {
+	case APITrading:
+		return "trading"
+	case APIData:
+		return "marketdata"
+	default:
+		return ""
+	}
+}
+
+// IsValid reports whether a is a recognized non-empty auth_alternative value.
+func (a AuthAlternative) IsValid() bool {
+	return slices.Contains(validAuthAlternatives, a)
+}
+
+type caseMetadata struct {
+	OperationID     OperationID `json:"operationId"`
+	SpecVersion     string      `json:"spec_version,omitempty"`
+	EndpointVersion string      `json:"endpoint_version,omitempty"`
+	Method          string      `json:"method,omitempty"`
+	Path            string      `json:"path,omitempty"`
+}
+
+type casePayload struct {
 	Input           Input           `json:"input"`
 	ExpectRequest   json.RawMessage `json:"expect_request,omitempty"`
 	MockResponse    json.RawMessage `json:"mock_response,omitempty"`
 	ExpectParsed    json.RawMessage `json:"expect_parsed,omitempty"`
-	AuthAlternative string          `json:"auth_alternative,omitempty"`
+	AuthAlternative AuthAlternative `json:"auth_alternative,omitempty"`
+}
+
+type CaseInput struct {
+	caseMetadata
+	casePayload
 }
 
 type Manifest struct {
-	OperationID          OperationID    `json:"operationId"`
-	SpecVersion          string         `json:"spec_version,omitempty"`
-	EndpointVersion      string         `json:"endpoint_version,omitempty"`
-	Method               string         `json:"method,omitempty"`
-	Path                 string         `json:"path,omitempty"`
+	caseMetadata
 	Cases                []ManifestCase `json:"cases"`
 	ResponseContentTypes []string       `json:"response_content_types,omitempty"`
 }
 
 type ManifestCase struct {
-	ID              string          `json:"id,omitempty"`
-	Kind            string          `json:"kind,omitempty"`
-	Input           Input           `json:"input"`
-	ExpectRequest   json.RawMessage `json:"expect_request,omitempty"`
-	MockResponse    json.RawMessage `json:"mock_response,omitempty"`
-	ExpectParsed    json.RawMessage `json:"expect_parsed,omitempty"`
-	AuthAlternative string          `json:"auth_alternative,omitempty"`
+	ID   string `json:"id,omitempty"`
+	Kind string `json:"kind,omitempty"`
+	casePayload
 }
 
 type Input struct {
@@ -192,13 +219,9 @@ func DecodeCase(r io.Reader) (CaseInput, error) {
 	if len(manifest.Cases) != 1 {
 		return CaseInput{}, fmt.Errorf("manifest must contain exactly one case, got %d", len(manifest.Cases))
 	}
-	c := manifest.Cases[0]
 	return CaseInput{
-		OperationID: manifest.OperationID, SpecVersion: manifest.SpecVersion,
-		EndpointVersion: manifest.EndpointVersion, Method: manifest.Method,
-		Path: manifest.Path, Input: c.Input, ExpectRequest: c.ExpectRequest,
-		MockResponse: c.MockResponse, ExpectParsed: c.ExpectParsed,
-		AuthAlternative: c.AuthAlternative,
+		caseMetadata: manifest.caseMetadata,
+		casePayload:  manifest.Cases[0].casePayload,
 	}, nil
 }
 
@@ -239,20 +262,10 @@ func validateDirectCaseObject(object map[string]any) error {
 	); err != nil {
 		return err
 	}
-	if err := requireOperationID(object); err != nil {
+	if err := validateHeaderFields(object); err != nil {
 		return err
 	}
-	if err := validateIdentityStrings(object); err != nil {
-		return err
-	}
-	input, ok := object["input"]
-	if !ok {
-		return errors.New("input is required")
-	}
-	if err := validateInputObject(input); err != nil {
-		return fmt.Errorf("input: %w", err)
-	}
-	return validateAuthAlternative(object)
+	return validatePayloadFields(object, "input")
 }
 
 func validateManifestObject(object map[string]any) error {
@@ -264,10 +277,7 @@ func validateManifestObject(object map[string]any) error {
 	); err != nil {
 		return err
 	}
-	if err := requireOperationID(object); err != nil {
-		return err
-	}
-	if err := validateIdentityStrings(object); err != nil {
+	if err := validateHeaderFields(object); err != nil {
 		return err
 	}
 	cases, casesOK := object["cases"].([]any)
@@ -301,17 +311,25 @@ func validateManifestCase(body map[string]any) error {
 			return err
 		}
 	}
-	input, inputPresent := body["input"]
-	if !inputPresent {
-		return errors.New("cases[0].input is required")
-	}
-	if err := validateInputObject(input); err != nil {
-		return fmt.Errorf("cases[0].input: %w", err)
-	}
-	if err := validateAuthAlternative(body); err != nil {
+	return validatePayloadFields(body, "cases[0].input")
+}
+
+func validateHeaderFields(object map[string]any) error {
+	if err := requireOperationID(object); err != nil {
 		return err
 	}
-	return nil
+	return validateIdentityStrings(object)
+}
+
+func validatePayloadFields(object map[string]any, inputLabel string) error {
+	input, ok := object["input"]
+	if !ok {
+		return fmt.Errorf("%s is required", inputLabel)
+	}
+	if err := validateInputObject(input); err != nil {
+		return fmt.Errorf("%s: %w", inputLabel, err)
+	}
+	return validateAuthAlternative(object)
 }
 
 func validateResponseContentTypes(object map[string]any) error {
@@ -361,7 +379,7 @@ func validateAuthAlternative(object map[string]any) error {
 		return nil
 	}
 	alternative, ok := value.(string)
-	if !ok || (alternative != "api-key" && alternative != "basic") {
+	if !ok || !AuthAlternative(alternative).IsValid() {
 		return errors.New("auth_alternative must be api-key or basic")
 	}
 	return nil

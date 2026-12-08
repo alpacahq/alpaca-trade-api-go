@@ -277,3 +277,172 @@ func TestVerifyCompleteSchemasRejectsIncompleteMappings(t *testing.T) {
 		t.Fatalf("verifyCompleteSchemas(incomplete) = %v, want incomplete schema error", err)
 	}
 }
+
+func writeEvidenceFixture(t *testing.T, repoRoot string) (generationEvidenceReport, generatedSourceManifest) {
+	t.Helper()
+	tradingGo := []byte("package trading\n")
+	marketDataGo := []byte("package marketdata\n")
+	tradingSpec := []byte(`{"openapi":"3.0.0","info":{"title":"Trading","version":"2.0.1"},"paths":{}}`)
+	marketDataSpec := []byte(`{"openapi":"3.0.0","info":{"title":"Market Data","version":"1.1"},"paths":{}}`)
+
+	writeFile := func(rel string, data []byte) {
+		t.Helper()
+		full := filepath.Join(repoRoot, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile("internal/generated/trading/client.go", tradingGo)
+	writeFile("internal/generated/marketdata/client.go", marketDataGo)
+	writeFile(tradingSpecPath, tradingSpec)
+	writeFile(marketDataSpecPath, marketDataSpec)
+
+	installedDigests := map[string]string{
+		"marketdata/client.go": digest(marketDataGo),
+		"trading/client.go":    digest(tradingGo),
+	}
+	rawTree := digest([]byte("raw-tree"))
+	report := generationEvidenceReport{
+		CompileStatus:        "pass",
+		Deterministic:        true,
+		FirstRawTreeSHA256:   rawTree,
+		SecondRawTreeSHA256:  rawTree,
+		InstalledFiles:       2,
+		InstalledTreeSHA256:  digestInstalledTree(installedDigests),
+		MarketDataSpecSHA256: digest(marketDataSpec),
+		Purpose:              "deterministic-generated-source",
+		SchemaVersion:        1,
+		Status:               "pass",
+		TradingSpecSHA256:    digest(tradingSpec),
+	}
+	reportBytes, err := spec.Canonical(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(manifestPath, reportBytes)
+
+	manifest := generatedSourceManifest{
+		Files: []generatedSourceFileRecord{
+			{Path: "internal/generated/marketdata/client.go", SHA256: digest(marketDataGo), Size: int64(len(marketDataGo))},
+			{Path: "internal/generated/trading/client.go", SHA256: digest(tradingGo), Size: int64(len(tradingGo))},
+		},
+		GenerationReportPath:   manifestPath,
+		GenerationReportSHA256: digest(reportBytes),
+		Purpose:                "complete-generated-source",
+		SchemaVersion:          1,
+		Status:                 "pass",
+	}
+	manifestBytes, err := spec.Canonical(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(sourceManifestPath, manifestBytes)
+	return report, manifest
+}
+
+func TestLoadVerifiedGeneratedTreesDetectsDriftAndTampering(t *testing.T) {
+	t.Run("valid-fixture", func(t *testing.T) {
+		repoRoot := t.TempDir()
+		writeEvidenceFixture(t, repoRoot)
+		got, err := loadVerifiedGeneratedTrees(repoRoot)
+		if err != nil {
+			t.Fatalf("loadVerifiedGeneratedTrees(valid) failed: %v", err)
+		}
+		if got.trees["trading"].FileCount != 1 || got.trees["market_data"].FileCount != 1 {
+			t.Fatalf("unexpected file counts: %+v", got.trees)
+		}
+	})
+
+	t.Run("tampered-generated-file", func(t *testing.T) {
+		repoRoot := t.TempDir()
+		writeEvidenceFixture(t, repoRoot)
+		path := filepath.Join(repoRoot, "internal/generated/trading/client.go")
+		if err := os.WriteFile(path, []byte("package trading // tampered\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := loadVerifiedGeneratedTrees(repoRoot); err == nil || !strings.Contains(err.Error(), "differs from") {
+			t.Fatalf("expected source tree mismatch error, got %v", err)
+		}
+	})
+
+	t.Run("unmanifested-file-under-generated-root", func(t *testing.T) {
+		repoRoot := t.TempDir()
+		writeEvidenceFixture(t, repoRoot)
+		extra := filepath.Join(repoRoot, "internal/generated/extra.go")
+		if err := os.WriteFile(extra, []byte("package extra\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := loadVerifiedGeneratedTrees(repoRoot); err == nil || !strings.Contains(err.Error(), "unexpected file") {
+			t.Fatalf("expected unexpected file error, got %v", err)
+		}
+	})
+
+	t.Run("mismatched-report-sha256", func(t *testing.T) {
+		repoRoot := t.TempDir()
+		_, manifest := writeEvidenceFixture(t, repoRoot)
+		manifest.GenerationReportSHA256 = strings.Repeat("0", 64)
+		data, err := spec.Canonical(manifest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(repoRoot, filepath.FromSlash(sourceManifestPath)), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := loadVerifiedGeneratedTrees(repoRoot); err == nil || !strings.Contains(err.Error(), "does not match generation.json") {
+			t.Fatalf("expected report mismatch error, got %v", err)
+		}
+	})
+
+	t.Run("mismatched-spec-sha256", func(t *testing.T) {
+		repoRoot := t.TempDir()
+		writeEvidenceFixture(t, repoRoot)
+		path := filepath.Join(repoRoot, filepath.FromSlash(tradingSpecPath))
+		if err := os.WriteFile(path, []byte(`{"openapi":"3.0.0","info":{"title":"Drifted","version":"2.0.1"},"paths":{}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := loadVerifiedGeneratedTrees(repoRoot); err == nil || !strings.Contains(err.Error(), "differs from generation report") {
+			t.Fatalf("expected spec digest mismatch error, got %v", err)
+		}
+	})
+
+	t.Run("failing-report-status", func(t *testing.T) {
+		repoRoot := t.TempDir()
+		report, manifest := writeEvidenceFixture(t, repoRoot)
+		report.Status = "fail"
+		reportBytes, err := spec.Canonical(report)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(repoRoot, filepath.FromSlash(manifestPath)), reportBytes, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		manifest.GenerationReportSHA256 = digest(reportBytes)
+		manifestBytes, err := spec.Canonical(manifest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(repoRoot, filepath.FromSlash(sourceManifestPath)), manifestBytes, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := loadVerifiedGeneratedTrees(repoRoot); err == nil || !strings.Contains(err.Error(), "not passing/deterministic") {
+			t.Fatalf("expected report status error, got %v", err)
+		}
+	})
+
+	t.Run("tracked-repository-evidence", func(t *testing.T) {
+		repoRoot, err := filepath.Abs(filepath.Join("..", "..", "..", "..", ".."))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := loadVerifiedGeneratedTrees(repoRoot)
+		if err != nil {
+			t.Fatalf("loadVerifiedGeneratedTrees(tracked repo) failed: %v", err)
+		}
+		if got.trees["trading"].FileCount == 0 || got.trees["market_data"].FileCount == 0 {
+			t.Fatalf("expected non-empty tracked generated trees, got %+v", got.trees)
+		}
+	})
+}

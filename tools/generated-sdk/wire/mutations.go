@@ -99,14 +99,17 @@ func (r *runner) qualifySourceMutation(mutation sourceMutation) (mutationResult,
 	if err != nil {
 		return mutationResult{}, err
 	}
-	defer os.RemoveAll(temp)
+	defer func() { _ = os.RemoveAll(temp) }()
 	mutantPath := filepath.Join(temp, filepath.Base(mutation.Path))
 	// #nosec G703 -- mutantPath is joined under MkdirTemp using filepath.Base of a fixed source mutation path.
 	if err := os.WriteFile(mutantPath, mutant, 0o600); err != nil {
 		return mutationResult{}, err
 	}
 	overlay := map[string]interface{}{"Replace": map[string]string{originalPath: mutantPath}}
-	overlayData, _ := json.Marshal(overlay)
+	overlayData, err := json.Marshal(overlay)
+	if err != nil {
+		return mutationResult{}, fmt.Errorf("%s marshal overlay: %w", mutation.ID, err)
+	}
 	overlayPath := filepath.Join(temp, "overlay.json")
 	if err := os.WriteFile(overlayPath, overlayData, 0o600); err != nil {
 		return mutationResult{}, err
@@ -125,9 +128,12 @@ func (r *runner) qualifySourceMutation(mutation sourceMutation) (mutationResult,
 	if !bytes.Contains(output, []byte(killedMarker)) {
 		return mutationResult{}, fmt.Errorf("%s invalid mutation run: %w\n%s", mutation.ID, runErr, output)
 	}
-	logicalOverlay, _ := canonicalJSON(map[string]interface{}{
+	logicalOverlay, err := canonicalJSON(map[string]interface{}{
 		"source": mutation.Path, "mutant_sha256": digest(mutant),
 	})
+	if err != nil {
+		return mutationResult{}, fmt.Errorf("%s marshal logical overlay: %w", mutation.ID, err)
+	}
 	return mutationResult{
 		ID: mutation.ID, Kind: "source-producer", Status: "killed",
 		Detector: mutation.Detector, AppliedInputSHA256: digest(mutant),

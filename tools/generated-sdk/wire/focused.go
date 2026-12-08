@@ -8,9 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -1034,11 +1036,7 @@ func (r *runner) qualifyOracleMutations() ([]mutationResult, error) {
 }
 
 func (r *runner) qualifyADR6Mutations() ([]mutationResult, error) {
-	keys := make([]string, 0, len(r.adr6Proofs))
-	for key := range r.adr6Proofs {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
+	keys := slices.Sorted(maps.Keys(r.adr6Proofs))
 	adr6DeltaCases := 0
 	for _, c := range r.cases {
 		if c.Kind == "adr6-not-applicable" && c.DeltaID != "" {
@@ -1056,7 +1054,7 @@ func (r *runner) qualifyADR6Mutations() ([]mutationResult, error) {
 	}
 	restOperation := ""
 	for _, operation := range base.ConsideredSpec {
-		if !containsString(base.SpecReachable, operation.OperationID) {
+		if !slices.Contains(base.SpecReachable, operation.OperationID) {
 			restOperation = operation.OperationID
 			break
 		}

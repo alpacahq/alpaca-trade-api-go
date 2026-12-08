@@ -147,7 +147,8 @@ func (e execution) marketDataClient(ctx context.Context) (reflect.Value, context
 	cfg.OperationServers = map[string]md.ServerConfigurations{
 		e.op.Service + "." + e.op.BuilderMethod: cfg.Servers,
 	}
-	if e.caseInput.AuthAlternative == "" || e.caseInput.AuthAlternative == "api-key" {
+	switch e.caseInput.AuthAlternative {
+	case "", protocol.AuthAlternativeAPIKey:
 		auth := map[string]md.APIKey{
 			"API_Key":    {Key: nonproductionAPIKey},
 			"API_Secret": {Key: nonproductionSecret},
@@ -155,11 +156,15 @@ func (e execution) marketDataClient(ctx context.Context) (reflect.Value, context
 			"apiSecret":  {Key: nonproductionSecret},
 		}
 		ctx = context.WithValue(ctx, md.ContextAPIKeys, auth)
-	} else {
+	case protocol.AuthAlternativeBasic:
 		ctx = context.WithValue(ctx, md.ContextBasicAuth, md.BasicAuth{
 			UserName: nonproductionAPIKey,
 			Password: nonproductionSecret,
 		})
+	default:
+		return reflect.Value{}, ctx, &InvalidInputError{
+			Message: fmt.Sprintf("auth_alternative %q is invalid for API %q", e.caseInput.AuthAlternative, e.api),
+		}
 	}
 	return reflect.ValueOf(md.NewAPIClient(cfg)), ctx, nil
 }
@@ -216,7 +221,7 @@ func (e execution) buildRequest(ctx context.Context, client reflect.Value) (refl
 			continue
 		}
 		var setterErr error
-		request, setterErr = callSetter(request, parameter.PublicBinding, raw)
+		request, setterErr = callSetter(request, parameter.PublicBinding, raw, convertParameter)
 		if setterErr != nil {
 			return reflect.Value{}, &InvalidInputError{
 				Message: fmt.Sprintf(
@@ -230,7 +235,7 @@ func (e execution) buildRequest(ctx context.Context, client reflect.Value) (refl
 	}
 	if e.op.Body != nil && len(e.caseInput.Input.Body) != 0 {
 		var bodyErr error
-		request, bodyErr = callBodySetter(request, e.op.Body.PublicBinding, e.caseInput.Input.Body)
+		request, bodyErr = callSetter(request, e.op.Body.PublicBinding, e.caseInput.Input.Body, convertBody)
 		if bodyErr != nil {
 			return reflect.Value{}, &InvalidInputError{
 				Message: fmt.Sprintf("body: %v", bodyErr),
@@ -241,10 +246,7 @@ func (e execution) buildRequest(ctx context.Context, client reflect.Value) (refl
 }
 
 func (e execution) baseResult() protocol.ExecutionResult {
-	pkg := "trading"
-	if e.api == protocol.APIData {
-		pkg = "marketdata"
-	}
+	pkg := e.api.GeneratedPackage()
 	return protocol.ExecutionResult{
 		ProtocolVersion: protocol.Version, Type: "execution-result", API: e.api,
 		OperationID: e.caseInput.OperationID, SpecVersion: e.caseInput.SpecVersion,
@@ -324,14 +326,16 @@ func (e execution) validateBody() error {
 }
 
 func (e execution) validateAuthAlternative() error {
-	alternative := e.caseInput.AuthAlternative
-	if alternative == "" || alternative == "api-key" {
+	switch e.caseInput.AuthAlternative {
+	case "", protocol.AuthAlternativeAPIKey:
 		return nil
+	case protocol.AuthAlternativeBasic:
+		if e.api == protocol.APIData {
+			return nil
+		}
+	default:
 	}
-	if e.api == protocol.APIData && alternative == "basic" {
-		return nil
-	}
-	return fmt.Errorf("auth_alternative %q is invalid for API %q", alternative, e.api)
+	return fmt.Errorf("auth_alternative %q is invalid for API %q", e.caseInput.AuthAlternative, e.api)
 }
 
 func builderParameterNames(op registry.Operation) []string {
@@ -361,7 +365,12 @@ func inputLocation(input protocol.Input, location string) map[string]json.RawMes
 	}
 }
 
-func callSetter(request reflect.Value, name string, raw json.RawMessage) (reflect.Value, error) {
+func callSetter(
+	request reflect.Value,
+	name string,
+	raw json.RawMessage,
+	convert func(json.RawMessage, reflect.Type) (reflect.Value, error),
+) (reflect.Value, error) {
 	setter := request.MethodByName(name)
 	if !setter.IsValid() {
 		return request, fmt.Errorf("generated setter %s is unavailable", name)
@@ -369,22 +378,7 @@ func callSetter(request reflect.Value, name string, raw json.RawMessage) (reflec
 	if setter.Type().NumIn() != 1 || setter.Type().NumOut() != 1 {
 		return request, fmt.Errorf("generated setter %s has unexpected signature", name)
 	}
-	value, err := convertParameter(raw, setter.Type().In(0))
-	if err != nil {
-		return request, err
-	}
-	return setter.Call([]reflect.Value{value})[0], nil
-}
-
-func callBodySetter(request reflect.Value, name string, raw json.RawMessage) (reflect.Value, error) {
-	setter := request.MethodByName(name)
-	if !setter.IsValid() {
-		return request, fmt.Errorf("generated body setter %s is unavailable", name)
-	}
-	if setter.Type().NumIn() != 1 || setter.Type().NumOut() != 1 {
-		return request, fmt.Errorf("generated body setter %s has unexpected signature", name)
-	}
-	value, err := convertBody(raw, setter.Type().In(0))
+	value, err := convert(raw, setter.Type().In(0))
 	if err != nil {
 		return request, err
 	}
@@ -535,9 +529,13 @@ func classify(
 		if response == nil || !isGeneratedError(generatedErr) {
 			return result, &InfrastructureError{Err: fmt.Errorf("generated transport failure: %w", generatedErr)}
 		}
+		details, detailsErr := errorDetails(generatedErr, response)
+		if detailsErr != nil {
+			return result, &InfrastructureError{Err: fmt.Errorf("marshal generated error model: %w", detailsErr)}
+		}
 		message := generatedErr.Error()
 		result.Error = &message
-		result.GeneratedError = errorDetails(generatedErr, response)
+		result.GeneratedError = details
 		return result, nil
 	}
 	if len(values) == 3 {
@@ -550,12 +548,18 @@ func classify(
 	return result, nil
 }
 
+type generatedBodyError interface {
+	error
+	Body() []byte
+}
+
+type generatedModelError interface {
+	error
+	Model() any
+}
+
 func isGeneratedError(err error) bool {
-	type bodyError interface {
-		error
-		Body() []byte
-	}
-	var withBody bodyError
+	var withBody generatedBodyError
 	return errors.As(err, &withBody)
 }
 
@@ -578,7 +582,7 @@ func marshalResultValue(value any, binaryResponse bool) ([]byte, error) {
 	})
 }
 
-func errorDetails(err error, response *http.Response) *protocol.GeneratedError {
+func errorDetails(err error, response *http.Response) (*protocol.GeneratedError, error) {
 	details := &protocol.GeneratedError{
 		Kind: "api", Message: err.Error(), StatusCode: response.StatusCode,
 		Status: response.Status, ContentType: response.Header.Get("Content-Type"),
@@ -586,8 +590,8 @@ func errorDetails(err error, response *http.Response) *protocol.GeneratedError {
 	if response.StatusCode < 300 {
 		details.Kind = "decode"
 	}
-	type bodyError interface{ Body() []byte }
-	if withBody, ok := err.(bodyError); ok {
+	var withBody generatedBodyError
+	if errors.As(err, &withBody) {
 		body := withBody.Body()
 		if json.Valid(body) {
 			details.Body = append(json.RawMessage(nil), body...)
@@ -595,11 +599,13 @@ func errorDetails(err error, response *http.Response) *protocol.GeneratedError {
 			details.BodyText = string(body)
 		}
 	}
-	type modelError interface{ Model() interface{} }
-	if withModel, ok := err.(modelError); ok && withModel.Model() != nil {
-		if model, marshalErr := json.Marshal(withModel.Model()); marshalErr == nil {
-			details.Model = model
+	var withModel generatedModelError
+	if errors.As(err, &withModel) && withModel.Model() != nil {
+		model, marshalErr := json.Marshal(withModel.Model())
+		if marshalErr != nil {
+			return nil, marshalErr
 		}
+		details.Model = model
 	}
-	return details
+	return details, nil
 }

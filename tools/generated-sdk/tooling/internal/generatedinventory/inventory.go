@@ -14,11 +14,13 @@ import (
 	"go/token"
 	"go/types"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -32,21 +34,67 @@ const (
 	semanticDeltasPath       = "tools/generated-sdk/inventory/generated-semantic-deltas.json"
 	semanticRequirementsPath = "tools/generated-sdk/inventory/wire-semantic-requirements.json"
 	manifestPath             = "tools/generated-sdk/evidence/generation.json"
+	sourceManifestPath       = "tools/generated-sdk/evidence/generated-source-manifest.json"
+	installedGeneratedDir    = "internal/generated"
 	tradingSpecPath          = "tools/generated-sdk/specs/trading.openapi.json"
 	marketDataSpecPath       = "tools/generated-sdk/specs/market-data.openapi.json"
 )
 
 type treeManifest struct {
-	FileCount   int         `json:"file_count"`
-	GoFileCount int         `json:"go_file_count"`
-	TreeSHA256  string      `json:"tree_sha256"`
-	Files       []fileEntry `json:"files"`
+	FileCount  int
+	TreeSHA256 string
+	Files      []fileEntry
 }
 
 type fileEntry struct {
 	Path   string `json:"path"`
 	SHA256 string `json:"sha256"`
 	Size   int64  `json:"size"`
+}
+
+type generationEvidenceReport struct {
+	CompileStatus          string   `json:"compile_status"`
+	Deterministic          bool     `json:"deterministic"`
+	FeatureAllowlistSHA256 string   `json:"feature_allowlist_sha256"`
+	FirstRawTreeSHA256     string   `json:"first_raw_tree_sha256"`
+	FormatterGoVersion     string   `json:"formatter_go_version"`
+	Generator              string   `json:"generator"`
+	GoToolchains           []string `json:"go_toolchains"`
+	InstalledFiles         int      `json:"installed_files"`
+	InstalledTreeSHA256    string   `json:"installed_tree_sha256"`
+	MarketDataSpecSHA256   string   `json:"market_data_spec_sha256"`
+	OverlaySHA256          string   `json:"overlay_sha256"`
+	ProvenanceSHA256       string   `json:"provenance_sha256"`
+	Purpose                string   `json:"purpose"`
+	SchemaVersion          int      `json:"schema_version"`
+	SecondRawTreeSHA256    string   `json:"second_raw_tree_sha256"`
+	Status                 string   `json:"status"`
+	TradingSpecSHA256      string   `json:"trading_spec_sha256"`
+	TrustRootSHA256        string   `json:"trust_root_sha256"`
+	TrustedContainers      []string `json:"trusted_containers"`
+	TrustedTestContainers  []string `json:"trusted_test_containers"`
+}
+
+type generatedSourceFileRecord struct {
+	Path   string `json:"path"`
+	SHA256 string `json:"sha256"`
+	Size   int64  `json:"size"`
+}
+
+type generatedSourceManifest struct {
+	Files                  []generatedSourceFileRecord `json:"files"`
+	GenerationReportPath   string                      `json:"generation_report_path"`
+	GenerationReportSHA256 string                      `json:"generation_report_sha256"`
+	Purpose                string                      `json:"purpose"`
+	SchemaVersion          int                         `json:"schema_version"`
+	Status                 string                      `json:"status"`
+}
+
+type verifiedGeneratedEvidence struct {
+	manifestSHA256 string
+	trees          map[string]treeManifest
+	specData       map[string][]byte
+	specSHA256     map[string]string
 }
 
 type SourceLocation struct {
@@ -380,36 +428,18 @@ func Run(repoRoot, mode string) error {
 }
 
 func Build(repoRoot string) (Artifacts, error) {
-	manifestData, err := os.ReadFile(filepath.Join(repoRoot, manifestPath))
+	evidence, err := loadVerifiedGeneratedTrees(repoRoot)
 	if err != nil {
 		return Artifacts{}, err
 	}
 	generated := GeneratedInventory{
 		SchemaVersion:  1,
 		Manifest:       manifestPath,
-		ManifestSHA256: digest(manifestData),
+		ManifestSHA256: evidence.manifestSHA256,
 		Packages:       map[string]Package{},
 	}
-	for _, target := range []struct {
-		api  string
-		path string
-	}{
-		{api: "trading", path: "internal/generated/trading"},
-		{api: "market_data", path: "internal/generated/marketdata"},
-	} {
-		tree, err := scanTree(filepath.Join(repoRoot, filepath.FromSlash(target.path)))
-		if err != nil {
-			return Artifacts{}, err
-		}
-		expected := struct {
-			InstallPath         string       `json:"install_path"`
-			ExternalImports     []string     `json:"external_imports"`
-			InstalledPostFormat treeManifest `json:"installed_post_format"`
-		}{
-			InstallPath:         target.path,
-			InstalledPostFormat: tree,
-		}
-		pkg, err := scanPackage(repoRoot, target.api, target.path, expected)
+	for _, target := range generatedPackageTargets() {
+		pkg, err := scanPackage(repoRoot, target.api, target.path, evidence.trees[target.api])
 		if err != nil {
 			return Artifacts{}, fmt.Errorf("scan %s: %w", target.api, err)
 		}
@@ -425,7 +455,6 @@ func Build(repoRoot string) (Artifacts, error) {
 	}
 
 	inventories := map[string]*spec.Inventory{}
-	specificationSHA256 := map[string]string{}
 	for _, input := range []struct {
 		api  string
 		path string
@@ -433,11 +462,7 @@ func Build(repoRoot string) (Artifacts, error) {
 		{api: "trading", path: tradingSpecPath},
 		{api: "market_data", path: marketDataSpecPath},
 	} {
-		data, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(input.path)))
-		if err != nil {
-			return Artifacts{}, err
-		}
-		document, err := spec.Parse(data, filepath.Ext(input.path))
+		document, err := spec.Parse(evidence.specData[input.api], filepath.Ext(input.path))
 		if err != nil {
 			return Artifacts{}, err
 		}
@@ -446,9 +471,8 @@ func Build(repoRoot string) (Artifacts, error) {
 			return Artifacts{}, err
 		}
 		inventories[input.api] = inventory
-		specificationSHA256[input.api] = digest(data)
 	}
-	mapping, err := mapSpecifications(generated, inventories, specificationSHA256)
+	mapping, err := mapSpecifications(generated, inventories, evidence.specSHA256)
 	if err != nil {
 		return Artifacts{}, err
 	}
@@ -463,27 +487,268 @@ func Build(repoRoot string) (Artifacts, error) {
 	}, nil
 }
 
-func scanPackage(repoRoot, api, rel string, expected struct {
-	InstallPath         string       `json:"install_path"`
-	ExternalImports     []string     `json:"external_imports"`
-	InstalledPostFormat treeManifest `json:"installed_post_format"`
-}) (Package, error) {
-	return scanPackageWithCompile(repoRoot, api, rel, expected, true)
+type generatedPackageTarget struct {
+	api  string
+	path string
 }
 
-func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
-	InstallPath         string       `json:"install_path"`
-	ExternalImports     []string     `json:"external_imports"`
-	InstalledPostFormat treeManifest `json:"installed_post_format"`
-}, requireCompiled bool) (Package, error) {
-	root := filepath.Join(repoRoot, filepath.FromSlash(rel))
-	tree, err := scanTree(root)
+func generatedPackageTargets() []generatedPackageTarget {
+	return []generatedPackageTarget{
+		{api: "trading", path: "internal/generated/trading"},
+		{api: "market_data", path: "internal/generated/marketdata"},
+	}
+}
+
+func loadVerifiedGeneratedTrees(repoRoot string) (verifiedGeneratedEvidence, error) {
+	manifestData, err := safetree.ReadRegular(filepath.Join(repoRoot, filepath.FromSlash(manifestPath)))
 	if err != nil {
-		return Package{}, err
+		return verifiedGeneratedEvidence{}, fmt.Errorf("read generation report: %w", err)
 	}
-	if tree.TreeSHA256 != expected.InstalledPostFormat.TreeSHA256 || tree.FileCount != expected.InstalledPostFormat.FileCount {
-		return Package{}, errors.New("generated source tree differs from the generation manifest")
+	manifestSHA := digest(manifestData)
+	var report generationEvidenceReport
+	if err := spec.DecodeStrict(manifestData, &report); err != nil {
+		return verifiedGeneratedEvidence{}, fmt.Errorf("decode generation report: %w", err)
 	}
+	if err := validateGenerationReport(report); err != nil {
+		return verifiedGeneratedEvidence{}, err
+	}
+
+	sourceManifestData, err := safetree.ReadRegular(filepath.Join(repoRoot, filepath.FromSlash(sourceManifestPath)))
+	if err != nil {
+		return verifiedGeneratedEvidence{}, fmt.Errorf("read generated source manifest: %w", err)
+	}
+	var sourceManifest generatedSourceManifest
+	if err := spec.DecodeStrict(sourceManifestData, &sourceManifest); err != nil {
+		return verifiedGeneratedEvidence{}, fmt.Errorf("decode generated source manifest: %w", err)
+	}
+	expectedByAPI, err := validateSourceManifest(sourceManifest, report, manifestSHA)
+	if err != nil {
+		return verifiedGeneratedEvidence{}, err
+	}
+
+	if err := verifyInstalledGeneratedRoot(repoRoot, report.InstalledFiles); err != nil {
+		return verifiedGeneratedEvidence{}, err
+	}
+
+	trees := make(map[string]treeManifest, len(generatedPackageTargets()))
+	for _, target := range generatedPackageTargets() {
+		tree, err := scanTree(filepath.Join(repoRoot, filepath.FromSlash(target.path)))
+		if err != nil {
+			return verifiedGeneratedEvidence{}, err
+		}
+		if !slices.Equal(tree.Files, expectedByAPI[target.api]) {
+			return verifiedGeneratedEvidence{}, fmt.Errorf(
+				"installed %s source tree differs from %s",
+				target.path,
+				sourceManifestPath,
+			)
+		}
+		trees[target.api] = tree
+	}
+
+	specData := make(map[string][]byte, 2)
+	specSHA256 := make(map[string]string, 2)
+	for _, input := range []struct {
+		api      string
+		path     string
+		expected string
+	}{
+		{api: "trading", path: tradingSpecPath, expected: report.TradingSpecSHA256},
+		{api: "market_data", path: marketDataSpecPath, expected: report.MarketDataSpecSHA256},
+	} {
+		data, err := safetree.ReadRegular(filepath.Join(repoRoot, filepath.FromSlash(input.path)))
+		if err != nil {
+			return verifiedGeneratedEvidence{}, err
+		}
+		actual := digest(data)
+		if actual != input.expected {
+			return verifiedGeneratedEvidence{}, fmt.Errorf(
+				"%s digest %s differs from generation report %s",
+				input.path,
+				actual,
+				input.expected,
+			)
+		}
+		specData[input.api] = data
+		specSHA256[input.api] = actual
+	}
+	return verifiedGeneratedEvidence{
+		manifestSHA256: manifestSHA,
+		trees:          trees,
+		specData:       specData,
+		specSHA256:     specSHA256,
+	}, nil
+}
+
+func validateGenerationReport(report generationEvidenceReport) error {
+	if report.SchemaVersion != 1 {
+		return fmt.Errorf("generation report schema_version is %d, want 1", report.SchemaVersion)
+	}
+	if report.Purpose != "deterministic-generated-source" {
+		return fmt.Errorf("generation report purpose is %q", report.Purpose)
+	}
+	if report.Status != "pass" || report.CompileStatus != "pass" || !report.Deterministic {
+		return fmt.Errorf(
+			"generation report is not passing/deterministic (status=%q compile=%q deterministic=%t)",
+			report.Status,
+			report.CompileStatus,
+			report.Deterministic,
+		)
+	}
+	if !isSHA256Hex(report.FirstRawTreeSHA256) || report.FirstRawTreeSHA256 != report.SecondRawTreeSHA256 {
+		return errors.New("generation report raw tree digests are invalid or differ")
+	}
+	if report.InstalledFiles <= 0 || !isSHA256Hex(report.InstalledTreeSHA256) {
+		return errors.New("generation report installed tree metadata is invalid")
+	}
+	if !isSHA256Hex(report.TradingSpecSHA256) || !isSHA256Hex(report.MarketDataSpecSHA256) {
+		return errors.New("generation report specification digests are invalid")
+	}
+	return nil
+}
+
+func validateSourceManifest(
+	manifest generatedSourceManifest,
+	report generationEvidenceReport,
+	manifestSHA string,
+) (map[string][]fileEntry, error) {
+	if manifest.SchemaVersion != 1 || manifest.Status != "pass" || manifest.Purpose != "complete-generated-source" {
+		return nil, fmt.Errorf(
+			"generated source manifest metadata invalid (schema=%d status=%q purpose=%q)",
+			manifest.SchemaVersion,
+			manifest.Status,
+			manifest.Purpose,
+		)
+	}
+	if manifest.GenerationReportPath != manifestPath || manifest.GenerationReportSHA256 != manifestSHA {
+		return nil, errors.New("generated source manifest does not match generation.json")
+	}
+	if len(manifest.Files) != report.InstalledFiles {
+		return nil, fmt.Errorf(
+			"generated source manifest lists %d files, want %d",
+			len(manifest.Files),
+			report.InstalledFiles,
+		)
+	}
+	expectedByAPI := map[string][]fileEntry{
+		"trading":     {},
+		"market_data": {},
+	}
+	installedDigests := make(map[string]string, len(manifest.Files))
+	prevPath := ""
+	for _, record := range manifest.Files {
+		if prevPath != "" && record.Path <= prevPath {
+			return nil, fmt.Errorf("generated source manifest path %q is not strictly sorted", record.Path)
+		}
+		prevPath = record.Path
+		if !isSHA256Hex(record.SHA256) || record.Size < 0 {
+			return nil, fmt.Errorf("generated source manifest record %q has invalid digest or size", record.Path)
+		}
+		api, relInPkg, ok := splitGeneratedSourcePath(record.Path)
+		if !ok {
+			return nil, fmt.Errorf("generated source manifest path %q is outside expected generated packages", record.Path)
+		}
+		expectedByAPI[api] = append(expectedByAPI[api], fileEntry{
+			Path:   relInPkg,
+			SHA256: record.SHA256,
+			Size:   record.Size,
+		})
+		installedDigests[strings.TrimPrefix(record.Path, installedGeneratedDir+"/")] = record.SHA256
+	}
+	if got := digestInstalledTree(installedDigests); got != report.InstalledTreeSHA256 {
+		return nil, fmt.Errorf(
+			"generated source manifest tree digest %s differs from generation report %s",
+			got,
+			report.InstalledTreeSHA256,
+		)
+	}
+	return expectedByAPI, nil
+}
+
+func splitGeneratedSourcePath(path string) (string, string, bool) {
+	if path != filepath.ToSlash(filepath.Clean(path)) || strings.Contains(path, "..") {
+		return "", "", false
+	}
+	for _, target := range generatedPackageTargets() {
+		prefix := target.path + "/"
+		if strings.HasPrefix(path, prefix) {
+			rel := strings.TrimPrefix(path, prefix)
+			if rel == "" || strings.HasSuffix(rel, "/") {
+				return "", "", false
+			}
+			return target.api, rel, true
+		}
+	}
+	return "", "", false
+}
+
+func digestInstalledTree(files map[string]string) string {
+	var buffer bytes.Buffer
+	for _, key := range slices.Sorted(maps.Keys(files)) {
+		buffer.WriteString(key)
+		buffer.WriteByte(0)
+		buffer.WriteString(files[key])
+		buffer.WriteByte(0)
+	}
+	return digest(buffer.Bytes())
+}
+
+func verifyInstalledGeneratedRoot(repoRoot string, expectedFiles int) error {
+	generatedRoot := filepath.Join(repoRoot, filepath.FromSlash(installedGeneratedDir))
+	if err := safetree.Validate(generatedRoot); err != nil {
+		return fmt.Errorf("validate %s: %w", installedGeneratedDir, err)
+	}
+	actualFiles := 0
+	err := filepath.WalkDir(generatedRoot, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if path == generatedRoot || entry.IsDir() {
+			return nil
+		}
+		if !entry.Type().IsRegular() {
+			return fmt.Errorf("non-regular generated file %s", path)
+		}
+		relative, err := filepath.Rel(generatedRoot, path)
+		if err != nil {
+			return err
+		}
+		slashPath := installedGeneratedDir + "/" + filepath.ToSlash(relative)
+		if _, _, ok := splitGeneratedSourcePath(slashPath); !ok {
+			return fmt.Errorf("unexpected file under %s: %s", installedGeneratedDir, slashPath)
+		}
+		actualFiles++
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	if actualFiles != expectedFiles {
+		return fmt.Errorf(
+			"%s contains %d files, want %d from generation report",
+			installedGeneratedDir,
+			actualFiles,
+			expectedFiles,
+		)
+	}
+	return nil
+}
+
+func isSHA256Hex(value string) bool {
+	if len(value) != 64 {
+		return false
+	}
+	for index := range len(value) {
+		ch := value[index]
+		if (ch < '0' || ch > '9') && (ch < 'a' || ch > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+func scanPackage(repoRoot, api, rel string, tree treeManifest) (Package, error) {
+	root := filepath.Join(repoRoot, filepath.FromSlash(rel))
 	fset := token.NewFileSet()
 	var astFiles []*ast.File
 	files := make([]File, 0, len(tree.Files))
@@ -502,7 +767,10 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 		out := File{Path: item.Path, SHA256: item.SHA256}
 		importsByFile[path] = map[string]string{}
 		for _, imp := range parsed.Imports {
-			value, _ := strconv.Unquote(imp.Path.Value)
+			value, unquoteErr := strconv.Unquote(imp.Path.Value)
+			if unquoteErr != nil {
+				return Package{}, fmt.Errorf("unquote import %s in %s: %w", imp.Path.Value, item.Path, unquoteErr)
+			}
 			out.Imports = append(out.Imports, value)
 			allImports[value] = true
 			name := filepath.Base(value)
@@ -534,7 +802,11 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 							tag := ""
 							jsonName := ""
 							if field.Tag != nil {
-								tag, _ = strconv.Unquote(field.Tag.Value)
+								var unquoteErr error
+								tag, unquoteErr = strconv.Unquote(field.Tag.Value)
+								if unquoteErr != nil {
+									return Package{}, fmt.Errorf("unquote struct tag %s in %s: %w", field.Tag.Value, item.Path, unquoteErr)
+								}
 								jsonName = strings.Split(reflect.StructTag(tag).Get("json"), ",")[0]
 								if jsonName == "-" {
 									jsonName = ""
@@ -614,12 +886,9 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 			}
 		}
 	}
-	var compiled CompiledPackage
-	if requireCompiled {
-		compiled, err = compiledInfo(repoRoot, "./"+rel)
-		if err != nil {
-			return Package{}, err
-		}
+	compiled, err := compiledInfo(repoRoot, "./"+rel)
+	if err != nil {
+		return Package{}, err
 	}
 	pkg := Package{
 		Name: api, Path: rel, TreeSHA256: tree.TreeSHA256, FileCount: len(files), Files: files, Compiled: compiled,
@@ -629,13 +898,13 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 			Proof:               "go/types proves generated declarations, fields, and signatures without stubbed imports",
 		},
 	}
-	for _, imp := range sortedSet(allImports) {
+	for _, imp := range slices.Sorted(maps.Keys(allImports)) {
 		if strings.Contains(strings.Split(imp, "/")[0], ".") {
 			pkg.ExternalImports = append(pkg.ExternalImports, imp)
 		}
 	}
-	if !reflect.DeepEqual(pkg.ExternalImports, expected.ExternalImports) {
-		return Package{}, fmt.Errorf("external imports %v differ from generation manifest %v", pkg.ExternalImports, expected.ExternalImports)
+	if len(pkg.ExternalImports) != 0 {
+		return Package{}, fmt.Errorf("generated package has unexpected external imports %v", pkg.ExternalImports)
 	}
 	for _, file := range files {
 		pkg.Types = append(pkg.Types, file.Types...)
@@ -647,6 +916,13 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 		}
 	}
 	sort.Strings(pkg.Services)
+	extractor := packageExtractor{
+		repoRoot:    repoRoot,
+		fset:        fset,
+		funcs:       funcs,
+		typesByName: typeByName,
+		methods:     methodsByReceiver,
+	}
 	for key, fn := range funcs {
 		if !strings.HasSuffix(fn.Name.Name, "Execute") || fn.Recv == nil || !strings.HasSuffix(key, "Execute") {
 			continue
@@ -656,7 +932,7 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 			continue
 		}
 		filename := fset.Position(fn.Pos()).Filename
-		op, err := extractOperation(repoRoot, fset, fn, receiver, funcs, typeByName, methodsByReceiver, importsByFile[filename])
+		op, err := extractor.extractOperation(fn, receiver, importsByFile[filename])
 		if err != nil {
 			return Package{}, err
 		}
@@ -668,17 +944,25 @@ func scanPackageWithCompile(repoRoot, api, rel string, expected struct {
 	return pkg, nil
 }
 
-func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, service string, funcs map[string]*ast.FuncDecl, typesByName map[string]*TypeDecl, methods map[string][]Method, imports map[string]string) (GeneratedOperation, error) {
+type packageExtractor struct {
+	repoRoot    string
+	fset        *token.FileSet
+	funcs       map[string]*ast.FuncDecl
+	typesByName map[string]*TypeDecl
+	methods     map[string][]Method
+}
+
+func (e packageExtractor) extractOperation(fn *ast.FuncDecl, service string, imports map[string]string) (GeneratedOperation, error) {
 	name := strings.TrimSuffix(fn.Name.Name, "Execute")
 	op := GeneratedOperation{
 		Service: service, BuilderMethod: name, ExecuteMethod: fn.Name.Name,
-		Location: location(repoRoot, fset, fn.Pos()), ErrorType: "error",
+		Location: location(e.repoRoot, e.fset, fn.Pos()), ErrorType: "error",
 		SuccessBranch:        "status < 300; decode using response Content-Type when a typed result exists",
 		ErrorBranch:          "status >= 300 returns *GenericOpenAPIError with raw body and HTTP status",
 		ResponseHeaderAccess: "returned *http.Response exposes the complete Header map",
 		RequiredGuards:       map[string]SourceLocation{},
 	}
-	op.ReturnTypes = fieldListTypes(fset, fn.Type.Results)
+	op.ReturnTypes = fieldListTypes(e.fset, fn.Type.Results)
 	if len(op.ReturnTypes) > 0 && op.ReturnTypes[len(op.ReturnTypes)-1] == "error" {
 		for _, result := range op.ReturnTypes {
 			if result != "error" && result != "*http.Response" {
@@ -688,7 +972,7 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 		}
 	}
 	if fn.Type.Params != nil && len(fn.Type.Params.List) > 0 {
-		op.RequestType = strings.TrimPrefix(exprString(fset, fn.Type.Params.List[0].Type), "*")
+		op.RequestType = strings.TrimPrefix(exprString(e.fset, fn.Type.Params.List[0].Type), "*")
 	}
 	var methodFound, pathFound, statusErrorBranch, genericError bool
 	var lastReturn token.Pos
@@ -710,7 +994,7 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 					return false
 				}
 				op.HTTPMethod = method
-				op.MethodEvidence = location(repoRoot, fset, node.Pos())
+				op.MethodEvidence = location(e.repoRoot, e.fset, node.Pos())
 				methodFound = true
 			}
 		case *ast.AssignStmt:
@@ -736,7 +1020,7 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 						return false
 					}
 					op.HTTPMethod = method
-					op.MethodEvidence = location(repoRoot, fset, node.Pos())
+					op.MethodEvidence = location(e.repoRoot, e.fset, node.Pos())
 					methodFound = true
 				}
 				if id.Name == "localVarPath" {
@@ -749,13 +1033,13 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 						return false
 					}
 					op.Path = value
-					op.PathEvidence = location(repoRoot, fset, node.Pos())
+					op.PathEvidence = location(e.repoRoot, e.fset, node.Pos())
 					pathFound = true
 				}
 				if id.Name == "localVarPostBody" {
 					if field := requestSelector(node.Rhs[i]); field != "" {
 						op.BodyField = field
-						loc := location(repoRoot, fset, node.Pos())
+						loc := location(e.repoRoot, e.fset, node.Pos())
 						op.BodyEvidence = &loc
 					}
 				}
@@ -767,7 +1051,7 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 				}
 			}
 		case *ast.CallExpr:
-			ser, ok, err := serializationFromCall(repoRoot, fset, node, aliases, imports)
+			ser, ok, err := e.serializationFromCall(node, aliases, imports)
 			if err != nil {
 				extractionErr = err
 				return false
@@ -787,33 +1071,33 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 			if selector, ok := node.Fun.(*ast.SelectorExpr); ok {
 				switch selector.Sel.Name {
 				case "decode":
-					loc := location(repoRoot, fset, node.Pos())
+					loc := location(e.repoRoot, e.fset, node.Pos())
 					op.DecodeEvidence = &loc
 				case "saveFile":
-					loc := location(repoRoot, fset, node.Pos())
+					loc := location(e.repoRoot, e.fset, node.Pos())
 					op.BinaryEvidence = &loc
 				}
 			}
 		case *ast.BinaryExpr:
-			if node.Op == token.GEQ && exprString(fset, node.X) == "localVarHTTPResponse.StatusCode" && exprString(fset, node.Y) == "300" {
+			if node.Op == token.GEQ && exprString(e.fset, node.X) == "localVarHTTPResponse.StatusCode" && exprString(e.fset, node.Y) == "300" {
 				statusErrorBranch = true
-				op.ErrorBranchEvidence = location(repoRoot, fset, node.Pos())
+				op.ErrorBranchEvidence = location(e.repoRoot, e.fset, node.Pos())
 			}
 		case *ast.IfStmt:
 			if field := requiredNilGuard(node.Cond); field != "" {
-				op.RequiredGuards[field] = location(repoRoot, fset, node.Pos())
+				op.RequiredGuards[field] = location(e.repoRoot, e.fset, node.Pos())
 			}
 		case *ast.CompositeLit:
-			if exprString(fset, node.Type) == "GenericOpenAPIError" {
+			if exprString(e.fset, node.Type) == "GenericOpenAPIError" {
 				genericError = true
 			}
 		case *ast.ReturnStmt:
 			if node.Pos() > lastReturn {
 				lastReturn = node.Pos()
-				op.ReturnEvidence = location(repoRoot, fset, node.Pos())
+				op.ReturnEvidence = location(e.repoRoot, e.fset, node.Pos())
 				op.ReturnExpressions = nil
 				for _, expression := range node.Results {
-					op.ReturnExpressions = append(op.ReturnExpressions, exprString(fset, expression))
+					op.ReturnExpressions = append(op.ReturnExpressions, exprString(e.fset, expression))
 				}
 			}
 		}
@@ -845,8 +1129,8 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 	if (op.ResultType == "*os.File" || op.ResultType == "[]byte") && op.BinaryEvidence == nil {
 		return GeneratedOperation{}, fmt.Errorf("%s.%s has a binary result without binary evidence", service, fn.Name.Name)
 	}
-	request := typesByName[op.RequestType]
-	setters := setterMap(op.RequestType, methods[op.RequestType], funcs, fset)
+	request := e.typesByName[op.RequestType]
+	setters := e.setterMap(op.RequestType)
 	if request != nil {
 		for _, field := range request.Fields {
 			if field.Name == "ctx" || field.Name == "ApiService" {
@@ -854,8 +1138,8 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 			}
 			binding := setters[field.Name]
 			if binding.name == "" {
-				if builder := funcs[service+"."+name]; builder != nil {
-					if parameterType := builderParameterForField(builder, field.Name, fset); parameterType != "" {
+				if builder := e.funcs[service+"."+name]; builder != nil {
+					if parameterType := e.builderParameterForField(builder, field.Name); parameterType != "" {
 						binding = setterBinding{name: name, typ: parameterType, binding: "builder-parameter"}
 					}
 				}
@@ -874,10 +1158,10 @@ func extractOperation(repoRoot string, fset *token.FileSet, fn *ast.FuncDecl, se
 
 type setterBinding struct{ name, typ, binding string }
 
-func setterMap(request string, methods []Method, funcs map[string]*ast.FuncDecl, fset *token.FileSet) map[string]setterBinding {
+func (e packageExtractor) setterMap(request string) map[string]setterBinding {
 	result := map[string]setterBinding{}
-	for _, method := range methods {
-		fn := funcs[request+"."+method.Name]
+	for _, method := range e.methods[request] {
+		fn := e.funcs[request+"."+method.Name]
 		if fn == nil || fn.Body == nil || method.Name == "Execute" {
 			continue
 		}
@@ -889,7 +1173,7 @@ func setterMap(request string, methods []Method, funcs map[string]*ast.FuncDecl,
 			for _, lhs := range assign.Lhs {
 				if sel, ok := lhs.(*ast.SelectorExpr); ok {
 					if id, ok := sel.X.(*ast.Ident); ok && id.Name == "r" {
-						types := fieldListTypes(fset, fn.Type.Params)
+						types := fieldListTypes(e.fset, fn.Type.Params)
 						typ := ""
 						if len(types) > 0 {
 							typ = types[0]
@@ -904,14 +1188,14 @@ func setterMap(request string, methods []Method, funcs map[string]*ast.FuncDecl,
 	return result
 }
 
-func builderParameterForField(fn *ast.FuncDecl, field string, fset *token.FileSet) string {
+func (e packageExtractor) builderParameterForField(fn *ast.FuncDecl, field string) string {
 	if fn.Body == nil {
 		return ""
 	}
 	paramTypes := map[string]string{}
 	for _, param := range fn.Type.Params.List {
 		for _, name := range param.Names {
-			paramTypes[name.Name] = exprString(fset, param.Type)
+			paramTypes[name.Name] = exprString(e.fset, param.Type)
 		}
 	}
 	found := ""
@@ -930,7 +1214,7 @@ func builderParameterForField(fn *ast.FuncDecl, field string, fset *token.FileSe
 	return found
 }
 
-func serializationFromCall(repoRoot string, fset *token.FileSet, call *ast.CallExpr, aliases map[string]string, imports map[string]string) (Serialization, bool, error) {
+func (e packageExtractor) serializationFromCall(call *ast.CallExpr, aliases, imports map[string]string) (Serialization, bool, error) {
 	if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "Replace" && len(call.Args) >= 3 {
 		packageID, ok := sel.X.(*ast.Ident)
 		if !ok || imports[packageID.Name] != "strings" {
@@ -942,7 +1226,7 @@ func serializationFromCall(repoRoot string, fset *token.FileSet, call *ast.CallE
 			return Serialization{}, false, err
 		}
 		if wire != "" && field != "" {
-			return Serialization{WireName: strings.Trim(wire, "{}"), Location: "path", Field: field, Style: "simple", Explode: "scalar", Evidence: location(repoRoot, fset, call.Pos())}, true, nil
+			return Serialization{WireName: strings.Trim(wire, "{}"), Location: "path", Field: field, Style: "simple", Explode: "scalar", Evidence: location(e.repoRoot, e.fset, call.Pos())}, true, nil
 		}
 		return Serialization{}, false, errors.New("path replacement has unknown wire name or request field")
 	}
@@ -975,7 +1259,7 @@ func serializationFromCall(repoRoot string, fset *token.FileSet, call *ast.CallE
 	return Serialization{
 		WireName: wire, Location: where, Field: field,
 		Style: stringLiteralFromExpr(call.Args[3]), Explode: collection,
-		Evidence: location(repoRoot, fset, call.Pos()),
+		Evidence: location(e.repoRoot, e.fset, call.Pos()),
 	}, true, nil
 }
 
@@ -1034,7 +1318,7 @@ func exactRequestField(expr ast.Expr, aliases map[string]string) (string, error)
 		return true
 	})
 	if len(fields) > 1 {
-		return "", fmt.Errorf("request expression ambiguously references %v", sortedBoolKeys(fields))
+		return "", fmt.Errorf("request expression ambiguously references %v", slices.Sorted(maps.Keys(fields)))
 	}
 	for field := range fields {
 		return field, nil
@@ -1057,15 +1341,6 @@ func requiredNilGuard(expr ast.Expr) string {
 		return ""
 	}
 	return selector.Sel.Name
-}
-
-func sortedBoolKeys(values map[string]bool) []string {
-	result := make([]string, 0, len(values))
-	for value := range values {
-		result = append(result, value)
-	}
-	sort.Strings(result)
-	return result
 }
 
 func mapSpecifications(generated GeneratedInventory, inventories map[string]*spec.Inventory, specSHA map[string]string) (SpecMapping, error) {
@@ -1256,7 +1531,7 @@ func mapOperation(api string, operation spec.Operation, generated GeneratedOpera
 			return OperationMapping{}, fmt.Errorf("optional body uses %s, want setter", field.Binding)
 		}
 		for _, media := range operation.RequestBody.Content {
-			if !contains(generated.ContentTypes, media.MediaType) {
+			if !slices.Contains(generated.ContentTypes, media.MediaType) {
 				return OperationMapping{}, fmt.Errorf("request media %s is absent from generated Content-Type branch", media.MediaType)
 			}
 			result.Bodies = append(result.Bodies, BodyMapping{
@@ -1294,7 +1569,7 @@ func mapOperation(api string, operation spec.Operation, generated GeneratedOpera
 			mediaHandling := handling
 			if handling == "generic-openapi-error" {
 				mediaHandling = "raw response body retained by GenericOpenAPIError; specified error model is not decoded"
-			} else if !contains(generated.AcceptTypes, media.MediaType) && media.MediaType != "application/octet-stream" {
+			} else if !slices.Contains(generated.AcceptTypes, media.MediaType) && media.MediaType != "application/octet-stream" {
 				return OperationMapping{}, fmt.Errorf("success media %s is absent from generated Accept branch", media.MediaType)
 			}
 			rm.Media = append(rm.Media, MediaMapping{MediaType: media.MediaType, Schema: media.Schema.Identity, Handling: mediaHandling, ResultType: resultType})
@@ -1763,7 +2038,7 @@ func (r *schemaResolver) verifyFlattenedBranch(goType string, branch any, schema
 		Kind: "allOf-branch", GoType: goType, SchemaPath: schemaPath,
 		Location: r.typeLocation(goType), Detail: "flattened branch",
 	}}
-	for _, name := range sortedAnyKeys(properties) {
+	for _, name := range slices.Sorted(maps.Keys(properties)) {
 		field, _, err := r.fieldForJSON(goType, name)
 		if err != nil {
 			return nil, fmt.Errorf("allOf branch property %s: %w", name, err)
@@ -1775,15 +2050,6 @@ func (r *schemaResolver) verifyFlattenedBranch(goType string, branch any, schema
 		})
 	}
 	return steps, nil
-}
-
-func sortedAnyKeys(values map[string]any) []string {
-	result := make([]string, 0, len(values))
-	for key := range values {
-		result = append(result, key)
-	}
-	sort.Strings(result)
-	return result
 }
 
 func (r *schemaResolver) verifyUnionBranch(goType string, branch any, composition, schemaPath string) (EvidenceStep, string, error) {
@@ -1938,7 +2204,7 @@ func (r *schemaResolver) verifySchemaPolicies(mapping *SchemaMapping, identity s
 			return errors.New("discriminator property or mapping is empty")
 		}
 		rootName := baseTypeName(mapping.GoType)
-		for _, wireValue := range sortedAnyKeys(targets) {
+		for _, wireValue := range slices.Sorted(maps.Keys(targets)) {
 			rawTarget := targets[wireValue]
 			target, _ := rawTarget.(string)
 			targetName := goName(strings.TrimPrefix(target, "#/components/schemas/"))
@@ -2234,16 +2500,21 @@ func equalJSONSet(left, right []any) bool {
 	if len(left) != len(right) {
 		return false
 	}
-	normalize := func(values []any) []string {
+	normalize := func(values []any) ([]string, bool) {
 		result := make([]string, 0, len(values))
 		for _, value := range values {
-			data, _ := json.Marshal(value)
+			data, err := json.Marshal(value)
+			if err != nil {
+				return nil, false
+			}
 			result = append(result, string(data))
 		}
 		sort.Strings(result)
-		return result
+		return result, true
 	}
-	return reflect.DeepEqual(normalize(left), normalize(right))
+	leftNorm, leftOK := normalize(left)
+	rightNorm, rightOK := normalize(right)
+	return leftOK && rightOK && reflect.DeepEqual(leftNorm, rightNorm)
 }
 
 func containsReference(value any, target string) bool {
@@ -2443,8 +2714,11 @@ func scanTree(root string) (treeManifest, error) {
 		return treeManifest{}, err
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Path < entries[j].Path })
-	data, _ := json.Marshal(entries)
-	return treeManifest{FileCount: len(entries), GoFileCount: len(entries), TreeSHA256: digest(data), Files: entries}, nil
+	data, err := json.Marshal(entries)
+	if err != nil {
+		return treeManifest{}, err
+	}
+	return treeManifest{FileCount: len(entries), TreeSHA256: digest(data), Files: entries}, nil
 }
 
 func enumValues(repoRoot string, fset *token.FileSet, file *ast.File) map[string][]EnumValue {
@@ -2831,24 +3105,6 @@ func boolInt(value bool) int {
 	return 0
 }
 
-func contains[T comparable](values []T, target T) bool {
-	for _, value := range values {
-		if value == target {
-			return true
-		}
-	}
-	return false
-}
-
-func sortedSet(values map[string]bool) []string {
-	result := make([]string, 0, len(values))
-	for value := range values {
-		result = append(result, value)
-	}
-	sort.Strings(result)
-	return result
-}
-
 func canonical(value any) ([]byte, error) {
 	data, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
@@ -2878,11 +3134,7 @@ func publishLocked(repoRoot string, outputs map[string][]byte) error {
 	root := filepath.Join(repoRoot, filepath.FromSlash(transactionDirectory))
 	stagedRoot := filepath.Join(root, "staged")
 	backupRoot := filepath.Join(root, "backup")
-	paths := make([]string, 0, len(outputs))
-	for path := range outputs {
-		paths = append(paths, path)
-	}
-	sort.Strings(paths)
+	paths := slices.Sorted(maps.Keys(outputs))
 	items := make([]inventoryJournalItem, 0, len(paths))
 	for index, path := range paths {
 		stagedRelative, err := filepath.Rel(

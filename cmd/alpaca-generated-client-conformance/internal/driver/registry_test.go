@@ -2,10 +2,14 @@ package driver
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"net/http"
 	"reflect"
 	"strings"
 	"testing"
 
+	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/protocol"
 	"github.com/alpacahq/alpaca-trade-api-go/v3/cmd/alpaca-generated-client-conformance/internal/registry"
 	md "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/marketdata"
 	tr "github.com/alpacahq/alpaca-trade-api-go/v3/internal/generated/trading"
@@ -59,5 +63,68 @@ func TestEveryRegistryIdentityResolvesToGeneratedMethods(t *testing.T) {
 				t.Fatalf("body setter %s is missing", op.Body.PublicBinding)
 			}
 		})
+	}
+}
+
+type syntheticModelError struct {
+	body  []byte
+	model any
+}
+
+func (e syntheticModelError) Error() string { return "synthetic api error" }
+func (e syntheticModelError) Body() []byte  { return e.body }
+func (e syntheticModelError) Model() any    { return e.model }
+
+func TestClassifyReturnsInfrastructureErrorOnUnmarshalableErrorModel(t *testing.T) {
+	t.Parallel()
+	resp := &http.Response{
+		StatusCode: http.StatusBadRequest,
+		Status:     "400 Bad Request",
+		Header:     http.Header{"Content-Type": []string{"application/json"}},
+	}
+	var generatedErr error = syntheticModelError{
+		body:  []byte(`{"message":"bad"}`),
+		model: make(chan int),
+	}
+	values := []reflect.Value{
+		reflect.ValueOf(resp),
+		reflect.ValueOf(&generatedErr).Elem(),
+	}
+	got, err := classify(values, false, protocol.ExecutionResult{})
+	var infraErr *InfrastructureError
+	if !errors.As(err, &infraErr) {
+		t.Fatalf("classify error = %T (%v), want *InfrastructureError", err, err)
+	}
+	if !strings.Contains(err.Error(), "marshal generated error model") {
+		t.Fatalf("classify error = %q, want marshal generated error model context", err.Error())
+	}
+	if got.Error != nil || got.GeneratedError != nil {
+		t.Fatalf("classify mutated result on marshal failure: error=%v details=%v", got.Error, got.GeneratedError)
+	}
+}
+
+func TestWrappedGeneratedErrorPreservesBodyAndModel(t *testing.T) {
+	t.Parallel()
+	resp := &http.Response{
+		StatusCode: http.StatusBadRequest,
+		Status:     "400 Bad Request",
+		Header:     http.Header{"Content-Type": []string{"application/json"}},
+	}
+	wrapped := fmt.Errorf("wrapped: %w", syntheticModelError{
+		body:  []byte(`{"code":40010001,"message":"invalid"}`),
+		model: map[string]any{"code": 40010001},
+	})
+	if !isGeneratedError(wrapped) {
+		t.Fatal("isGeneratedError returned false for wrapped generated error")
+	}
+	details, err := errorDetails(wrapped, resp)
+	if err != nil {
+		t.Fatalf("errorDetails returned error: %v", err)
+	}
+	if string(details.Body) != `{"code":40010001,"message":"invalid"}` {
+		t.Fatalf("details.Body = %s, want JSON body", details.Body)
+	}
+	if string(details.Model) != `{"code":40010001}` {
+		t.Fatalf("details.Model = %s, want marshaled model", details.Model)
 	}
 }

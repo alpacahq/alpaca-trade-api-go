@@ -102,7 +102,7 @@ type rollbackFailFS struct {
 func (filesystem *rollbackFailFS) Rename(oldPath, newPath string) error {
 	backupSegment := string(filepath.Separator) + "backup" + string(filepath.Separator)
 	if filesystem.failRestore && strings.Contains(oldPath, backupSegment) {
-		if filesystem.failRestoreBase == "" || filepath.Base(oldPath) == filesystem.failRestoreBase {
+		if filesystem.failRestoreBase == "" || strings.HasSuffix(filepath.Base(oldPath), "-"+filesystem.failRestoreBase) {
 			return errors.New("injected rollback restore failure")
 		}
 	}
@@ -246,5 +246,71 @@ func TestProcessLockBlocksConcurrentPublishAndCheckWithoutDirtyingCleanRoot(t *t
 	}
 	if err := CheckNoPendingTransaction(root); !errors.Is(err, errLiveWireTransaction) {
 		t.Fatalf("concurrent CheckNoPendingTransaction error = %v, want %v", err, errLiveWireTransaction)
+	}
+}
+
+func TestPublishHandlesSharedBasenamesAcrossSubdirectories(t *testing.T) {
+	root := t.TempDir()
+	artifacts := []Artifact{
+		{Path: "evidence/a/results.json", Data: []byte("{\"dir\":\"a\",\"v\":2}\n")},
+		{Path: "evidence/b/results.json", Data: []byte("{\"dir\":\"b\",\"v\":2}\n")},
+	}
+	old, err := installQualificationInputs(root, artifacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = publishFS(root, artifacts, osFileSystem{}, func(name string) error {
+		if name == "journal-committed" {
+			return errors.New("injected rollback on shared basenames")
+		}
+		return nil
+	})
+	if err == nil || !strings.Contains(err.Error(), "injected rollback on shared basenames") {
+		t.Fatalf("publish rollback error = %v", err)
+	}
+	if err := assertSet(root, artifacts, old, false); err != nil {
+		t.Fatalf("shared-basename rollback mixed files: %v", err)
+	}
+	if err := Publish(root, artifacts); err != nil {
+		t.Fatalf("shared-basename publish failed: %v", err)
+	}
+	if err := assertSet(root, artifacts, old, true); err != nil {
+		t.Fatalf("shared-basename commit mixed files: %v", err)
+	}
+}
+
+func TestPublishCleansJournalLessTransactionDirectoryAndRejectsUnknownJournalState(t *testing.T) {
+	root := t.TempDir()
+	artifacts, err := qualificationArtifacts(root, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	txDir := filepath.Join(root, filepath.FromSlash(transactionName))
+	if err := os.MkdirAll(filepath.Join(txDir, "backup"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(txDir, "backup", "stale.json"), []byte("{}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := CheckNoPendingTransaction(root); err == nil {
+		t.Fatal("expected CheckNoPendingTransaction to report journal-less directory")
+	}
+	if err := Publish(root, artifacts); err != nil {
+		t.Fatalf("Publish failed to recover journal-less directory: %v", err)
+	}
+	if err := CheckNoPendingTransaction(root); err != nil {
+		t.Fatalf("CheckNoPendingTransaction failed after recovery: %v", err)
+	}
+
+	journalPath := txDir + ".json"
+	if err := os.MkdirAll(filepath.Dir(journalPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	bogus := []byte(`{"schema_version":1,"state":"bogus","published":[]}`)
+	if err := os.WriteFile(journalPath, bogus, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := Publish(root, artifacts); err == nil || !strings.Contains(err.Error(), "unsupported journal state") {
+		t.Fatalf("Publish with bogus journal state = %v, want unsupported journal state error", err)
 	}
 }

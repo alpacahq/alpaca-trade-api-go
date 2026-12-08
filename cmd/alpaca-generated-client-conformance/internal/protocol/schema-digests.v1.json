@@ -2,7 +2,7 @@
   "schema_version": 1,
   "protocol_version": "stage2.generated-conformance.v1",
   "schemas": {
-    "case-input.v1.schema.json": "888146e9e104b6048302f2e219fbc1b979be02fc97e92d655f761b8d4ccaee08",
+    "case-input.v1.schema.json": "4cceaa8fef0a9cc98adf178a428c990d07a38d870454bf7002527c49bdfc4512",
     "diagnostic.v1.schema.json": "efb7a82950277f56fbcedd53b814f1cb685fe928b7c56335dedf05ce3dfe4ddb",
     "execution-result.v1.schema.json": "277264467906aeeae019e9243b0f8144778d157d03c6043952da0c6ae4cf63f3",
     "generated-error.v1.schema.json": "72b6ccab4c0a16328616d4eec7870225f0fe10b7dded0c5167893bd127246550",

@@ -13,11 +13,13 @@ func main() {
 	repoRoot := flag.String("repo-root", "", "repository root")
 	flag.Parse()
 	if *repoRoot == "" {
-		fmt.Fprintln(os.Stderr, "-repo-root is required")
+		// Best-effort diagnostic before exiting with non-zero status.
+		_, _ = fmt.Fprintln(os.Stderr, "-repo-root is required")
 		os.Exit(2)
 	}
 	if err := generatedinventory.Run(*repoRoot, *mode); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		// Best-effort diagnostic before exiting with non-zero status.
+		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

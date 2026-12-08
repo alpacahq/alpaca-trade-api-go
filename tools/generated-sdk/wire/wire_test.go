@@ -9,6 +9,8 @@ import (
 	"reflect"
 	"runtime"
 	"testing"
+
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/wire/publication"
 )
 
 func TestCaptureOmitsCredentialHeaderValues(t *testing.T) {
@@ -140,9 +142,9 @@ func TestPublisherQualificationEnumeratesEveryTransition(t *testing.T) {
 	if err := strictDecodeBytes("publisher-report", data, &report); err != nil {
 		t.Fatal(err)
 	}
-	want := PublicationTransitionNames(7)
+	want := publication.TransitionNames(7)
 	if report.Status != "pass" || report.TransitionCount != len(want) ||
-		report.CoreOutputCount != 7 || report.CoreTransitionCount != len(PublicationTransitionNames(7)) ||
+		report.CoreOutputCount != 7 || report.CoreTransitionCount != len(want) ||
 		report.CoreInjectedFailures != len(want) || report.CoreRecoveryOutcomes != len(want) ||
 		report.InjectedFailures != len(want) || report.RecoveryOutcomes != len(want) ||
 		report.UnqualifiedTransitions != 0 || len(report.Records) != len(want) ||

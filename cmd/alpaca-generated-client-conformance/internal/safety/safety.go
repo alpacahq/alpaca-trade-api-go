@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -23,6 +24,7 @@ const (
 var (
 	ErrRedirectForbidden = errors.New("redirects are forbidden")
 	ErrBodyLimit         = errors.New("body size limit exceeded")
+	allowedDialNetworks  = []string{"tcp", "tcp4", "tcp6"}
 )
 
 type Endpoint struct {
@@ -114,7 +116,7 @@ func newTransport(host, port, approvedAddress string) http.RoundTripper {
 		ResponseHeaderTimeout: 2 * time.Second,
 		ExpectContinueTimeout: time.Second,
 		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
-			if network != "tcp" && network != "tcp4" && network != "tcp6" {
+			if !slices.Contains(allowedDialNetworks, network) {
 				return nil, fmt.Errorf("network %q is forbidden", network)
 			}
 			requestHost, requestPort, err := net.SplitHostPort(address)
@@ -141,6 +143,7 @@ func ClearProxyEnvironment() {
 		"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
 		"http_proxy", "https_proxy", "all_proxy", "no_proxy",
 	} {
+		// Fixed non-empty ASCII names cannot fail os.Unsetenv on supported platforms.
 		_ = os.Unsetenv(name)
 	}
 }
@@ -156,8 +159,15 @@ func (t *limitTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.ContentLength > MaxRequestBody {
 		return nil, fmt.Errorf("%w: request body exceeds %d bytes", ErrBodyLimit, MaxRequestBody)
 	}
-	if req.Body != nil && req.ContentLength < 0 {
-		req.Body = &limitReadCloser{Reader: io.LimitReader(req.Body, MaxRequestBody+1), Closer: req.Body, max: MaxRequestBody}
+	if req.Body != nil && req.Body != http.NoBody {
+		cloned := req.Clone(req.Context())
+		cloned.GetBody = nil
+		cloned.Body = &limitReadCloser{
+			Reader: io.LimitReader(req.Body, MaxRequestBody+1),
+			Closer: req.Body,
+			max:    MaxRequestBody,
+		}
+		req = cloned
 	}
 	resp, err := t.base.RoundTrip(req)
 	if err != nil {

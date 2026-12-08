@@ -164,7 +164,7 @@ func parseCommand(args []string) (commandOptions, error) {
 func buildOperationList(api protocol.API, reg registry.Registry) protocol.OperationList {
 	operations := reg.ForAPI(api)
 	records := make([]protocol.OperationRecord, 0, len(operations))
-	pkg := generatedPackage(api)
+	pkg := api.GeneratedPackage()
 	for _, op := range operations {
 		method := protocol.GeneratedMethod{
 			Package: pkg, Service: op.Service, Builder: op.BuilderMethod,
@@ -181,13 +181,6 @@ func buildOperationList(api protocol.API, reg registry.Registry) protocol.Operat
 		RegistrySHA256: reg.SHA256, InventorySHA256: registry.InventorySHA256,
 		Operations: records,
 	}
-}
-
-func generatedPackage(api protocol.API) string {
-	if api == protocol.APIData {
-		return "marketdata"
-	}
-	return "trading"
 }
 
 func executeCase(

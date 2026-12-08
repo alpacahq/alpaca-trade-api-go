@@ -6,11 +6,6 @@ import (
 	"fmt"
 )
 
-// ArtifactsComplete reports whether the generated Wire result claims closure.
-func ArtifactsComplete(artifacts []Artifact) bool {
-	return ValidateArtifactsComplete(artifacts) == nil
-}
-
 // ValidateArtifactsComplete verifies structural and cross-artifact completeness for Wire outputs.
 func ValidateArtifactsComplete(artifacts []Artifact) error {
 	var (

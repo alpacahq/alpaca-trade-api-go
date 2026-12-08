@@ -5,9 +5,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -266,14 +268,14 @@ func buildADR6ReachabilityProof(
 		SpecSource:           map[string]string{"trading": tradingSpecPath, "market_data": marketSpecPath}[d.API],
 		MappingSource:        mappingPath,
 	}
-	paths := sortedMapKeys(document.Paths)
+	paths := slices.Sorted(maps.Keys(document.Paths))
 	for _, path := range paths {
 		pathItem := document.Paths[path]
 		pathParameters, err := rawArray(pathItem["parameters"])
 		if err != nil {
 			return adr6ReachabilityProof{}, err
 		}
-		for _, method := range sortedMapKeys(pathItem) {
+		for _, method := range slices.Sorted(maps.Keys(pathItem)) {
 			if !isHTTPMethod(method) {
 				continue
 			}
@@ -299,26 +301,26 @@ func buildADR6ReachabilityProof(
 					return adr6ReachabilityProof{}, err
 				}
 			}
-			for _, mediaType := range sortedMapKeys(specOperation.RequestBody.Content) {
+			for _, mediaType := range slices.Sorted(maps.Keys(specOperation.RequestBody.Content)) {
 				media := specOperation.RequestBody.Content[mediaType]
 				addSpecChannel(&considered, reachabilityChannel{
 					Kind: "request-body", Direction: "request", MediaType: mediaType,
 					Schema: compactJSON(media.Schema), SourceEvidence: proof.SpecSource,
 				}, media.Schema, targetRef, document)
 			}
-			for _, status := range sortedMapKeys(specOperation.Responses) {
+			for _, status := range slices.Sorted(maps.Keys(specOperation.Responses)) {
 				response, err := resolveSpecResponse(specOperation.Responses[status], document)
 				if err != nil {
 					return adr6ReachabilityProof{}, err
 				}
-				for _, mediaType := range sortedMapKeys(response.Content) {
+				for _, mediaType := range slices.Sorted(maps.Keys(response.Content)) {
 					media := response.Content[mediaType]
 					addSpecChannel(&considered, reachabilityChannel{
 						Kind: "response-media", Direction: "response", Status: status, MediaType: mediaType,
 						Schema: compactJSON(media.Schema), SourceEvidence: proof.SpecSource,
 					}, media.Schema, targetRef, document)
 				}
-				for _, name := range sortedMapKeys(response.Headers) {
+				for _, name := range slices.Sorted(maps.Keys(response.Headers)) {
 					header, err := resolveSpecCarrier(response.Headers[name], "headers", document)
 					if err != nil {
 						return adr6ReachabilityProof{}, err
@@ -413,7 +415,7 @@ func assertADR6UniqueReachability(proof adr6ReachabilityProof) error {
 		return fmt.Errorf("ADR6 spec/mapping reachable set mismatch: spec=%v mapping=%v",
 			proof.SpecReachable, proof.MappingReachable)
 	}
-	if !containsString(proof.ReviewedSSEOperation, proof.SpecReachable[0]) {
+	if !slices.Contains(proof.ReviewedSSEOperation, proof.SpecReachable[0]) {
 		return fmt.Errorf("ADR6 unreviewed SSE operation: %s", proof.SpecReachable[0])
 	}
 	return nil
@@ -459,7 +461,7 @@ func addMappingChannel(
 ) {
 	operation.ConsideredChannels = append(operation.ConsideredChannels, channel)
 	if mappingSchemaCarriesTarget(channel.Schema, targetRef, document) ||
-		containsString(reachableChannelSet(specOperations),
+		slices.Contains(reachableChannelSet(specOperations),
 			reachabilityChannelKey(operation.OperationID, channel)) {
 		operation.MatchingChannels = append(operation.MatchingChannels, channel)
 	}
@@ -539,15 +541,6 @@ func rawArray(raw json.RawMessage) ([]json.RawMessage, error) {
 		return nil, err
 	}
 	return result, nil
-}
-
-func sortedMapKeys[T any](values map[string]T) []string {
-	result := make([]string, 0, len(values))
-	for key := range values {
-		result = append(result, key)
-	}
-	sort.Strings(result)
-	return result
 }
 
 func sortReachabilityChannels(channels []reachabilityChannel) {
@@ -654,7 +647,7 @@ func addSpecResponseChannelMutation(
 		if !ok || len(responses) == 0 {
 			return fmt.Errorf("spec operation %s has no responses", operationID)
 		}
-		statuses := sortedMapKeys(responses)
+		statuses := slices.Sorted(maps.Keys(responses))
 		response, ok := responses[statuses[0]].(map[string]interface{})
 		if !ok {
 			return fmt.Errorf("spec operation %s response is not inline", operationID)
@@ -752,15 +745,6 @@ func uniqueSorted(values []string) []string {
 	}
 	sort.Strings(result)
 	return result
-}
-
-func containsString(values []string, target string) bool {
-	for _, value := range values {
-		if value == target {
-			return true
-		}
-	}
-	return false
 }
 
 func (r *runner) buildIntegrationPlan(d delta) (integrationPlan, error) {
@@ -1060,24 +1044,28 @@ func buildSchemaEnvelope(
 		if !found {
 			return nil, false
 		}
-		nextVisited := cloneVisited(visited)
+		nextVisited := maps.Clone(visited)
+		if nextVisited == nil {
+			nextVisited = map[string]bool{}
+		}
 		nextVisited[reference] = true
 		return buildSchemaEnvelope(resolved, targetRef, targetObject, document, nextVisited, depth+1)
 	}
 	if items, ok := schema["items"]; ok {
-		itemRaw, _ := json.Marshal(items)
+		itemRaw, err := json.Marshal(items)
+		if err != nil {
+			return nil, false
+		}
 		if child, found := buildSchemaEnvelope(itemRaw, targetRef, targetObject, document, visited, depth+1); found {
 			return []interface{}{child}, true
 		}
 	}
 	if properties, ok := schema["properties"].(map[string]interface{}); ok {
-		keys := make([]string, 0, len(properties))
-		for key := range properties {
-			keys = append(keys, key)
-		}
-		sort.Strings(keys)
-		for _, key := range keys {
-			propertyRaw, _ := json.Marshal(properties[key])
+		for _, key := range slices.Sorted(maps.Keys(properties)) {
+			propertyRaw, err := json.Marshal(properties[key])
+			if err != nil {
+				return nil, false
+			}
 			if child, found := buildSchemaEnvelope(propertyRaw, targetRef, targetObject, document, visited, depth+1); found {
 				return map[string]interface{}{key: child}, true
 			}
@@ -1086,14 +1074,20 @@ func buildSchemaEnvelope(
 	for _, composition := range []string{"allOf", "anyOf", "oneOf"} {
 		branches, _ := schema[composition].([]interface{})
 		for _, branch := range branches {
-			branchRaw, _ := json.Marshal(branch)
+			branchRaw, err := json.Marshal(branch)
+			if err != nil {
+				return nil, false
+			}
 			if child, found := buildSchemaEnvelope(branchRaw, targetRef, targetObject, document, visited, depth+1); found {
 				return child, true
 			}
 		}
 	}
 	if additional, ok := schema["additionalProperties"].(map[string]interface{}); ok {
-		additionalRaw, _ := json.Marshal(additional)
+		additionalRaw, err := json.Marshal(additional)
+		if err != nil {
+			return nil, false
+		}
 		if child, found := buildSchemaEnvelope(additionalRaw, targetRef, targetObject, document, visited, depth+1); found {
 			return map[string]interface{}{"Wire": child}, true
 		}
@@ -1127,14 +1121,6 @@ func rawInterface(raw json.RawMessage) (interface{}, error) {
 		return nil, err
 	}
 	return value, nil
-}
-
-func cloneVisited(source map[string]bool) map[string]bool {
-	result := make(map[string]bool, len(source))
-	for key, value := range source {
-		result[key] = value
-	}
-	return result
 }
 
 func isHTTPMethod(method string) bool {

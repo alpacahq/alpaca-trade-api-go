@@ -7,7 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/wire/publication"
@@ -18,6 +19,8 @@ const (
 	publisherReportPath       = "tools/generated-sdk/evidence/checks/publisher-qualification.json"
 	publisherProofPlaceholder = "publisher-report-fixed-point-placeholder"
 )
+
+var validImmediateOutcomes = []string{"all-old", "mixed", "all-new"}
 
 type registryDocument struct {
 	SchemaVersion        int             `json:"schema_version"`
@@ -50,25 +53,6 @@ type caseManifestDocument struct {
 	TotalCaseCount             int                  `json:"total_case_count"`
 	RegistrySHA256             string               `json:"registry_sha256"`
 	Cases                      []caseRecordDocument `json:"cases"`
-}
-
-type caseRecordDocument struct {
-	ID              string          `json:"id"`
-	Kind            string          `json:"kind"`
-	Family          string          `json:"family,omitempty"`
-	Behavior        string          `json:"behavior,omitempty"`
-	RequirementID   string          `json:"requirement_id,omitempty"`
-	DeltaID         string          `json:"delta_id,omitempty"`
-	API             string          `json:"api,omitempty"`
-	OperationID     string          `json:"operation_id,omitempty"`
-	SchemaIdentity  string          `json:"schema_identity,omitempty"`
-	GeneratedMethod string          `json:"generated_method,omitempty"`
-	GeneratedType   string          `json:"generated_type,omitempty"`
-	GeneratedField  string          `json:"generated_field,omitempty"`
-	Fixture         json.RawMessage `json:"fixture"`
-	Assertions      []string        `json:"assertions"`
-	Status          string          `json:"status"`
-	Observation     json.RawMessage `json:"observation,omitempty"`
 }
 
 type resultDocument struct {
@@ -188,8 +172,6 @@ type publisherQualificationReport struct {
 	Records                []publication.QualificationRecord `json:"records"`
 }
 
-type PublicationJournal = publication.Journal
-
 type requestFixtureDocument struct {
 	Requests             []fixtureRequest `json:"requests"`
 	ResponseBodiesClosed []bool           `json:"response_bodies_closed"`
@@ -286,7 +268,7 @@ func buildDecoderQualification() ([]byte, error) {
 		{"decoder-qualification", "decoder-result", `{"document_family":"x","object_family":"x","mutation":"x","mutation_sha256":"x","detector":"x","result":"rejected"}`, func() interface{} { return &decoderQualificationResult{} }},
 		{"publisher-qualification", "publisher-report", `{"schema_version":1,"status":"pass","core_output_count":7,"core_transition_count":0,"core_injected_failures":0,"core_recovery_outcomes":0,"core_records_sha256":"x","output_count":7,"transition_count":0,"injected_failures":0,"recovery_outcomes":0,"unqualified_transitions":0,"records_sha256":"x","records":[]}`, func() interface{} { return &publisherQualificationReport{} }},
 		{"publisher-qualification", "transition-record", `{"transition_id":"x","failure_observed":true,"immediate_outcome":"all-old","recovery_outcome":"all-new","input_proof_sha256":"x","outcome_proof_sha256":"x","result":"qualified"}`, func() interface{} { return &publication.QualificationRecord{} }},
-		{"publication", "journal", `{"schema_version":1,"state":"prepared","published":[]}`, func() interface{} { return &PublicationJournal{} }},
+		{"publication", "journal", `{"schema_version":1,"state":"prepared","published":[]}`, func() interface{} { return &publication.Journal{} }},
 	}
 	report := decoderQualificationReport{SchemaVersion: 1, Status: "pass"}
 	for _, candidate := range cases {
@@ -311,12 +293,7 @@ func buildDecoderQualification() ([]byte, error) {
 			topFamilies[candidate.document] = candidate
 		}
 	}
-	families := make([]string, 0, len(topFamilies))
-	for family := range topFamilies {
-		families = append(families, family)
-	}
-	sort.Strings(families)
-	for _, family := range families {
+	for _, family := range slices.Sorted(maps.Keys(topFamilies)) {
 		candidate := topFamilies[family]
 		mutated := candidate.json + ` {}`
 		err := strictDecodeBytes(candidate.document, []byte(mutated), candidate.target())
@@ -335,10 +312,6 @@ func buildDecoderQualification() ([]byte, error) {
 	}
 	report.StrictObjectCount = len(cases)
 	return canonicalJSON(report)
-}
-
-func PublicationTransitionNames(outputCount int) []string {
-	return publication.TransitionNames(outputCount)
 }
 
 func buildPublisherQualification(artifacts []Artifact) ([]byte, error) {
@@ -382,7 +355,7 @@ func buildPublisherQualification(artifacts []Artifact) ([]byte, error) {
 }
 
 func publisherQualificationValid(report publisherQualificationReport) bool {
-	wantTransitions := PublicationTransitionNames(report.OutputCount)
+	wantTransitions := publication.TransitionNames(report.OutputCount)
 	if report.SchemaVersion != 1 || report.Status != "pass" ||
 		report.OutputCount != 7 || report.TransitionCount != len(wantTransitions) ||
 		len(report.Records) != len(wantTransitions) {
@@ -393,9 +366,7 @@ func publisherQualificationValid(report publisherQualificationReport) bool {
 	unqualified := 0
 	for index, record := range report.Records {
 		if record.TransitionID != wantTransitions[index] ||
-			(record.ImmediateOutcome != "all-old" &&
-				record.ImmediateOutcome != "mixed" &&
-				record.ImmediateOutcome != "all-new") {
+			!slices.Contains(validImmediateOutcomes, record.ImmediateOutcome) {
 			return false
 		}
 		if record.FailureObserved {

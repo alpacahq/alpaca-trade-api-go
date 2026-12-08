@@ -170,7 +170,7 @@ func SelfQualify(outputCount int) (Qualification, error) {
 	if err != nil {
 		return Qualification{}, err
 	}
-	defer os.RemoveAll(root)
+	defer func() { _ = os.RemoveAll(root) }()
 	artifacts, err := qualificationArtifacts(root, outputCount)
 	if err != nil {
 		return Qualification{}, err
@@ -214,7 +214,7 @@ func qualifyTransition(artifacts []Artifact, transition string) (QualificationRe
 	if err != nil {
 		return QualificationRecord{}, err
 	}
-	defer os.RemoveAll(root)
+	defer func() { _ = os.RemoveAll(root) }()
 	old, err := installQualificationInputs(root, artifacts)
 	if err != nil {
 		return QualificationRecord{}, err
@@ -258,14 +258,20 @@ func qualifyTransition(artifacts []Artifact, transition string) (QualificationRe
 	if err := assertSet(root, artifacts, old, true); err != nil {
 		return QualificationRecord{}, fmt.Errorf("%s recovered coherence: %w", transition, err)
 	}
-	inputProof, _ := json.Marshal(struct {
+	inputProof, err := json.Marshal(struct {
 		Transition string             `json:"transition"`
 		Artifacts  []artifactIdentity `json:"artifacts"`
 	}{transition, qualificationInputIdentity(artifacts)})
-	outcomeProof, _ := json.Marshal(struct {
+	if err != nil {
+		return QualificationRecord{}, fmt.Errorf("%s marshal input proof: %w", transition, err)
+	}
+	outcomeProof, err := json.Marshal(struct {
 		Immediate string `json:"immediate"`
 		Recovered string `json:"recovered"`
 	}{immediate, outcomeAllNew})
+	if err != nil {
+		return QualificationRecord{}, fmt.Errorf("%s marshal outcome proof: %w", transition, err)
+	}
 	return QualificationRecord{
 		TransitionID: transition, FailureObserved: true, ImmediateOutcome: immediate,
 		RecoveryOutcome: outcomeAllNew, InputProofSHA256: digest(inputProof),
@@ -377,23 +383,19 @@ func publishFSMode(
 	inject failpoint,
 	rollbackOnError bool,
 ) (returnErr error) {
+	if err := validateArtifacts(artifacts); err != nil {
+		return err
+	}
 	transactionRoot := filepath.Join(root, filepath.FromSlash(transactionName))
 	journalPath := transactionRoot + ".json"
-	if _, err := filesystem.Stat(journalPath); err == nil {
-		if err := recoverPublication(root, transactionRoot, journalPath, artifacts, filesystem); err != nil {
-			return fmt.Errorf("recover unfinished Wire publication: %w", err)
-		}
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	if err := filesystem.MkdirAll(filepath.Join(transactionRoot, "staged"), 0o755); err != nil {
-		return err
-	}
-	if err := filesystem.MkdirAll(filepath.Join(transactionRoot, "backup"), 0o755); err != nil {
+	if err := recoverOrCleanPendingTransaction(root, transactionRoot, journalPath, artifacts, filesystem); err != nil {
 		return err
 	}
 	created, err := collectCreatedArtifacts(root, artifacts, filesystem)
 	if err != nil {
+		return err
+	}
+	if err := filesystem.MkdirAll(filepath.Dir(journalPath), 0o755); err != nil {
 		return err
 	}
 	state := Journal{SchemaVersion: 1, State: "prepared", Published: []string{}, Created: created}
@@ -411,11 +413,17 @@ func publishFSMode(
 	if err := applyFailpoint(inject, "journal-prepared"); err != nil {
 		return err
 	}
+	if err := filesystem.MkdirAll(filepath.Join(transactionRoot, "staged"), 0o755); err != nil {
+		return err
+	}
+	if err := filesystem.MkdirAll(filepath.Join(transactionRoot, "backup"), 0o755); err != nil {
+		return err
+	}
 	for index, artifact := range artifacts {
 		if err := applyFailpoint(inject, fmt.Sprintf("stage-write-%02d", index+1)); err != nil {
 			return err
 		}
-		staged := filepath.Join(transactionRoot, "staged", filepath.Base(artifact.Path))
+		staged := filepath.Join(transactionRoot, "staged", artifactSlotName(artifact.Path))
 		if err := durableWrite(filesystem, staged, artifact.Data); err != nil {
 			return err
 		}
@@ -425,7 +433,8 @@ func publishFSMode(
 		if err := filesystem.MkdirAll(filepath.Dir(destination), 0o755); err != nil {
 			return err
 		}
-		backup := filepath.Join(transactionRoot, "backup", filepath.Base(artifact.Path))
+		slot := artifactSlotName(artifact.Path)
+		backup := filepath.Join(transactionRoot, "backup", slot)
 		if err := applyFailpoint(inject, fmt.Sprintf("old-to-backup-%02d", index+1)); err != nil {
 			return err
 		}
@@ -439,7 +448,7 @@ func publishFSMode(
 		} else if !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
-		staged := filepath.Join(transactionRoot, "staged", filepath.Base(artifact.Path))
+		staged := filepath.Join(transactionRoot, "staged", slot)
 		if err := applyFailpoint(inject, fmt.Sprintf("staged-to-final-%02d", index+1)); err != nil {
 			return err
 		}
@@ -481,6 +490,50 @@ func publishFSMode(
 	return nil
 }
 
+func validateArtifacts(artifacts []Artifact) error {
+	seen := make(map[string]bool, len(artifacts))
+	for _, artifact := range artifacts {
+		if artifact.Path == "" || filepath.IsAbs(artifact.Path) {
+			return fmt.Errorf("invalid artifact path %q", artifact.Path)
+		}
+		clean := filepath.ToSlash(filepath.Clean(artifact.Path))
+		if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.HasPrefix(clean, "/") {
+			return fmt.Errorf("invalid artifact path %q", artifact.Path)
+		}
+		if clean == transactionName || clean == transactionName+".json" || strings.HasPrefix(clean, transactionName+"/") {
+			return fmt.Errorf("artifact path %q overlaps transaction state", artifact.Path)
+		}
+		if seen[clean] {
+			return fmt.Errorf("duplicate artifact path %q", artifact.Path)
+		}
+		seen[clean] = true
+	}
+	return nil
+}
+
+func artifactSlotName(path string) string {
+	clean := filepath.ToSlash(filepath.Clean(path))
+	return digest([]byte(clean))[:16] + "-" + filepath.Base(clean)
+}
+
+func recoverOrCleanPendingTransaction(
+	root, transactionRoot, journalPath string,
+	artifacts []Artifact,
+	filesystem fileSystem,
+) error {
+	_, err := filesystem.Stat(journalPath)
+	if err == nil {
+		if recoverErr := recoverPublication(root, transactionRoot, journalPath, artifacts, filesystem); recoverErr != nil {
+			return fmt.Errorf("recover unfinished Wire publication: %w", recoverErr)
+		}
+		return nil
+	}
+	if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return filesystem.RemoveAll(transactionRoot)
+}
+
 func recoverPublication(
 	root, transactionRoot, journalPath string,
 	artifacts []Artifact,
@@ -497,7 +550,8 @@ func recoverPublication(
 	if state.SchemaVersion != 1 {
 		return fmt.Errorf("unsupported journal schema %d", state.SchemaVersion)
 	}
-	if state.State == "committed" {
+	switch state.State {
+	case "committed":
 		if err := filesystem.RemoveAll(transactionRoot); err != nil {
 			return err
 		}
@@ -505,8 +559,11 @@ func recoverPublication(
 			return err
 		}
 		return nil
+	case "prepared", "publishing":
+		return rollbackPublication(root, transactionRoot, journalPath, artifacts, state, filesystem)
+	default:
+		return fmt.Errorf("unsupported journal state %q", state.State)
 	}
-	return rollbackPublication(root, transactionRoot, journalPath, artifacts, state, filesystem)
 }
 
 func collectCreatedArtifacts(root string, artifacts []Artifact, filesystem fileSystem) ([]string, error) {
@@ -556,7 +613,7 @@ func rollbackArtifact(
 	filesystem fileSystem,
 ) error {
 	destination := filepath.Join(root, artifact.Path)
-	backup := filepath.Join(transactionRoot, "backup", filepath.Base(artifact.Path))
+	backup := filepath.Join(transactionRoot, "backup", artifactSlotName(artifact.Path))
 	if _, err := filesystem.Stat(backup); err == nil {
 		if err := filesystem.Remove(destination); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return fmt.Errorf("remove partial %s: %w", artifact.Path, err)

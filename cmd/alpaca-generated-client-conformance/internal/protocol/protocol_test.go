@@ -93,10 +93,35 @@ func TestAPIValidation(t *testing.T) {
 	if !APITrading.IsValid() || !APIData.IsValid() {
 		t.Fatal("expected trading and data APIs to be valid")
 	}
+	if got := APITrading.GeneratedPackage(); got != "trading" {
+		t.Fatalf("APITrading.GeneratedPackage() = %q, want trading", got)
+	}
+	if got := APIData.GeneratedPackage(); got != "marketdata" {
+		t.Fatalf("APIData.GeneratedPackage() = %q, want marketdata", got)
+	}
 	for _, invalid := range []API{"", "market_data", "broker", "TRADING"} {
 		if invalid.IsValid() {
 			t.Fatalf("API(%q) was accepted as valid", invalid)
 		}
+		if got := invalid.GeneratedPackage(); got != "" {
+			t.Fatalf("API(%q).GeneratedPackage() = %q, want empty", invalid, got)
+		}
+	}
+}
+
+func TestAuthAlternativeValidation(t *testing.T) {
+	t.Parallel()
+	if !AuthAlternativeAPIKey.IsValid() || !AuthAlternativeBasic.IsValid() {
+		t.Fatal("expected api-key and basic auth alternatives to be valid")
+	}
+	for _, invalid := range []AuthAlternative{"", "oauth", "API-KEY"} {
+		if invalid.IsValid() {
+			t.Fatalf("AuthAlternative(%q) was accepted as valid", invalid)
+		}
+	}
+	emptyAuth := `{"operationId":"getAccount","input":{},"auth_alternative":""}`
+	if _, err := DecodeCase(strings.NewReader(emptyAuth)); err == nil {
+		t.Fatal("explicit empty auth_alternative was accepted")
 	}
 }
 

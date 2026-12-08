@@ -23,46 +23,54 @@ func main() {
 	repo := flag.String("repo-root", ".", "repository root")
 	flag.Parse()
 	if err := run(*mode, *repo, wire.BuildArtifacts, os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		// Best-effort diagnostic before exiting with non-zero status.
+		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
 func run(mode, repo string, build func(string) ([]wire.Artifact, error), stdout io.Writer) error {
-	if mode != modeCheck && mode != modeUpdate {
-		return fmt.Errorf("unsupported mode %q", mode)
-	}
-	if mode == modeUpdate && os.Getenv("CI") != "" {
-		return errors.New("generated wire evidence updates are forbidden in CI")
-	}
-	root, err := filepath.Abs(repo)
-	if err != nil {
-		return err
-	}
-	if mode == modeCheck {
+	switch mode {
+	case modeCheck:
+		root, err := filepath.Abs(repo)
+		if err != nil {
+			return err
+		}
 		if err := publication.CheckNoPendingTransaction(root); err != nil {
 			return err
 		}
-	}
-	artifacts, err := build(root)
-	if err != nil {
-		return err
-	}
-	if mode == modeCheck {
+		artifacts, err := build(root)
+		if err != nil {
+			return err
+		}
 		return check(root, artifacts, stdout)
-	}
-	if err := wire.ValidateArtifactsComplete(artifacts); err != nil {
-		return fmt.Errorf("refusing to publish incomplete wire artifacts: %w", err)
-	}
-	publishArtifacts := make([]publication.Artifact, 0, len(artifacts))
-	for _, artifact := range artifacts {
-		publishArtifacts = append(publishArtifacts, publication.Artifact{Path: artifact.Path, Data: artifact.Data})
-	}
-	if err := publication.Publish(root, publishArtifacts); err != nil {
+	case modeUpdate:
+		if os.Getenv("CI") != "" {
+			return errors.New("generated wire evidence updates are forbidden in CI")
+		}
+		root, err := filepath.Abs(repo)
+		if err != nil {
+			return err
+		}
+		artifacts, err := build(root)
+		if err != nil {
+			return err
+		}
+		if err := wire.ValidateArtifactsComplete(artifacts); err != nil {
+			return fmt.Errorf("refusing to publish incomplete wire artifacts: %w", err)
+		}
+		publishArtifacts := make([]publication.Artifact, 0, len(artifacts))
+		for _, artifact := range artifacts {
+			publishArtifacts = append(publishArtifacts, publication.Artifact{Path: artifact.Path, Data: artifact.Data})
+		}
+		if err := publication.Publish(root, publishArtifacts); err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(stdout, "generated wire update published %d complete artifacts\n", len(artifacts))
 		return err
+	default:
+		return fmt.Errorf("unsupported mode %q", mode)
 	}
-	_, err = fmt.Fprintf(stdout, "generated wire update published %d complete artifacts\n", len(artifacts))
-	return err
 }
 
 func check(root string, artifacts []wire.Artifact, stdout io.Writer) error {

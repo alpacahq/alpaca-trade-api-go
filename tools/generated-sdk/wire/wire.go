@@ -211,24 +211,29 @@ type mappingCounts struct {
 	IncompleteSchemas int `json:"incomplete_schemas"`
 }
 
-type CaseRecord struct {
-	ID              string      `json:"id"`
-	Kind            string      `json:"kind"`
-	Family          string      `json:"family,omitempty"`
-	Behavior        string      `json:"behavior,omitempty"`
-	RequirementID   string      `json:"requirement_id,omitempty"`
-	DeltaID         string      `json:"delta_id,omitempty"`
-	API             string      `json:"api,omitempty"`
-	OperationID     string      `json:"operation_id,omitempty"`
-	SchemaIdentity  string      `json:"schema_identity,omitempty"`
-	GeneratedMethod string      `json:"generated_method,omitempty"`
-	GeneratedType   string      `json:"generated_type,omitempty"`
-	GeneratedField  string      `json:"generated_field,omitempty"`
-	Fixture         interface{} `json:"fixture"`
-	Assertions      []string    `json:"assertions"`
-	Status          string      `json:"status"`
-	Observation     interface{} `json:"observation,omitempty"`
+type caseRecord[T any] struct {
+	ID              string   `json:"id"`
+	Kind            string   `json:"kind"`
+	Family          string   `json:"family,omitempty"`
+	Behavior        string   `json:"behavior,omitempty"`
+	RequirementID   string   `json:"requirement_id,omitempty"`
+	DeltaID         string   `json:"delta_id,omitempty"`
+	API             string   `json:"api,omitempty"`
+	OperationID     string   `json:"operation_id,omitempty"`
+	SchemaIdentity  string   `json:"schema_identity,omitempty"`
+	GeneratedMethod string   `json:"generated_method,omitempty"`
+	GeneratedType   string   `json:"generated_type,omitempty"`
+	GeneratedField  string   `json:"generated_field,omitempty"`
+	Fixture         T        `json:"fixture"`
+	Assertions      []string `json:"assertions"`
+	Status          string   `json:"status"`
+	Observation     T        `json:"observation,omitempty"`
 }
+
+type (
+	CaseRecord         = caseRecord[any]
+	caseRecordDocument = caseRecord[json.RawMessage]
+)
 
 type Artifact struct {
 	Path string
@@ -685,19 +690,11 @@ func loadSpecLiterals(repo string) (map[string]operationLiteral, error) {
 }
 
 func readJSON(repo, path string, dst interface{}) error {
-	data, err := os.ReadFile(repo + "/" + path)
+	data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(path)))
 	if err != nil {
 		return err
 	}
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(dst); err != nil {
-		return fmt.Errorf("strict decode %s: %w", path, err)
-	}
-	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return fmt.Errorf("decode %s: trailing JSON content", path)
-	}
-	return nil
+	return strictDecodeBytes(path, data, dst)
 }
 
 func (r *runner) runRequirements() error {

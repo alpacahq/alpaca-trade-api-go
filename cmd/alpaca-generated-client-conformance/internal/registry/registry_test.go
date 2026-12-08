@@ -1,6 +1,7 @@
 package registry
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -102,5 +103,38 @@ func TestSpecificationMetadataIsExact(t *testing.T) {
 		if got := EndpointVersion(path); got != want {
 			t.Fatalf("EndpointVersion(%q) = %q, want %q", path, got, want)
 		}
+	}
+}
+
+func TestReviewedSSEIsScopedByAPI(t *testing.T) {
+	t.Parallel()
+	if !isReviewedSSE(APITrading, "subscribeToActivitiesSSE") {
+		t.Fatal("expected trading subscribeToActivitiesSSE to be excluded")
+	}
+	if isReviewedSSE(APIMarketData, "subscribeToActivitiesSSE") {
+		t.Fatal("unexpectedly excluded subscribeToActivitiesSSE under market_data")
+	}
+	if !isReviewedSSE(APIMarketData, "SubscribeToCorporateActionsEventsSSE") {
+		t.Fatal("expected market_data SubscribeToCorporateActionsEventsSSE to be excluded")
+	}
+	if isReviewedSSE(APITrading, "SubscribeToCorporateActionsEventsSSE") {
+		t.Fatal("unexpectedly excluded SubscribeToCorporateActionsEventsSSE under trading")
+	}
+}
+
+func TestContentAddressedRegistryIsOrderIndependent(t *testing.T) {
+	t.Parallel()
+	reg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reversed := slices.Clone(reg.Operations)
+	slices.Reverse(reversed)
+	got, err := contentAddressedRegistry(reversed)
+	if err != nil {
+		t.Fatalf("contentAddressedRegistry(reversed) failed: %v", err)
+	}
+	if got.SHA256 != reg.SHA256 {
+		t.Fatalf("reversed SHA256 = %s, want %s", got.SHA256, reg.SHA256)
 	}
 }

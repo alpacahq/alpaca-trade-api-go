@@ -31,16 +31,6 @@
         "auth_alternative": {"enum": ["api-key", "basic"]}
       }
     },
-    "identity": {
-      "type": "object",
-      "properties": {
-        "operationId": {"type": "string", "minLength": 1},
-        "spec_version": {"type": "string"},
-        "endpoint_version": {"type": "string"},
-        "method": {"type": "string"},
-        "path": {"type": "string"}
-      }
-    },
     "case": {
       "type": "object",
       "additionalProperties": false,
