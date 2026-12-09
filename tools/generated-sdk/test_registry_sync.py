@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import importlib.util
+import json
 import os
 import tempfile
 import unittest
@@ -68,7 +71,7 @@ class RegistrySyncTest(unittest.TestCase):
             ):
                 registry_sync.update(root)
             self.assertEqual((root / registry_sync.EMBEDDED).read_bytes(), canonical)
-            source = (root / registry_sync.REGISTRY_SOURCE).read_text()
+            source = (root / registry_sync.REGISTRY_SOURCE).read_text(encoding="utf-8")
             self.assertIn(registry_sync.digest(canonical), source)
             self.assertIn(registry_sync.registry_digest(canonical), source)
             self.assertIn('TradingSpecVersion = "2.0.1"', source)
@@ -159,6 +162,107 @@ class RegistrySyncTest(unittest.TestCase):
                 {"200": {"content": {"application/json": {"schema": {}}}}}
             )
         )
+
+    def test_validate_registry_reads_generated_files_as_utf8(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            generation = b'{"status":"pass"}\n'
+            self.write(root, registry_sync.GENERATION_MANIFEST, generation)
+
+            trading_spec = json.dumps(
+                {
+                    "info": {"version": "2.0.1"},
+                    "paths": {
+                        "/v2/events/activities": {
+                            "get": {
+                                "operationId": "subscribeToActivitiesSSE",
+                                "responses": {
+                                    "200": {"content": {"text/event-stream": {"schema": {}}}}
+                                },
+                            }
+                        }
+                    },
+                }
+            ).encode("utf-8")
+            market_data_spec = json.dumps(
+                {
+                    "info": {"version": "1.1"},
+                    "paths": {
+                        "/v1/corporate-actions/events": {
+                            "get": {
+                                "operationId": "SubscribeToCorporateActionsEventsSSE",
+                                "responses": {
+                                    "200": {"content": {"text/event-stream": {"schema": {}}}}
+                                },
+                            }
+                        }
+                    },
+                }
+            ).encode("utf-8")
+            self.write(root, registry_sync.SPECS["trading"], trading_spec)
+            self.write(root, registry_sync.SPECS["market_data"], market_data_spec)
+
+            self.write(
+                root,
+                registry_sync.GENERATED["trading"] / "api_events.go",
+                b"package trading\n"
+                b"func (a *EventsAPIService) SubscribeToActivitiesSSE(ctx context.Context) {}\n",
+            )
+            self.write(
+                root,
+                registry_sync.GENERATED["market_data"] / "api_corporate_actions.go",
+                b"package marketdata\n"
+                b"// Warning \xe2\x9a\xa0\xef\xb8\x8f contains byte 0x8f invalid in cp1252.\n"
+                b"func (a *CorporateActionsAPIService) SubscribeToCorporateActionsEventsSSE(ctx context.Context) {}\n",
+            )
+
+            canonical = json.dumps(
+                {
+                    "schema_version": 1,
+                    "generation_manifest_sha256": registry_sync.digest(generation),
+                    "specification_sha256": {
+                        "trading": registry_sync.digest(trading_spec),
+                        "market_data": registry_sync.digest(market_data_spec),
+                    },
+                    "operations": [
+                        {
+                            "api": "trading",
+                            "operation_id": "subscribeToActivitiesSSE",
+                            "method": "GET",
+                            "path": "/v2/events/activities",
+                            "service": "EventsAPIService",
+                            "builder_method": "SubscribeToActivitiesSSE",
+                        },
+                        {
+                            "api": "market_data",
+                            "operation_id": "SubscribeToCorporateActionsEventsSSE",
+                            "method": "GET",
+                            "path": "/v1/corporate-actions/events",
+                            "service": "CorporateActionsAPIService",
+                            "builder_method": "SubscribeToCorporateActionsEventsSSE",
+                        },
+                    ],
+                }
+            ).encode("utf-8")
+
+            original_read_text = Path.read_text
+            seen_encodings: list[str | None] = []
+
+            def strict_read_text(
+                path_self: Path,
+                encoding: str | None = None,
+                errors: str | None = None,
+            ) -> str:
+                seen_encodings.append(encoding)
+                if encoding is None:
+                    return path_self.read_bytes().decode("cp1252")
+                return original_read_text(path_self, encoding=encoding, errors=errors)
+
+            with mock.patch.object(Path, "read_text", strict_read_text):
+                versions = registry_sync.validate_registry(root, canonical)
+
+            self.assertEqual(versions, self.SPEC_VERSIONS)
+            self.assertEqual(seen_encodings, ["utf-8", "utf-8"])
 
     @staticmethod
     def write(root: Path, path: Path, raw: bytes) -> None:

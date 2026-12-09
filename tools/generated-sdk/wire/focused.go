@@ -896,7 +896,7 @@ func (r *runner) runTransportCoverage() error {
 		if err != nil {
 			return fmt.Errorf("selected parameter %s execution: %w", selection.key, err)
 		}
-		if err := assertCapturedParameter(c, rawHeaders, selected, selection.fixture); err != nil {
+		if err := assertCapturedParameter(op.Path, c, rawHeaders, selected, selection.fixture); err != nil {
 			return fmt.Errorf("selected parameter %s assertion: %w", selection.key, err)
 		}
 		if response := findHTTPResponse(results); response != nil {

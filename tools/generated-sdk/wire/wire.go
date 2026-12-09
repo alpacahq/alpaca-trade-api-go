@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -1061,7 +1062,7 @@ func (r *runner) runInlineRequirement(req requirement, d delta) (CaseRecord, err
 		if err := r.assertSpecLiteral(op, c); err != nil {
 			return CaseRecord{}, err
 		}
-		if err := assertCapturedParameter(c, rawHeaders, param, fixture); err != nil {
+		if err := assertCapturedParameter(op.Path, c, rawHeaders, param, fixture); err != nil {
 			return CaseRecord{}, err
 		}
 		observations = append(observations, c)
@@ -1172,13 +1173,26 @@ func executeOperationInternal(
 	if !builder.IsValid() {
 		return c, nil, nil, fmt.Errorf("generated builder %s.%s missing", op.Service, op.BuilderMethod)
 	}
+	builderNames, err := builderParameterNames(op, builder.Type())
+	if err != nil {
+		return c, nil, nil, err
+	}
 	args := []reflect.Value{reflect.ValueOf(ctx)}
-	for i := 1; i < builder.Type().NumIn(); i++ {
-		value := placeholderValue(builder.Type().In(i))
-		if target.BindingType == "builder-parameter" && compatibleFixture(builder.Type().In(i), fixture) {
-			value = fixtureValue(builder.Type().In(i), fixture)
+	matchedBuilderTarget := false
+	for i, name := range builderNames {
+		argType := builder.Type().In(i + 1)
+		value := placeholderValue(argType)
+		if target.BindingType == "builder-parameter" && name == target.Name {
+			if !compatibleFixture(argType, fixture) {
+				return c, nil, nil, fmt.Errorf("incompatible fixture %T for builder parameter %s (%s)", fixture, target.Name, argType)
+			}
+			value = fixtureValue(argType, fixture)
+			matchedBuilderTarget = true
 		}
 		args = append(args, value)
+	}
+	if target.BindingType == "builder-parameter" && !matchedBuilderTarget {
+		return c, nil, nil, fmt.Errorf("builder parameter %q missing on %s.%s", target.Name, op.Service, op.BuilderMethod)
 	}
 	requestValues := builder.Call(args)
 	if len(requestValues) != 1 {
@@ -1333,7 +1347,40 @@ func placeholderValue(t reflect.Type) reflect.Value {
 	}
 }
 
-func assertCapturedParameter(c capture, rawHeaders http.Header, p parameter, fixture interface{}) error {
+func builderParameterNames(op operation, builderType reflect.Type) ([]string, error) {
+	if builderType.NumOut() != 1 || builderType.Out(0).Kind() != reflect.Struct {
+		return nil, fmt.Errorf("builder %s.%s returned unexpected type %s", op.Service, op.BuilderMethod, builderType)
+	}
+	byField := map[string]string{}
+	for _, p := range op.Parameters {
+		if p.BindingType != "builder-parameter" {
+			continue
+		}
+		if p.RequestField == "" {
+			return nil, fmt.Errorf("builder parameter %q on %s.%s lacks request_field", p.Name, op.Service, op.BuilderMethod)
+		}
+		if _, exists := byField[p.RequestField]; exists {
+			return nil, fmt.Errorf("duplicate builder parameter request_field %q on %s.%s", p.RequestField, op.Service, op.BuilderMethod)
+		}
+		byField[p.RequestField] = p.Name
+	}
+	reqType := builderType.Out(0)
+	names := make([]string, 0, len(byField))
+	for i := 0; i < reqType.NumField(); i++ {
+		if name, ok := byField[reqType.Field(i).Name]; ok {
+			names = append(names, name)
+		}
+	}
+	if len(names) != len(byField) || 1+len(names) != builderType.NumIn() {
+		return nil, fmt.Errorf(
+			"builder %s.%s positional parameter mismatch: inputs=%d mapped=%d declared=%d",
+			op.Service, op.BuilderMethod, builderType.NumIn(), len(names), len(byField),
+		)
+	}
+	return names, nil
+}
+
+func assertCapturedParameter(specPath string, c capture, rawHeaders http.Header, p parameter, fixture interface{}) error {
 	want := fixtureStrings(fixture)
 	switch p.In {
 	case "query":
@@ -1353,10 +1400,21 @@ func assertCapturedParameter(c capture, rawHeaders http.Header, p parameter, fix
 			return fmt.Errorf("header %s mismatch: got %v want %v", p.Name, got, want)
 		}
 	case "path":
-		for _, item := range want {
-			if !strings.Contains(c.Path, url.PathEscape(item)) {
-				return fmt.Errorf("path %q does not contain escaped %q", c.Path, item)
-			}
+		if len(want) == 0 {
+			return fmt.Errorf("path parameter %s has empty expected value", p.Name)
+		}
+		specParts := strings.Split(specPath, "/")
+		actualParts := strings.Split(c.Path, "/")
+		if len(specParts) != len(actualParts) {
+			return fmt.Errorf("path %q segment count %d does not match spec %q (%d)", c.Path, len(actualParts), specPath, len(specParts))
+		}
+		segIdx := slices.Index(specParts, "{"+p.Name+"}")
+		if segIdx < 0 {
+			return fmt.Errorf("spec path %q does not contain placeholder {%s}", specPath, p.Name)
+		}
+		wantEscaped := url.PathEscape(strings.Join(want, ","))
+		if actualParts[segIdx] != wantEscaped {
+			return fmt.Errorf("path %s segment mismatch: got %q want %q in %q", p.Name, actualParts[segIdx], wantEscaped, c.Path)
 		}
 	default:
 		return fmt.Errorf("unsupported parameter location %s", p.In)

@@ -170,7 +170,7 @@ def validate_registry(repo: Path, raw: bytes) -> dict[str, str]:
     generated_methods: set[tuple[str, str, str]] = set()
     for api, directory in GENERATED.items():
         for source in sorted((repo / directory).glob("api_*.go")):
-            for match in BUILDER.finditer(source.read_text()):
+            for match in BUILDER.finditer(source.read_text(encoding="utf-8")):
                 generated_methods.add((api, match.group("service"), match.group("method")))
     if inventory_methods != generated_methods:
         raise ValueError(

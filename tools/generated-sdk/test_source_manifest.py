@@ -80,11 +80,11 @@ class SourceManifestTest(unittest.TestCase):
         for path in source_manifest.FILES:
             absolute = root / path
             absolute.parent.mkdir(parents=True, exist_ok=True)
-            absolute.write_text(f"{path}\n")
+            absolute.write_text(f"{path}\n", encoding="utf-8")
         for path in source_manifest.ROOTS:
             absolute = root / path
             absolute.mkdir(parents=True, exist_ok=True)
-            (absolute / "target.go").write_text("package fixture\n")
+            (absolute / "target.go").write_text("package fixture\n", encoding="utf-8")
 
     def remove_tree(self, root: Path) -> None:
         for path in sorted(root.rglob("*"), reverse=True):

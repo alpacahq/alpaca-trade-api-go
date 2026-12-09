@@ -134,7 +134,7 @@ func (r *runner) runDeltaIntegration(d delta) (CaseRecord, error) {
 		if err := r.assertSpecLiteral(op, c); err != nil {
 			return CaseRecord{}, err
 		}
-		if err := assertCapturedParameter(c, rawHeaders, parameter, fixture); err != nil {
+		if err := assertCapturedParameter(op.Path, c, rawHeaders, parameter, fixture); err != nil {
 			return CaseRecord{}, err
 		}
 		response := findHTTPResponse(results)
@@ -789,15 +789,15 @@ func (r *runner) buildIntegrationPlan(d delta) (integrationPlan, error) {
 				return integrationPlan{}, err
 			}
 			for status, response := range specOperation.Responses {
+				code, direction, statusErr := parseResponseStatus(status)
+				if statusErr != nil {
+					return integrationPlan{}, fmt.Errorf("%s response %s: %w", specOperation.OperationID, status, statusErr)
+				}
 				for mediaType, media := range response.Content {
 					if isJSONMedia(mediaType) {
-						direction := "error-response"
-						if strings.HasPrefix(status, "2") {
-							direction = "response"
-						}
 						candidates = append(candidates, candidate{
 							operationID: specOperation.OperationID, direction: direction,
-							mediaType: mediaType, status: statusCode(status), schema: media.Schema,
+							mediaType: mediaType, status: code, schema: media.Schema,
 						})
 					}
 				}
@@ -1136,11 +1136,27 @@ func isJSONMedia(mediaType string) bool {
 	return mediaType == "application/json" || strings.HasSuffix(mediaType, "+json")
 }
 
-func statusCode(status string) int {
-	if len(status) != 3 {
-		return http.StatusOK
+func parseResponseStatus(status string) (int, string, error) {
+	if status == "default" {
+		return http.StatusBadRequest, "error-response", nil
 	}
-	return int(status[0]-'0')*100 + int(status[1]-'0')*10 + int(status[2]-'0')
+	if len(status) != 3 {
+		return 0, "", fmt.Errorf("unsupported response status %q", status)
+	}
+	for i := 0; i < 3; i++ {
+		if status[i] < '0' || status[i] > '9' {
+			return 0, "", fmt.Errorf("unsupported response status %q", status)
+		}
+	}
+	code := int(status[0]-'0')*100 + int(status[1]-'0')*10 + int(status[2]-'0')
+	switch {
+	case code >= 200 && code < 300:
+		return code, "response", nil
+	case code >= 300 && code < 600:
+		return code, "error-response", nil
+	default:
+		return 0, "", fmt.Errorf("unsupported response status %q", status)
+	}
 }
 
 func (r *runner) operationByID(api, operationID string) (operation, bool) {

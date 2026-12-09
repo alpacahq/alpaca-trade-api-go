@@ -284,3 +284,161 @@ func TestVerifyMappingSchemaCompletenessRejectsIncompleteMappings(t *testing.T) 
 		t.Fatal("non-zero incomplete_schemas count was accepted")
 	}
 }
+
+func TestAssertCapturedParameterMatchesTargetPathSegmentOnly(t *testing.T) {
+	param := parameter{Name: "ticktype", In: "path", BindingType: "builder-parameter"}
+	specPath := "/v2/stocks/meta/conditions/{ticktype}"
+
+	collision := capture{Path: "/v2/stocks/meta/conditions/wire-fixture"}
+	if err := assertCapturedParameter(specPath, collision, nil, param, "stocks"); err == nil {
+		t.Fatal("static-segment substring collision was accepted")
+	}
+
+	exact := capture{Path: "/v2/stocks/meta/conditions/trades"}
+	if err := assertCapturedParameter(specPath, exact, nil, param, "trades"); err != nil {
+		t.Fatalf("exact path segment rejected: %v", err)
+	}
+
+	escaped := capture{Path: "/v2/stocks/meta/conditions/BTC%2FUSD"}
+	if err := assertCapturedParameter(specPath, escaped, nil, param, "BTC/USD"); err != nil {
+		t.Fatalf("escaped path segment rejected: %v", err)
+	}
+}
+
+func loadMappingOperation(t *testing.T, api, operationID string) operation {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("runtime.Caller failed")
+	}
+	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "../../.."))
+	var mapping mappingFile
+	if err := readJSON(repo, mappingPath, &mapping); err != nil {
+		t.Fatal(err)
+	}
+	for _, candidate := range mapping.Operations {
+		if candidate.API == api && candidate.OperationID == operationID {
+			return candidate
+		}
+	}
+	t.Fatalf("%s.%s operation not found in mapping", api, operationID)
+	return operation{}
+}
+
+func findOperationParameter(t *testing.T, op operation, name string) parameter {
+	t.Helper()
+	for _, p := range op.Parameters {
+		if p.Name == name {
+			return p
+		}
+	}
+	t.Fatalf("parameter %q not found on %s", name, op.OperationID)
+	return parameter{}
+}
+
+func TestExecuteOperationTargetsSingleBuilderParameterOnMultiParamPath(t *testing.T) {
+	op := loadMappingOperation(t, "trading", "removeAssetFromWatchlist")
+	cases := []struct {
+		paramName string
+		fixture   string
+		wantPath  string
+	}{
+		{"watchlist_id", "wl-target", "/v2/watchlists/wl-target/wire-fixture"},
+		{"symbol", "BTC/USD", "/v2/watchlists/wire-fixture/BTC%2FUSD"},
+	}
+	for _, tc := range cases {
+		target := findOperationParameter(t, op, tc.paramName)
+		captured, rawHeaders, results, err := executeOperation(op, target, tc.fixture, responseFixture{
+			Status: http.StatusBadRequest, ContentType: "application/json", Body: []byte(`{}`),
+		})
+		if err != nil {
+			t.Fatalf("%s execution failed: %v", tc.paramName, err)
+		}
+		if resp := findHTTPResponse(results); resp != nil {
+			_ = resp.Body.Close()
+		}
+		if captured.Path != tc.wantPath {
+			t.Fatalf("%s path = %q, want %q", tc.paramName, captured.Path, tc.wantPath)
+		}
+		if err := assertCapturedParameter(op.Path, captured, rawHeaders, target, tc.fixture); err != nil {
+			t.Fatalf("%s path assertion failed: %v", tc.paramName, err)
+		}
+	}
+}
+
+func TestParseResponseStatusMatchesInventoryContract(t *testing.T) {
+	valid := []struct {
+		status   string
+		wantCode int
+		wantDir  string
+	}{
+		{"200", http.StatusOK, "response"},
+		{"204", http.StatusNoContent, "response"},
+		{"207", http.StatusMultiStatus, "response"},
+		{"302", http.StatusFound, "error-response"},
+		{"400", http.StatusBadRequest, "error-response"},
+		{"422", http.StatusUnprocessableEntity, "error-response"},
+		{"504", http.StatusGatewayTimeout, "error-response"},
+		{"default", http.StatusBadRequest, "error-response"},
+	}
+	for _, tc := range valid {
+		code, dir, err := parseResponseStatus(tc.status)
+		if err != nil {
+			t.Fatalf("parseResponseStatus(%q) returned unexpected error: %v", tc.status, err)
+		}
+		if code != tc.wantCode || dir != tc.wantDir {
+			t.Fatalf("parseResponseStatus(%q) = (%d, %q), want (%d, %q)", tc.status, code, dir, tc.wantCode, tc.wantDir)
+		}
+	}
+
+	for _, bad := range []string{"100", "199", "600", "2XX", "4XX", "5XX", "+20", ""} {
+		if code, dir, err := parseResponseStatus(bad); err == nil {
+			t.Fatalf("parseResponseStatus(%q) = (%d, %q), want error", bad, code, dir)
+		}
+	}
+}
+
+func TestBuildIntegrationPlanHandlesDefaultAndRejectsWildcardStatus(t *testing.T) {
+	newRunner := func(statusKey string) (*runner, delta) {
+		opRaw := json.RawMessage(
+			`{"operationId":"getWidget","responses":{"` + statusKey +
+				`":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/WidgetError"}}}}}}`,
+		)
+		doc := specDocument{
+			Paths: map[string]map[string]json.RawMessage{
+				"/v1/widgets": {"get": opRaw},
+			},
+			Components: specComponents{
+				Schemas: map[string]json.RawMessage{
+					"WidgetError": json.RawMessage(`{"type":"object","properties":{"code":{"type":"string"}}}`),
+				},
+			},
+		}
+		r := &runner{
+			operations:    []operation{{API: "trading", OperationID: "getWidget"}},
+			specDocuments: map[string]specDocument{"trading": doc},
+		}
+		d := delta{
+			API:             "trading",
+			SchemaIdentity:  "#/components/schemas/WidgetError/properties/code",
+			Family:          "open-enum",
+			UnknownSentinel: json.RawMessage(`"unknown-code"`),
+			EvidencePaths:   [][]evidence{{{JSONName: "code", GoField: "Code"}}},
+		}
+		return r, d
+	}
+
+	rDefault, dDefault := newRunner("default")
+	plan, err := rDefault.buildIntegrationPlan(dDefault)
+	if err != nil {
+		t.Fatalf("default response status rejected: %v", err)
+	}
+	if plan.Direction != "error-response" || plan.Status != http.StatusBadRequest {
+		t.Fatalf("default plan = (%q, %d), want (error-response, 400)", plan.Direction, plan.Status)
+	}
+
+	rWildcard, dWildcard := newRunner("4XX")
+	if _, err := rWildcard.buildIntegrationPlan(dWildcard); err == nil {
+		t.Fatal("wildcard 4XX response status was accepted")
+	}
+}
