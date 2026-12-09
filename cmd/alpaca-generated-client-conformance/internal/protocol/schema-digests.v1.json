@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "protocol_version": "stage2.generated-conformance.v1",
+  "schemas": {
+    "case-input.v1.schema.json": "4cceaa8fef0a9cc98adf178a428c990d07a38d870454bf7002527c49bdfc4512",
+    "diagnostic.v1.schema.json": "efb7a82950277f56fbcedd53b814f1cb685fe928b7c56335dedf05ce3dfe4ddb",
+    "execution-result.v1.schema.json": "277264467906aeeae019e9243b0f8144778d157d03c6043952da0c6ae4cf63f3",
+    "generated-error.v1.schema.json": "72b6ccab4c0a16328616d4eec7870225f0fe10b7dded0c5167893bd127246550",
+    "not-applicable.v1.schema.json": "5df616c195eaceca4d0951df3ebb02c55045ed2763390f651f9848a0205260dd",
+    "operation-list.v1.schema.json": "8133962cedb335a9235280a3cb084085582adda0c5f7d386dc090c0b1b9aad8f"
+  },
+  "exit_codes": {
+    "0": "success, including generated API errors and reviewed not-applicable records",
+    "2": "invalid CLI or case input",
+    "3": "unknown operation for the selected API",
+    "4": "command infrastructure failure"
+  },
+  "diagnostics": {
+    "stdout": "exactly one JSON envelope",
+    "stderr": "diagnostic text only"
+  }
+}

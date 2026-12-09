@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpaca.markets/stage2/generated-conformance/not-applicable.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision_id", "reason"],
+  "properties": {
+    "decision_id": {"const": "ADR6"},
+    "reason": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpaca.markets/stage2/generated-conformance/case-input.v1.schema.json",
+  "title": "Generated conformance case input",
+  "oneOf": [
+    {"$ref": "#/$defs/case"},
+    {"$ref": "#/$defs/manifest"}
+  ],
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "object", "additionalProperties": true},
+        "query": {"type": "object", "additionalProperties": true},
+        "header": {"type": "object", "additionalProperties": true},
+        "body": true
+      }
+    },
+    "caseBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input"],
+      "properties": {
+        "id": {"type": "string"},
+        "kind": {"type": "string"},
+        "input": {"$ref": "#/$defs/input"},
+        "expect_request": true,
+        "mock_response": true,
+        "expect_parsed": true,
+        "auth_alternative": {"enum": ["api-key", "basic"]}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "input"],
+      "properties": {
+        "operationId": {"type": "string", "minLength": 1},
+        "spec_version": {"type": "string"},
+        "endpoint_version": {"type": "string"},
+        "method": {"type": "string"},
+        "path": {"type": "string"},
+        "input": {"$ref": "#/$defs/input"},
+        "expect_request": true,
+        "mock_response": true,
+        "expect_parsed": true,
+        "auth_alternative": {"enum": ["api-key", "basic"]}
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "cases"],
+      "properties": {
+        "operationId": {"type": "string", "minLength": 1},
+        "spec_version": {"type": "string"},
+        "endpoint_version": {"type": "string"},
+        "method": {"type": "string"},
+        "path": {"type": "string"},
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {"$ref": "#/$defs/caseBody"}
+        },
+        "response_content_types": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}

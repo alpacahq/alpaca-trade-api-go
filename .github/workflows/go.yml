@@ -22,6 +22,8 @@ jobs:
           go-version: ${{ matrix.go-version }}
       - name: Test
         run: go test -cover -timeout 6s ./...
+      - name: Test generated SDK wire module
+        run: go -C tools/generated-sdk test -race -cover -count=1 -timeout 2m -skip '^TestAuditedArtifactsAreComplete$' ./wire/...
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -33,8 +35,12 @@ jobs:
         run: make lint
       - name: Lint generated SDK tooling
         run: make generated-sdk-tooling-lint
+      - name: Lint generated SDK wire module
+        run: make generated-sdk-wire-lint
       - name: Build
         run: go build -v ./...
+      - name: Build generated SDK wire module
+        run: go -C tools/generated-sdk build -v ./wire/...
       - name: Make sure the generated files are up-to-date
         run: |
           make generate
@@ -65,11 +71,16 @@ jobs:
         run: make generated-sdk-generator-image-bootstrap
       - name: Run offline generated SDK checks
         run: |
-          make generated-sdk-tooling-check
-          make generated-sdk-generator-trust-check
-          make generated-sdk-template-check
-          make generated-sdk-spec-check
-          make generated-sdk-generation-check
+          make \
+            generated-sdk-tooling-check \
+            generated-sdk-generator-trust-check \
+            generated-sdk-template-check \
+            generated-sdk-spec-check \
+            generated-sdk-generation-check \
+            generated-sdk-registry-check \
+            generated-sdk-command-check \
+            generated-sdk-wire-check \
+            generated-sdk-source-manifest-check
       - name: Verify clean working tree
         run: |
           git diff --exit-code
