@@ -5,7 +5,7 @@ go 1.26.10
 require (
 	cloud.google.com/go v0.123.0
 	github.com/RobinUS2/golang-moving-average v1.0.0
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/mailru/easyjson v0.9.2
 	github.com/shopspring/decimal v1.6.0
 	github.com/stretchr/testify v1.12.1
