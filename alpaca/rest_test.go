@@ -282,7 +282,7 @@ func TestGetPositions(t *testing.T) {
 	// successful
 	c.do = func(_ *Client, _ *http.Request) (*http.Response, error) {
 		positions := []Position{
-			{Symbol: "APCA"},
+			{Symbol: "APCA", AssetClass: "us_option"},
 		}
 		return &http.Response{
 			Body: genBody(positions),
@@ -291,7 +291,8 @@ func TestGetPositions(t *testing.T) {
 
 	positions, err := c.GetPositions()
 	require.NoError(t, err)
-	assert.Len(t, positions, 1)
+	require.Len(t, positions, 1)
+	assert.Equal(t, USOption, positions[0].AssetClass)
 
 	// api failure
 	c.do = func(_ *Client, _ *http.Request) (*http.Response, error) {

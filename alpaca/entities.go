@@ -145,6 +145,7 @@ type AssetClass string
 
 const (
 	USEquity AssetClass = "us_equity"
+	USOption AssetClass = "us_option"
 	Crypto   AssetClass = "crypto"
 )
 
