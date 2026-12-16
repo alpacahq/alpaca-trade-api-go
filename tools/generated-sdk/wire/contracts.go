@@ -22,6 +22,16 @@ const (
 
 var validImmediateOutcomes = []string{"all-old", "mixed", "all-new"}
 
+type statusDocumentHeader struct {
+	SchemaVersion int    `json:"schema_version"`
+	Status        string `json:"status"`
+}
+
+type executionCounts struct {
+	Executed int `json:"executed"`
+	Passed   int `json:"passed"`
+}
+
 type registryDocument struct {
 	SchemaVersion        int             `json:"schema_version"`
 	EntryCount           int             `json:"entry_count"`
@@ -44,8 +54,7 @@ type registryEntry struct {
 }
 
 type caseManifestDocument struct {
-	SchemaVersion              int                  `json:"schema_version"`
-	Status                     string               `json:"status"`
+	statusDocumentHeader
 	MandatoryCaseCount         int                  `json:"mandatory_case_count"`
 	DeltaOperationIntegrations int                  `json:"delta_operation_integrations"`
 	ADR6DeltaNotApplicable     int                  `json:"adr6_delta_not_applicable"`
@@ -56,8 +65,7 @@ type caseManifestDocument struct {
 }
 
 type resultDocument struct {
-	SchemaVersion         int                    `json:"schema_version"`
-	Status                string                 `json:"status"`
+	statusDocumentHeader
 	BlockingReasons       []string               `json:"blocking_reasons"`
 	Mandatory             resultCounts           `json:"mandatory"`
 	OperationIntegrations integrationCounts      `json:"operation_integrations"`
@@ -74,9 +82,8 @@ type resultDocument struct {
 }
 
 type resultCounts struct {
-	Executed int `json:"executed"`
-	Passed   int `json:"passed"`
-	Failed   int `json:"failed"`
+	executionCounts
+	Failed int `json:"failed"`
 }
 
 type integrationCounts struct {
@@ -88,8 +95,7 @@ type integrationCounts struct {
 }
 
 type totalCounts struct {
-	Executed      int `json:"executed"`
-	Passed        int `json:"passed"`
+	executionCounts
 	NotApplicable int `json:"not_applicable"`
 }
 
@@ -106,10 +112,9 @@ type adr6ReachabilityCounts struct {
 }
 
 type deltaObservationDocument struct {
-	SchemaVersion int                     `json:"schema_version"`
-	Status        string                  `json:"status"`
-	EntryCount    int                     `json:"entry_count"`
-	Entries       []deltaObservationEntry `json:"entries"`
+	statusDocumentHeader
+	EntryCount int                     `json:"entry_count"`
+	Entries    []deltaObservationEntry `json:"entries"`
 }
 
 type deltaObservationEntry struct {
@@ -124,8 +129,7 @@ type deltaObservationEntry struct {
 }
 
 type mutationDocument struct {
-	SchemaVersion   int              `json:"schema_version"`
-	Status          string           `json:"status"`
+	statusDocumentHeader
 	MutantCount     int              `json:"mutant_count"`
 	ProducerMutants int              `json:"producer_mutants"`
 	OracleMutants   int              `json:"oracle_mutants"`
@@ -137,8 +141,7 @@ type mutationDocument struct {
 }
 
 type decoderQualificationReport struct {
-	SchemaVersion     int                          `json:"schema_version"`
-	Status            string                       `json:"status"`
+	statusDocumentHeader
 	StrictObjectCount int                          `json:"strict_object_count"`
 	UnknownMutations  int                          `json:"unknown_field_mutations"`
 	TrailingMutations int                          `json:"trailing_json_mutations"`
@@ -156,8 +159,7 @@ type decoderQualificationResult struct {
 }
 
 type publisherQualificationReport struct {
-	SchemaVersion          int                               `json:"schema_version"`
-	Status                 string                            `json:"status"`
+	statusDocumentHeader
 	CoreOutputCount        int                               `json:"core_output_count"`
 	CoreTransitionCount    int                               `json:"core_transition_count"`
 	CoreInjectedFailures   int                               `json:"core_injected_failures"`
@@ -270,7 +272,9 @@ func buildDecoderQualification() ([]byte, error) {
 		{"publisher-qualification", "transition-record", `{"transition_id":"x","failure_observed":true,"immediate_outcome":"all-old","recovery_outcome":"all-new","input_proof_sha256":"x","outcome_proof_sha256":"x","result":"qualified"}`, func() interface{} { return &publication.QualificationRecord{} }},
 		{"publication", "journal", `{"schema_version":1,"state":"prepared","published":[]}`, func() interface{} { return &publication.Journal{} }},
 	}
-	report := decoderQualificationReport{SchemaVersion: 1, Status: "pass"}
+	report := decoderQualificationReport{
+		statusDocumentHeader: statusDocumentHeader{SchemaVersion: 1, Status: "pass"},
+	}
 	for _, candidate := range cases {
 		mutated := strings.TrimSuffix(candidate.json, "}") + `,"wire_unknown_field":true}`
 		err := strictDecodeBytes(candidate.document, []byte(mutated), candidate.target())
@@ -342,8 +346,8 @@ func buildPublisherQualification(artifacts []Artifact) ([]byte, error) {
 		return nil, fmt.Errorf("qualify %d-output publisher: %w", len(artifacts), err)
 	}
 	report := publisherQualificationReport{
-		SchemaVersion: 1, Status: "pass",
-		CoreOutputCount: measured.OutputCount, CoreTransitionCount: measured.TransitionCount,
+		statusDocumentHeader: statusDocumentHeader{SchemaVersion: 1, Status: "pass"},
+		CoreOutputCount:      measured.OutputCount, CoreTransitionCount: measured.TransitionCount,
 		CoreInjectedFailures: measured.InjectedFailures, CoreRecoveryOutcomes: measured.RecoveryOutcomes,
 		CoreRecordsSHA256: measured.RecordsSHA256,
 		OutputCount:       measured.OutputCount, TransitionCount: measured.TransitionCount,
