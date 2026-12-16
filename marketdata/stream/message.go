@@ -999,10 +999,7 @@ func discardMapContents(d *msgpack.Decoder, n int) error {
 var errMessageHandler = func(c *client, e errorMessage) error {
 	c.pendingSubChangeMutex.Lock()
 	defer c.pendingSubChangeMutex.Unlock()
-	if c.pendingSubChange != nil {
-		c.pendingSubChange.result <- e
-		c.pendingSubChange = nil
-	}
+	c.deliverSubChangeResult(e)
 
 	if e.code == 0 || e.msg == "" {
 		return fmt.Errorf("code: %d, msg: %s", e.code, e.msg)
@@ -1050,11 +1047,7 @@ var subMessageHandler = func(c *client, s subscriptions) error {
 	c.sub.corrections = s.corrections
 	c.sub.orderbooks = s.orderbooks
 	c.sub.news = s.news
-	if c.pendingSubChange != nil {
-		psc := c.pendingSubChange
-		psc.result <- nil
-		c.pendingSubChange = nil
-	}
+	c.deliverSubChangeResult(nil)
 
 	return nil
 }

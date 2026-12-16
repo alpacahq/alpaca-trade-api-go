@@ -43,6 +43,10 @@ type client struct {
 
 	pendingSubChangeMutex sync.Mutex
 	pendingSubChange      *subChangeRequest
+	// onPendingSubChangeSend, when set, runs while pendingSubChangeMutex is held,
+	// immediately before a subscription-change result is sent. Tests use it to
+	// pause the sender after the waiter has stopped receiving. Nil outside tests.
+	onPendingSubChangeSend func()
 
 	connCreatorMutex sync.RWMutex
 	connCreator      func(ctx context.Context, u url.URL) (conn, error)
@@ -401,10 +405,7 @@ func (c *client) maintainConnection(ctx context.Context, u url.URL, initialResul
 		// If there is a pending sub change we should terminate that
 		c.pendingSubChangeMutex.Lock()
 		defer c.pendingSubChangeMutex.Unlock()
-		if c.pendingSubChange != nil {
-			c.pendingSubChange.result <- ErrSubscriptionChangeInterrupted
-		}
-		c.pendingSubChange = nil
+		c.deliverSubChangeResult(ErrSubscriptionChangeInterrupted)
 		c.hasTerminated = true
 		// if we haven't connected at least once then Connected should close the channel
 		if connectedAtLeastOnce {
