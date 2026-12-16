@@ -1054,24 +1054,60 @@ func TestClient_RemoveSymbolFromWatchlist(t *testing.T) {
 	})
 }
 
-func TestCancelOrder(t *testing.T) {
-	c := DefaultClient
-	// successful
-	c.do = func(_ *Client, _ *http.Request) (*http.Response, error) {
-		return &http.Response{
-			StatusCode: http.StatusNoContent,
-			Body:       http.NoBody,
-		}, nil
+func TestCancelOrders(t *testing.T) {
+	tests := []struct {
+		name       string
+		statusCode int
+		body       string
+		wantPath   string
+		call       func(*Client) error
+	}{
+		{
+			name:       "CancelOrder",
+			statusCode: http.StatusNoContent,
+			body:       "",
+			wantPath:   "/v2/orders/some_order_id",
+			call: func(c *Client) error {
+				return c.CancelOrder("some_order_id")
+			},
+		},
+		{
+			name:       "CancelAllOrders",
+			statusCode: http.StatusMultiStatus,
+			body:       `[{"id":"some_order_id","status":200}]`,
+			wantPath:   "/v2/orders",
+			call: func(c *Client) error {
+				return c.CancelAllOrders()
+			},
+		},
 	}
 
-	require.NoError(t, c.CancelOrder("some_order_id"))
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			c := DefaultClient
 
-	// api failure
-	c.do = func(_ *Client, _ *http.Request) (*http.Response, error) {
-		return &http.Response{}, errors.New("fail")
+			// successful
+			body := &trackingBody{r: strings.NewReader(tc.body)}
+			c.do = func(_ *Client, req *http.Request) (*http.Response, error) {
+				assert.Equal(t, http.MethodDelete, req.Method)
+				assert.Equal(t, tc.wantPath, req.URL.Path)
+				return &http.Response{
+					StatusCode: tc.statusCode,
+					Body:       body,
+				}, nil
+			}
+
+			require.NoError(t, tc.call(c))
+			assertClosedAfterDrain(t, body, "response body should be drained and closed")
+
+			// api failure
+			c.do = func(_ *Client, _ *http.Request) (*http.Response, error) {
+				return nil, errors.New("fail")
+			}
+
+			assert.Error(t, tc.call(c))
+		})
 	}
-
-	assert.Error(t, c.CancelOrder("some_order_id"))
 }
 
 func TestGetAssets(t *testing.T) {
