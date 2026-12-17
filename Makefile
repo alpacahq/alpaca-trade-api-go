@@ -79,12 +79,12 @@ generated-sdk-dependency-bootstrap: ## Download root, wire, tooling, and fixture
 		GOTOOLCHAIN=$(GENERATED_SDK_GO_TOOLCHAIN) go version >/dev/null; \
 		cp go.mod go.sum "$$tmp"/; \
 		(cd "$$tmp" && GOTOOLCHAIN=go1.26.10 GOWORK=off go mod download all); \
-		mkdir -p "$$tmp/$(GENERATED_SDK_ROOT)"; \
+		mkdir -p "$$tmp/$(GENERATED_SDK_ROOT)/tooling"; \
 		cp $(GENERATED_SDK_ROOT)/go.mod "$$tmp/$(GENERATED_SDK_ROOT)"/; \
+		cp $(GENERATED_SDK_ROOT)/tooling/go.mod "$$tmp/$(GENERATED_SDK_ROOT)/tooling"/; \
 		GOTOOLCHAIN=go1.26.10 GOWORK=off GOFLAGS="-mod=readonly" go -C "$$tmp/$(GENERATED_SDK_ROOT)" mod download; \
 		GOTOOLCHAIN=$(GENERATED_SDK_GO_TOOLCHAIN) GOWORK=off GOFLAGS="-mod=readonly" go -C "$$tmp/$(GENERATED_SDK_ROOT)" mod download; \
-		cp $(GENERATED_SDK_ROOT)/tooling/go.mod "$$tmp"/tooling.mod; \
-		GOTOOLCHAIN=$(GENERATED_SDK_GO_TOOLCHAIN) GOWORK=off go mod download -modfile="$$tmp/tooling.mod" all; \
+		GOTOOLCHAIN=$(GENERATED_SDK_GO_TOOLCHAIN) GOWORK=off go -C "$$tmp/$(GENERATED_SDK_ROOT)/tooling" mod download all; \
 		cp $(GENERATED_SDK_ROOT)/generator/fixtures/template-fixture.mod "$$tmp"/fixture.mod; \
 		cp $(GENERATED_SDK_ROOT)/generator/fixtures/template-fixture.sum "$$tmp"/fixture.sum; \
 		GOTOOLCHAIN=$(GENERATED_SDK_GO_TOOLCHAIN) GOWORK=off go mod download -modfile="$$tmp/fixture.mod" all

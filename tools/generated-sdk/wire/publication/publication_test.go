@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/processlock"
 )
 
 func TestSelfQualifyUsesActualPublisher(t *testing.T) {
@@ -224,16 +226,16 @@ func TestProcessLockBlocksConcurrentPublishAndCheckWithoutDirtyingCleanRoot(t *t
 		t.Fatalf("clean root check should not create transaction state, got %v", err)
 	}
 
-	lockFile, err := acquireProcessLock(root)
+	lock, err := processlock.Acquire(wireLockPath(root))
 	if err != nil {
-		t.Fatalf("acquireProcessLock: %v", err)
+		t.Fatalf("processlock.Acquire: %v", err)
 	}
-	if lockFile == nil {
+	if lock == nil {
 		t.Skip("advisory process locks are unavailable on this platform")
 	}
 	defer func() {
-		if relErr := releaseProcessLock(lockFile); relErr != nil {
-			t.Errorf("releaseProcessLock: %v", relErr)
+		if relErr := lock.Release(); relErr != nil {
+			t.Errorf("lock.Release: %v", relErr)
 		}
 	}()
 

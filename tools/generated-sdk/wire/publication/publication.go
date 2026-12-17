@@ -15,9 +15,17 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/processlock"
 )
 
-const transactionName = "tools/generated-sdk/.transactions/wire"
+const (
+	transactionName = "tools/generated-sdk/.transactions/wire"
+	processLockPath = "tools/generated-sdk/.transactions/wire.flock"
+)
+
+var errLiveWireTransaction = errors.New("another Wire publication transaction is currently running")
+
 const (
 	outcomeAllNew = "all-new"
 	outcomeAllOld = "all-old"
@@ -117,33 +125,44 @@ func TransitionNames(outputCount int) []string {
 	)
 }
 
+func wireLockPath(root string) string {
+	return filepath.Join(root, filepath.FromSlash(processLockPath))
+}
+
+func mapWireLockError(err error) error {
+	if errors.Is(err, processlock.ErrLocked) {
+		return errLiveWireTransaction
+	}
+	return err
+}
+
 func Publish(root string, artifacts []Artifact) error {
-	lockFile, err := acquireProcessLock(root)
+	lock, err := processlock.Acquire(wireLockPath(root))
 	if err != nil {
-		return err
+		return mapWireLockError(err)
 	}
 	publishErr := publishFS(root, artifacts, osFileSystem{}, nil)
-	return errors.Join(publishErr, releaseProcessLock(lockFile))
+	return errors.Join(publishErr, lock.Release())
 }
 
 func CheckNoPendingTransaction(root string) error {
-	lockFile, hadLock, err := probeExistingProcessLock(root)
+	lock, hadLock, err := processlock.ProbeExisting(wireLockPath(root))
 	if err != nil {
-		return err
+		return mapWireLockError(err)
 	}
-	if lockFile != nil {
+	if lock != nil {
 		checkErr := checkNoPendingTransactionFS(root, osFileSystem{})
-		return errors.Join(checkErr, releaseProcessLock(lockFile))
+		return errors.Join(checkErr, lock.Release())
 	}
 	checkErr := checkNoPendingTransactionFS(root, osFileSystem{})
 	if checkErr != nil && !hadLock {
-		recheckLock, _, recheckErr := probeExistingProcessLock(root)
+		recheckLock, _, recheckErr := processlock.ProbeExisting(wireLockPath(root))
 		if recheckErr != nil {
-			return recheckErr
+			return mapWireLockError(recheckErr)
 		}
 		if recheckLock != nil {
 			recheckCheckErr := checkNoPendingTransactionFS(root, osFileSystem{})
-			return errors.Join(recheckCheckErr, releaseProcessLock(recheckLock))
+			return errors.Join(recheckCheckErr, recheckLock.Release())
 		}
 	}
 	return checkErr

@@ -27,6 +27,7 @@ import (
 
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/safetree"
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/spec"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/processlock"
 )
 
 const (
@@ -386,7 +387,7 @@ type Artifacts struct {
 func Run(repoRoot, mode string) error {
 	switch mode {
 	case "check":
-		if err := checkNoPendingInventoryTransaction(repoRoot, inventoryOSFileSystem{}); err != nil {
+		if err := checkNoPendingInventoryTransaction(repoRoot); err != nil {
 			return err
 		}
 	case "update":
@@ -3119,16 +3120,16 @@ func digest(data []byte) string {
 }
 
 func publish(repoRoot string, outputs map[string][]byte) error {
-	lockFile, err := acquireInventoryProcessLock(repoRoot)
+	lock, err := processlock.Acquire(inventoryLockPath(repoRoot))
 	if err != nil {
-		return err
+		return mapInventoryLockError(err)
 	}
 	publishErr := publishLocked(repoRoot, outputs)
-	return errors.Join(publishErr, releaseInventoryProcessLock(lockFile))
+	return errors.Join(publishErr, lock.Release())
 }
 
 func publishLocked(repoRoot string, outputs map[string][]byte) error {
-	if err := recoverInventoryTransaction(repoRoot, inventoryOSFileSystem{}); err != nil {
+	if err := recoverInventoryTransaction(repoRoot, os.Rename); err != nil {
 		return err
 	}
 	root := filepath.Join(repoRoot, filepath.FromSlash(transactionDirectory))
@@ -3168,5 +3169,5 @@ func publishLocked(repoRoot string, outputs map[string][]byte) error {
 			Backup: filepath.ToSlash(backupRelative),
 		})
 	}
-	return publishInventoryTransaction(repoRoot, items, inventoryOSFileSystem{})
+	return publishInventoryTransaction(repoRoot, items, os.Rename)
 }

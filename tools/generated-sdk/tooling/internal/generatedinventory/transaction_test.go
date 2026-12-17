@@ -10,21 +10,8 @@ import (
 	"testing"
 
 	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/internal/spec"
+	"github.com/alpacahq/alpaca-trade-api-go/v3/tools/generated-sdk/tooling/processlock"
 )
-
-type faultInventoryFS struct {
-	inventoryOSFileSystem
-	failRename func(oldPath, newPath string) error
-}
-
-func (f *faultInventoryFS) Rename(oldPath, newPath string) error {
-	if f.failRename != nil {
-		if err := f.failRename(oldPath, newPath); err != nil {
-			return err
-		}
-	}
-	return f.inventoryOSFileSystem.Rename(oldPath, newPath)
-}
 
 func stageInventoryItems(t *testing.T, repoRoot string, files map[string]string) []inventoryJournalItem {
 	t.Helper()
@@ -74,7 +61,7 @@ func TestPublishInventoryTransactionCommitAndReplace(t *testing.T) {
 		"inventory/a.json": `{"v":1}`,
 		"inventory/b.json": `{"v":1}`,
 	})
-	if err := publishInventoryTransaction(repoRoot, items, inventoryOSFileSystem{}); err != nil {
+	if err := publishInventoryTransaction(repoRoot, items, os.Rename); err != nil {
 		t.Fatalf("initial publish: %v", err)
 	}
 	if got := readRepoFile(t, repoRoot, "inventory/a.json"); got != `{"v":1}` {
@@ -88,7 +75,7 @@ func TestPublishInventoryTransactionCommitAndReplace(t *testing.T) {
 		"inventory/a.json": `{"v":2}`,
 		"inventory/b.json": `{"v":2}`,
 	})
-	if err := publishInventoryTransaction(repoRoot, replaceItems, inventoryOSFileSystem{}); err != nil {
+	if err := publishInventoryTransaction(repoRoot, replaceItems, os.Rename); err != nil {
 		t.Fatalf("replace publish: %v", err)
 	}
 	if got := readRepoFile(t, repoRoot, "inventory/b.json"); got != `{"v":2}` {
@@ -112,16 +99,14 @@ func TestPublishInventoryTransactionRollsBackMidFlightFailure(t *testing.T) {
 		"inventory/b.json": `{"created":true}`,
 	})
 	injected := errors.New("injected second-item rename failure")
-	fsys := &faultInventoryFS{
-		failRename: func(oldPath, newPath string) error {
-			if strings.HasSuffix(filepath.ToSlash(oldPath), "/staged/01-b.json") &&
-				strings.HasSuffix(filepath.ToSlash(newPath), "/inventory/b.json") {
-				return injected
-			}
-			return nil
-		},
+	rename := func(oldPath, newPath string) error {
+		if strings.HasSuffix(filepath.ToSlash(oldPath), "/staged/01-b.json") &&
+			strings.HasSuffix(filepath.ToSlash(newPath), "/inventory/b.json") {
+			return injected
+		}
+		return os.Rename(oldPath, newPath)
 	}
-	err := publishInventoryTransaction(repoRoot, items, fsys)
+	err := publishInventoryTransaction(repoRoot, items, rename)
 	if !errors.Is(err, injected) {
 		t.Fatalf("publish error = %v, want %v", err, injected)
 	}
@@ -151,19 +136,17 @@ func TestDoubleFailureRetainsJournalAndNextRecoveryRestoresState(t *testing.T) {
 	pubErr := errors.New("injected publication failure")
 	restoreErr := errors.New("injected backup restore failure")
 	failRestore := false
-	fsys := &faultInventoryFS{
-		failRename: func(oldPath, newPath string) error {
-			if strings.HasSuffix(filepath.ToSlash(oldPath), "/staged/01-b.json") {
-				failRestore = true
-				return pubErr
-			}
-			if failRestore && strings.Contains(filepath.ToSlash(oldPath), "/backup/") {
-				return restoreErr
-			}
-			return nil
-		},
+	rename := func(oldPath, newPath string) error {
+		if strings.HasSuffix(filepath.ToSlash(oldPath), "/staged/01-b.json") {
+			failRestore = true
+			return pubErr
+		}
+		if failRestore && strings.Contains(filepath.ToSlash(oldPath), "/backup/") {
+			return restoreErr
+		}
+		return os.Rename(oldPath, newPath)
 	}
-	err := publishInventoryTransaction(repoRoot, items, fsys)
+	err := publishInventoryTransaction(repoRoot, items, rename)
 	if !errors.Is(err, pubErr) || !errors.Is(err, restoreErr) {
 		t.Fatalf("expected joined publication and rollback errors, got %v", err)
 	}
@@ -177,7 +160,7 @@ func TestDoubleFailureRetainsJournalAndNextRecoveryRestoresState(t *testing.T) {
 	}
 
 	failRestore = false
-	if err := recoverInventoryTransaction(repoRoot, fsys); err != nil {
+	if err := recoverInventoryTransaction(repoRoot, rename); err != nil {
 		t.Fatalf("recoverInventoryTransaction: %v", err)
 	}
 	if got := readRepoFile(t, repoRoot, "inventory/a.json"); got != `{"old":1}` {
@@ -201,7 +184,7 @@ func TestRecoverCommittedAndEmptyTransactionDirectories(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(txRoot, "journal.json"), committed, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := recoverInventoryTransaction(repoRoot, inventoryOSFileSystem{}); err != nil {
+	if err := recoverInventoryTransaction(repoRoot, os.Rename); err != nil {
 		t.Fatalf("recover committed journal: %v", err)
 	}
 	if _, statErr := os.Lstat(txRoot); !errors.Is(statErr, fs.ErrNotExist) {
@@ -211,7 +194,7 @@ func TestRecoverCommittedAndEmptyTransactionDirectories(t *testing.T) {
 	if err := os.MkdirAll(txRoot, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := recoverInventoryTransaction(repoRoot, inventoryOSFileSystem{}); err != nil {
+	if err := recoverInventoryTransaction(repoRoot, os.Rename); err != nil {
 		t.Fatalf("recover journal-less directory: %v", err)
 	}
 	if _, statErr := os.Lstat(txRoot); !errors.Is(statErr, fs.ErrNotExist) {
@@ -232,30 +215,30 @@ func TestRunRejectsInvalidModeAndCIUpdatesBeforeBuild(t *testing.T) {
 
 func TestInventoryProcessLockBlocksConcurrentPublishAndCheckWithoutDirtyingCleanRoot(t *testing.T) {
 	repoRoot := t.TempDir()
-	if err := checkNoPendingInventoryTransaction(repoRoot, inventoryOSFileSystem{}); err != nil {
+	if err := checkNoPendingInventoryTransaction(repoRoot); err != nil {
 		t.Fatalf("clean root check failed: %v", err)
 	}
 	if _, err := os.Lstat(filepath.Join(repoRoot, "tools")); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("clean root check should not create transaction state, got %v", err)
 	}
 
-	lockFile, err := acquireInventoryProcessLock(repoRoot)
+	lock, err := processlock.Acquire(inventoryLockPath(repoRoot))
 	if err != nil {
-		t.Fatalf("acquireInventoryProcessLock: %v", err)
+		t.Fatalf("processlock.Acquire: %v", err)
 	}
-	if lockFile == nil {
+	if lock == nil {
 		t.Skip("advisory process locks are unavailable on this platform")
 	}
 	defer func() {
-		if relErr := releaseInventoryProcessLock(lockFile); relErr != nil {
-			t.Errorf("releaseInventoryProcessLock: %v", relErr)
+		if relErr := lock.Release(); relErr != nil {
+			t.Errorf("lock.Release: %v", relErr)
 		}
 	}()
 
 	if err := publish(repoRoot, map[string][]byte{"inventory/a.json": []byte("{}\n")}); !errors.Is(err, errLiveInventoryTransaction) {
 		t.Fatalf("concurrent publish error = %v, want %v", err, errLiveInventoryTransaction)
 	}
-	if err := checkNoPendingInventoryTransaction(repoRoot, inventoryOSFileSystem{}); !errors.Is(err, errLiveInventoryTransaction) {
+	if err := checkNoPendingInventoryTransaction(repoRoot); !errors.Is(err, errLiveInventoryTransaction) {
 		t.Fatalf("concurrent check error = %v, want %v", err, errLiveInventoryTransaction)
 	}
 }
