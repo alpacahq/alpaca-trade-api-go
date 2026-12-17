@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpaca.markets/stage2/generated-conformance/operation-list.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "type", "api", "registry_sha256", "inventory_sha256", "operations"],
+  "properties": {
+    "protocol_version": {"const": "stage2.generated-conformance.v1"},
+    "type": {"const": "operation-list"},
+    "api": {"enum": ["trading", "data"]},
+    "registry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "inventory_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operationId", "applicable", "generated_method", "sdk_method"],
+        "properties": {
+          "operationId": {"type": "string", "minLength": 1},
+          "applicable": {"type": "boolean"},
+          "generated_method": {"$ref": "#/$defs/method"},
+          "sdk_method": {"type": "string", "minLength": 1},
+          "reason": {"type": "string"},
+          "decision_id": {"type": "string"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "service", "builder", "execute"],
+      "properties": {
+        "package": {"enum": ["trading", "marketdata"]},
+        "service": {"type": "string", "minLength": 1},
+        "builder": {"type": "string", "minLength": 1},
+        "execute": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

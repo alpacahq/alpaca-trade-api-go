@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpaca.markets/stage2/generated-conformance/diagnostic.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "type", "code", "message", "exit_code"],
+  "properties": {
+    "protocol_version": {"const": "stage2.generated-conformance.v1"},
+    "type": {"const": "diagnostic"},
+    "api": {"enum": ["trading", "data"]},
+    "operationId": {"type": "string"},
+    "code": {"enum": ["invalid-cli", "invalid-input", "unknown-operation", "infrastructure"]},
+    "message": {"type": "string", "minLength": 1},
+    "exit_code": {"enum": [2, 3, 4]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"code": {"enum": ["invalid-cli", "invalid-input"]}}},
+      "then": {"properties": {"exit_code": {"const": 2}}}
+    },
+    {
+      "if": {"properties": {"code": {"const": "unknown-operation"}}},
+      "then": {"properties": {"exit_code": {"const": 3}}}
+    },
+    {
+      "if": {"properties": {"code": {"const": "infrastructure"}}},
+      "then": {"properties": {"exit_code": {"const": 4}}}
+    }
+  ]
+}

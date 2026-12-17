@@ -1,0 +1,4929 @@
+{
+  "schema_version": 1,
+  "entry_count": 69,
+  "family_counts": {
+    "nullable-collection-collapse": 3,
+    "unconstrained-primitive-enum": 66
+  },
+  "entries": [
+    {
+      "id": "WIRE-DELTA-020879CCB351F416",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_equity_partial_call/allOf/1/properties/event_type",
+      "schema_digest": "23057a1b9461c978860a1c8a85813049b3c5334c8ed231648bf057b631bc4c34",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventEquityPartialCall",
+            "schema_path": "#/components/schemas/corporate_action_event_equity_partial_call",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_equity_partial_call.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventEquityPartialCall"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventEquityPartialCall",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_equity_partial_call.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventEquityPartialCall",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_equity_partial_call.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventEquityPartialCall"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_equity_partial_call.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_equity_partial_call.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "equity_partial_call_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "equity_partial_call_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-020879CCB351F416-KNOWN-001",
+        "WIRE-SEM-020879CCB351F416-UNKNOWN",
+        "WIRE-SEM-020879CCB351F416-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-02AEC6396517DC5E",
+      "api": "trading",
+      "schema_identity": "inline:getAllOrders:f07d65528a0d",
+      "schema_digest": "f07d65528a0df55628da7c1523ed9eee743f3d1b5f956e066cb859db66c2da4e",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "direction",
+            "schema_path": "inline:getAllOrders:f07d65528a0d",
+            "detail": "getAllOrders",
+            "location": {
+              "file": "internal/generated/trading/api_orders.go",
+              "line": 411
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "asc",
+        "desc"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-02AEC6396517DC5E-KNOWN-001",
+        "WIRE-SEM-02AEC6396517DC5E-KNOWN-002",
+        "WIRE-SEM-02AEC6396517DC5E-UNKNOWN",
+        "WIRE-SEM-02AEC6396517DC5E-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-0437B024200ACF9E",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/Order/properties/legs",
+      "schema_digest": "a4cc10f2956e2eac2bc22888cc854b09321e37724b740c827eadc69559c5ce20",
+      "family": "nullable-collection-collapse",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "Order",
+            "schema_path": "#/components/schemas/Order",
+            "location": {
+              "file": "internal/generated/trading/model_order.go",
+              "line": 24
+            },
+            "type_identity": "trading.Order"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "[]OrderLeg",
+            "go_field": "Legs",
+            "json_name": "legs",
+            "schema_path": "properties/legs",
+            "location": {
+              "file": "internal/generated/trading/model_order.go",
+              "line": 50
+            },
+            "type_identity": "[]trading.OrderLeg"
+          }
+        ]
+      ],
+      "generated_type": "[]OrderLeg",
+      "generated_enum_constants": [],
+      "spec_shape": {
+        "description": "When querying non-simple order_class orders in a nested style, an array of Order entities associated with this order. Otherwise, null. Required if order class is `mleg`.",
+        "example": null,
+        "items": {
+          "$ref": "#/components/schemas/OrderLeg"
+        },
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "expected_static_behavior": "generated plain collection uses its zero or nil representation without an isSet wrapper",
+      "runtime_risk": "absent, explicit null, and empty collection states may collapse during decode, encode, or round trip",
+      "requirement_ids": [
+        "WIRE-SEM-0437B024200ACF9E-ABSENT",
+        "WIRE-SEM-0437B024200ACF9E-NULL",
+        "WIRE-SEM-0437B024200ACF9E-EMPTY",
+        "WIRE-SEM-0437B024200ACF9E-POPULATED",
+        "WIRE-SEM-0437B024200ACF9E-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-05E17C46279DDFAA",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/Position/properties/side",
+      "schema_digest": "2a588a150708e9416ce114276c96a0674217342df9d62fc88cab730d12fa5a01",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "Position",
+            "schema_path": "#/components/schemas/Position",
+            "location": {
+              "file": "internal/generated/trading/model_position.go",
+              "line": 23
+            },
+            "type_identity": "trading.Position"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Side",
+            "json_name": "side",
+            "schema_path": "properties/side",
+            "location": {
+              "file": "internal/generated/trading/model_position.go",
+              "line": 50
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "long",
+        "short"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "long",
+        "enum": [
+          "long",
+          "short"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-05E17C46279DDFAA-KNOWN-001",
+        "WIRE-SEM-05E17C46279DDFAA-KNOWN-002",
+        "WIRE-SEM-05E17C46279DDFAA-UNKNOWN",
+        "WIRE-SEM-05E17C46279DDFAA-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-09210198DDCDBFA5",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_type",
+      "schema_digest": "0a8144fee190edf8ee3c5d4186986a89f20e6fa5a43989e5a1b2ece2b7fee027",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "OptionDeliverable",
+            "schema_path": "#/components/schemas/OptionDeliverable",
+            "location": {
+              "file": "internal/generated/trading/model_option_deliverable.go",
+              "line": 23
+            },
+            "type_identity": "trading.OptionDeliverable"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "SettlementType",
+            "json_name": "settlement_type",
+            "schema_path": "properties/settlement_type",
+            "location": {
+              "file": "internal/generated/trading/model_option_deliverable.go",
+              "line": 35
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "T+0",
+        "T+1",
+        "T+2",
+        "T+3",
+        "T+4",
+        "T+5"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Indicates when the deliverable will be settled if the contract is exercised/assigned.\n",
+        "enum": [
+          "T+0",
+          "T+1",
+          "T+2",
+          "T+3",
+          "T+4",
+          "T+5"
+        ],
+        "example": "T+2",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-09210198DDCDBFA5-KNOWN-001",
+        "WIRE-SEM-09210198DDCDBFA5-KNOWN-002",
+        "WIRE-SEM-09210198DDCDBFA5-KNOWN-003",
+        "WIRE-SEM-09210198DDCDBFA5-KNOWN-004",
+        "WIRE-SEM-09210198DDCDBFA5-KNOWN-005",
+        "WIRE-SEM-09210198DDCDBFA5-KNOWN-006",
+        "WIRE-SEM-09210198DDCDBFA5-UNKNOWN",
+        "WIRE-SEM-09210198DDCDBFA5-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-0ADBBD8964985F02",
+      "api": "market_data",
+      "schema_identity": "inline:StockMetaConditions:3297ab8c290e",
+      "schema_digest": "3297ab8c290ea6a3eaec709bf1253a566b23aaa6e4bba6c0c83a1862719f47bb",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "string",
+            "go_field": "ticktype",
+            "schema_path": "inline:StockMetaConditions:3297ab8c290e",
+            "detail": "StockMetaConditions",
+            "location": {
+              "file": "internal/generated/marketdata/api_stock.go",
+              "line": 1963
+            }
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "trade",
+        "quote"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "trade",
+          "quote"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-0ADBBD8964985F02-KNOWN-001",
+        "WIRE-SEM-0ADBBD8964985F02-KNOWN-002",
+        "WIRE-SEM-0ADBBD8964985F02-UNKNOWN",
+        "WIRE-SEM-0ADBBD8964985F02-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-0E21D77ABF5838EB",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/Assets/properties/borrow_status",
+      "schema_digest": "b3b655de3bdbb47630097a29eafb46f767a1d1a91197ad8c45051eb312aaa872",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "Assets",
+            "schema_path": "#/components/schemas/Assets",
+            "location": {
+              "file": "internal/generated/trading/model_assets.go",
+              "line": 23
+            },
+            "type_identity": "trading.Assets"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "BorrowStatus",
+            "json_name": "borrow_status",
+            "schema_path": "properties/borrow_status",
+            "location": {
+              "file": "internal/generated/trading/model_assets.go",
+              "line": 26
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "easy_to_borrow",
+        "hard_to_borrow"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Borrow status for US equity assets. This field is omitted for non-US-equity assets.",
+        "enum": [
+          "easy_to_borrow",
+          "hard_to_borrow"
+        ],
+        "example": "easy_to_borrow",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-0E21D77ABF5838EB-KNOWN-001",
+        "WIRE-SEM-0E21D77ABF5838EB-KNOWN-002",
+        "WIRE-SEM-0E21D77ABF5838EB-UNKNOWN",
+        "WIRE-SEM-0E21D77ABF5838EB-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-11CF2A4126E2C8D4",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/TravelRuleNextAction/properties/type",
+      "schema_digest": "d5bd1ec5d60b306c71ff15cf9e7eb36e446ce87b59134a014037f917825d7daf",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "TravelRuleNextAction",
+            "schema_path": "#/components/schemas/TravelRuleNextAction",
+            "location": {
+              "file": "internal/generated/trading/model_travel_rule_next_action.go",
+              "line": 23
+            },
+            "type_identity": "trading.TravelRuleNextAction"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Type",
+            "json_name": "type",
+            "schema_path": "properties/type",
+            "location": {
+              "file": "internal/generated/trading/model_travel_rule_next_action.go",
+              "line": 27
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "REQUIRED",
+        "ONE_OF"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "REQUIRED",
+          "ONE_OF"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-11CF2A4126E2C8D4-KNOWN-001",
+        "WIRE-SEM-11CF2A4126E2C8D4-KNOWN-002",
+        "WIRE-SEM-11CF2A4126E2C8D4-UNKNOWN",
+        "WIRE-SEM-11CF2A4126E2C8D4-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-11FB2715D4363E5C",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/Assets/properties/status",
+      "schema_digest": "e6e33fb99952b6380ead4be9cf6fcc289730505f6ed79f254ef4ac2c8679e983",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "Assets",
+            "schema_path": "#/components/schemas/Assets",
+            "location": {
+              "file": "internal/generated/trading/model_assets.go",
+              "line": 23
+            },
+            "type_identity": "trading.Assets"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Status",
+            "json_name": "status",
+            "schema_path": "properties/status",
+            "location": {
+              "file": "internal/generated/trading/model_assets.go",
+              "line": 55
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "active",
+        "inactive"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "active or inactive",
+        "enum": [
+          "active",
+          "inactive"
+        ],
+        "example": "active",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-11FB2715D4363E5C-KNOWN-001",
+        "WIRE-SEM-11FB2715D4363E5C-KNOWN-002",
+        "WIRE-SEM-11FB2715D4363E5C-UNKNOWN",
+        "WIRE-SEM-11FB2715D4363E5C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-1215EBE23D0483EB",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_dividend/allOf/1/properties/event_type",
+      "schema_digest": "8f2b883a4c305a18bb10fed2b1e7a3b6f65cf1a71a91de90acb29bf3fd21d6f5",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventCashDividend",
+            "schema_path": "#/components/schemas/corporate_action_event_cash_dividend",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_dividend.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventCashDividend"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventCashDividend",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_dividend.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventCashDividend",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_dividend.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventCashDividend"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_dividend.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_dividend.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "cash_dividend_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "cash_dividend_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-1215EBE23D0483EB-KNOWN-001",
+        "WIRE-SEM-1215EBE23D0483EB-UNKNOWN",
+        "WIRE-SEM-1215EBE23D0483EB-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-136CAE644D410245",
+      "api": "trading",
+      "schema_identity": "inline:listCryptoFundingWallets:eda017c687b0",
+      "schema_digest": "eda017c687b0e2d225bcfed6114d9b7b4567c1a3f2a27627e5e61d4b299aadc2",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "network",
+            "schema_path": "inline:listCryptoFundingWallets:eda017c687b0",
+            "detail": "listCryptoFundingWallets",
+            "location": {
+              "file": "internal/generated/trading/api_crypto_funding.go",
+              "line": 802
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "ethereum",
+        "solana"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "ethereum",
+          "solana"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-136CAE644D410245-KNOWN-001",
+        "WIRE-SEM-136CAE644D410245-KNOWN-002",
+        "WIRE-SEM-136CAE644D410245-UNKNOWN",
+        "WIRE-SEM-136CAE644D410245-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-1608B22437979A5F",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/special",
+      "schema_digest": "06d43a59d1c0fb3130fbccac2e7a399baee263cd753e9334097e14fc2df065c6",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "DIVSPDActivityV2",
+            "schema_path": "#/components/schemas/DIVSPDActivityV2",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 23
+            },
+            "type_identity": "trading.DIVSPDActivityV2"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "DIVSPDActivityV2",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 23
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "CashPayout",
+            "json_name": "cash_payout",
+            "schema_path": "allOf/1/properties/cash_payout",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 35
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Cusip",
+            "json_name": "cusip",
+            "schema_path": "allOf/1/properties/cusip",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 37
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DueBillOffDate",
+            "json_name": "due_bill_off_date",
+            "schema_path": "allOf/1/properties/due_bill_off_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 39
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DueBillOnDate",
+            "json_name": "due_bill_on_date",
+            "schema_path": "allOf/1/properties/due_bill_on_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 41
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EntitledQty",
+            "json_name": "entitled_qty",
+            "schema_path": "allOf/1/properties/entitled_qty",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 43
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "ExDate",
+            "json_name": "ex_date",
+            "schema_path": "allOf/1/properties/ex_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 45
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Foreign",
+            "json_name": "foreign",
+            "schema_path": "allOf/1/properties/foreign",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 47
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Isin",
+            "json_name": "isin",
+            "schema_path": "allOf/1/properties/isin",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 49
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "PayableDate",
+            "json_name": "payable_date",
+            "schema_path": "allOf/1/properties/payable_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 51
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Rate",
+            "json_name": "rate",
+            "schema_path": "allOf/1/properties/rate",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 53
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "RecordDate",
+            "json_name": "record_date",
+            "schema_path": "allOf/1/properties/record_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 55
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Special",
+            "json_name": "special",
+            "schema_path": "allOf/1/properties/special",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 57
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Symbol",
+            "json_name": "symbol",
+            "schema_path": "allOf/1/properties/symbol",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 59
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Special",
+            "json_name": "special",
+            "schema_path": "allOf/1/properties/special",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 57
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "true",
+        "false"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Indicates if this is a special dividend. Serialized as the JSON strings `\"true\"` or `\"false\"`, not a JSON boolean.",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "example": "false",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-1608B22437979A5F-KNOWN-001",
+        "WIRE-SEM-1608B22437979A5F-KNOWN-002",
+        "WIRE-SEM-1608B22437979A5F-UNKNOWN",
+        "WIRE-SEM-1608B22437979A5F-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-18432E34EC0B111E",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/side",
+      "schema_digest": "3039d1ed2fe9c1953c93508ec24c099444a6c1968cbccc10359c602c8fea59b4",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "ActivityV2DetailTRD",
+            "schema_path": "#/components/schemas/ActivityV2DetailTRD",
+            "location": {
+              "file": "internal/generated/trading/model_activity_v2_detail_trd.go",
+              "line": 23
+            },
+            "type_identity": "trading.ActivityV2DetailTRD"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Side",
+            "json_name": "side",
+            "schema_path": "properties/side",
+            "location": {
+              "file": "internal/generated/trading/model_activity_v2_detail_trd.go",
+              "line": 45
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "buy",
+        "sell"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Represents what side of the transaction an order was on",
+        "enum": [
+          "buy",
+          "sell"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-18432E34EC0B111E-KNOWN-001",
+        "WIRE-SEM-18432E34EC0B111E-KNOWN-002",
+        "WIRE-SEM-18432E34EC0B111E-UNKNOWN",
+        "WIRE-SEM-18432E34EC0B111E-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-1A42F2B2008E92DC",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/Account/properties/options_trading_level",
+      "schema_digest": "eaae8f3092f831ca587ac3598e6079bd73f7f8017fc9efa9ba5b3548060c5ad5",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "Account",
+            "schema_path": "#/components/schemas/Account",
+            "location": {
+              "file": "internal/generated/trading/model_account.go",
+              "line": 24
+            },
+            "type_identity": "trading.Account"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*int32",
+            "go_field": "OptionsTradingLevel",
+            "json_name": "options_trading_level",
+            "schema_path": "properties/options_trading_level",
+            "location": {
+              "file": "internal/generated/trading/model_account.go",
+              "line": 67
+            },
+            "type_identity": "*int32"
+          }
+        ]
+      ],
+      "generated_type": "*int32",
+      "spec_enum_wire_values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": 4,
+      "spec_shape": {
+        "description": "The effective options trading level of the account.\nThis is the minimum between account options_approved_level and account configurations max_options_trading_level.\n0=disabled, 1=Covered Call/Cash-Secured Put, 2=Long Call/Put, 3=Spreads/Straddles.\n",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "example": 3,
+        "type": "integer"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-1A42F2B2008E92DC-KNOWN-001",
+        "WIRE-SEM-1A42F2B2008E92DC-KNOWN-002",
+        "WIRE-SEM-1A42F2B2008E92DC-KNOWN-003",
+        "WIRE-SEM-1A42F2B2008E92DC-KNOWN-004",
+        "WIRE-SEM-1A42F2B2008E92DC-UNKNOWN",
+        "WIRE-SEM-1A42F2B2008E92DC-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-1B49FDE54B424CD1",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_reorganization/allOf/1/properties/event_type",
+      "schema_digest": "bf82d429777f7606dca8fbb0cc4866a6fae939872b5ac95a524e5b0fb799470b",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventReorganization",
+            "schema_path": "#/components/schemas/corporate_action_event_reorganization",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reorganization.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventReorganization"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventReorganization",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reorganization.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventReorganization",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reorganization.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventReorganization"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reorganization.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reorganization.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "reorganization_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "reorganization_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-1B49FDE54B424CD1-KNOWN-001",
+        "WIRE-SEM-1B49FDE54B424CD1-UNKNOWN",
+        "WIRE-SEM-1B49FDE54B424CD1-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-1C4E8C14C216EBF5",
+      "api": "market_data",
+      "schema_identity": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+      "schema_digest": "b1c695b2752fb71dc2b1cc34060cb32f95a1ea1d3c2e2b94dbb90349c301dd9c",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "region",
+            "schema_path": "inline:SubscribeToCorporateActionsEventsSSE:b1c695b2752f",
+            "detail": "SubscribeToCorporateActionsEventsSSE",
+            "location": {
+              "file": "internal/generated/marketdata/api_corporate_actions.go",
+              "line": 383
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "all",
+        "us",
+        "non_us"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "all",
+        "enum": [
+          "all",
+          "us",
+          "non_us"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-1C4E8C14C216EBF5-KNOWN-001",
+        "WIRE-SEM-1C4E8C14C216EBF5-KNOWN-002",
+        "WIRE-SEM-1C4E8C14C216EBF5-KNOWN-003",
+        "WIRE-SEM-1C4E8C14C216EBF5-UNKNOWN",
+        "WIRE-SEM-1C4E8C14C216EBF5-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-1E75FAE263CA7CCE",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_forward_split/allOf/1/properties/event_type",
+      "schema_digest": "266a217d6342af7e476cda8ac87e80f97f225ad4ebe04197fc84b428137fd325",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventForwardSplit",
+            "schema_path": "#/components/schemas/corporate_action_event_forward_split",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_forward_split.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventForwardSplit"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventForwardSplit",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_forward_split.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventForwardSplit",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_forward_split.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventForwardSplit"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_forward_split.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_forward_split.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "forward_split_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "forward_split_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-1E75FAE263CA7CCE-KNOWN-001",
+        "WIRE-SEM-1E75FAE263CA7CCE-UNKNOWN",
+        "WIRE-SEM-1E75FAE263CA7CCE-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-2350388D95CC4718",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/ca_event_equity_partial_call/allOf/1/properties/lottery_type",
+      "schema_digest": "faec1f6c161485c3c6fa460c68a84abeee20ae333a886bae979420570722134b",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CaEventEquityPartialCall",
+            "schema_path": "#/components/schemas/ca_event_equity_partial_call",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 23
+            },
+            "type_identity": "marketdata.CaEventEquityPartialCall"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CaEventEquityPartialCall",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 23
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Currency",
+            "json_name": "currency",
+            "schema_path": "allOf/1/properties/currency",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 29
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Cusip",
+            "json_name": "cusip",
+            "schema_path": "allOf/1/properties/cusip",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 31
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DividendRate",
+            "json_name": "dividend_rate",
+            "schema_path": "allOf/1/properties/dividend_rate",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 33
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Isin",
+            "json_name": "isin",
+            "schema_path": "allOf/1/properties/isin",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 35
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "LotteryDate",
+            "json_name": "lottery_date",
+            "schema_path": "allOf/1/properties/lottery_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 37
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "LotteryType",
+            "json_name": "lottery_type",
+            "schema_path": "allOf/1/properties/lottery_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 39
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "PayableDate",
+            "json_name": "payable_date",
+            "schema_path": "allOf/1/properties/payable_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 41
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Price",
+            "json_name": "price",
+            "schema_path": "allOf/1/properties/price",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 43
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "RecordDate",
+            "json_name": "record_date",
+            "schema_path": "allOf/1/properties/record_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 45
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "ResultsPublicationDate",
+            "json_name": "results_publication_date",
+            "schema_path": "allOf/1/properties/results_publication_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 47
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Symbol",
+            "json_name": "symbol",
+            "schema_path": "allOf/1/properties/symbol",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 49
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "LotteryType",
+            "json_name": "lottery_type",
+            "schema_path": "allOf/1/properties/lottery_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_equity_partial_call.go",
+              "line": 39
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "original",
+        "supplemental"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "How called shares were allocated among holders.",
+        "enum": [
+          "original",
+          "supplemental"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-2350388D95CC4718-KNOWN-001",
+        "WIRE-SEM-2350388D95CC4718-KNOWN-002",
+        "WIRE-SEM-2350388D95CC4718-UNKNOWN",
+        "WIRE-SEM-2350388D95CC4718-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-247C534260E2619A",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/WhitelistedAddress/properties/status",
+      "schema_digest": "206865a2e257ef47913f1578bea5c830d3f27b0cd4dadae3d95f2e318c6a2e3c",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "WhitelistedAddress",
+            "schema_path": "#/components/schemas/WhitelistedAddress",
+            "location": {
+              "file": "internal/generated/trading/model_whitelisted_address.go",
+              "line": 23
+            },
+            "type_identity": "trading.WhitelistedAddress"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "Status",
+            "json_name": "status",
+            "schema_path": "properties/status",
+            "location": {
+              "file": "internal/generated/trading/model_whitelisted_address.go",
+              "line": 35
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "APPROVED",
+        "PENDING"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Status of whitelisted address which is either APPROVED or PENDING. Whitelisted addresses will be subjected to a 24 waiting period. After the waiting period is over the status will become APPROVED.",
+        "enum": [
+          "APPROVED",
+          "PENDING"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-247C534260E2619A-KNOWN-001",
+        "WIRE-SEM-247C534260E2619A-KNOWN-002",
+        "WIRE-SEM-247C534260E2619A-UNKNOWN",
+        "WIRE-SEM-247C534260E2619A-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-266D5A00E654C40A",
+      "api": "trading",
+      "schema_identity": "inline:getAccountActivities:7d35e66b288a",
+      "schema_digest": "7d35e66b288a515a5cc56b52b4e6c3ceab3a9cd266a2934ee3547ba39d2f0600",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "category",
+            "schema_path": "inline:getAccountActivities:7d35e66b288a",
+            "detail": "getAccountActivities",
+            "location": {
+              "file": "internal/generated/trading/api_account_activities.go",
+              "line": 147
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "trade_activity",
+        "non_trade_activity"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "trade_activity",
+          "non_trade_activity"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-266D5A00E654C40A-KNOWN-001",
+        "WIRE-SEM-266D5A00E654C40A-KNOWN-002",
+        "WIRE-SEM-266D5A00E654C40A-UNKNOWN",
+        "WIRE-SEM-266D5A00E654C40A-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-29578C775D06428A",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/OptionContract/properties/status",
+      "schema_digest": "2344d09e32d6e778234169c1124ade24efd32089d727464568905e7c023734e0",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "OptionContract",
+            "schema_path": "#/components/schemas/OptionContract",
+            "location": {
+              "file": "internal/generated/trading/model_option_contract.go",
+              "line": 23
+            },
+            "type_identity": "trading.OptionContract"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Status",
+            "json_name": "status",
+            "schema_path": "properties/status",
+            "location": {
+              "file": "internal/generated/trading/model_option_contract.go",
+              "line": 49
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "active",
+        "inactive"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "The status of the option contract.",
+        "enum": [
+          "active",
+          "inactive"
+        ],
+        "example": "active",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-29578C775D06428A-KNOWN-001",
+        "WIRE-SEM-29578C775D06428A-KNOWN-002",
+        "WIRE-SEM-29578C775D06428A-UNKNOWN",
+        "WIRE-SEM-29578C775D06428A-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-2F54374AD51B8C80",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/TradingActivities/properties/type",
+      "schema_digest": "c14a26aa17a589fec34d4c27a3df63cd057b45e093854a47936577d3abb884c5",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "TradingActivities",
+            "schema_path": "#/components/schemas/TradingActivities",
+            "location": {
+              "file": "internal/generated/trading/model_trading_activities.go",
+              "line": 23
+            },
+            "type_identity": "trading.TradingActivities"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "Type",
+            "json_name": "type",
+            "schema_path": "properties/type",
+            "location": {
+              "file": "internal/generated/trading/model_trading_activities.go",
+              "line": 45
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "fill",
+        "partial_fill"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "fill or partial_fill",
+        "enum": [
+          "fill",
+          "partial_fill"
+        ],
+        "example": "fill",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-2F54374AD51B8C80-KNOWN-001",
+        "WIRE-SEM-2F54374AD51B8C80-KNOWN-002",
+        "WIRE-SEM-2F54374AD51B8C80-UNKNOWN",
+        "WIRE-SEM-2F54374AD51B8C80-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-2F9E28F5FFBB2353",
+      "api": "market_data",
+      "schema_identity": "inline:OptionChain:7163dbf37349",
+      "schema_digest": "7163dbf37349303f1f8500024bc38ca1c7478ad3c6912078da5724204bd3bc89",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "type_",
+            "schema_path": "inline:OptionChain:7163dbf37349",
+            "detail": "OptionChain",
+            "location": {
+              "file": "internal/generated/marketdata/api_option.go",
+              "line": 384
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "call",
+        "put"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "call",
+          "put"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-2F9E28F5FFBB2353-KNOWN-001",
+        "WIRE-SEM-2F9E28F5FFBB2353-KNOWN-002",
+        "WIRE-SEM-2F9E28F5FFBB2353-UNKNOWN",
+        "WIRE-SEM-2F9E28F5FFBB2353-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-342E16A8C2917C83",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/options",
+      "schema_digest": "b1db48c856ec41dcf9f9623eaca58d0097b668dd2693be531a436417e584a294",
+      "family": "nullable-collection-collapse",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "TravelRuleRequiredField",
+            "schema_path": "#/components/schemas/TravelRuleRequiredField",
+            "location": {
+              "file": "internal/generated/trading/model_travel_rule_required_field.go",
+              "line": 23
+            },
+            "type_identity": "trading.TravelRuleRequiredField"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "[]TravelRuleFieldOption",
+            "go_field": "Options",
+            "json_name": "options",
+            "schema_path": "properties/options",
+            "location": {
+              "file": "internal/generated/trading/model_travel_rule_required_field.go",
+              "line": 27
+            },
+            "type_identity": "[]trading.TravelRuleFieldOption"
+          }
+        ]
+      ],
+      "generated_type": "[]TravelRuleFieldOption",
+      "generated_enum_constants": [],
+      "spec_shape": {
+        "description": "List of valid choices for 'enum' types. Null for simple strings or booleans.",
+        "items": {
+          "$ref": "#/components/schemas/TravelRuleFieldOption"
+        },
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "expected_static_behavior": "generated plain collection uses its zero or nil representation without an isSet wrapper",
+      "runtime_risk": "absent, explicit null, and empty collection states may collapse during decode, encode, or round trip",
+      "requirement_ids": [
+        "WIRE-SEM-342E16A8C2917C83-ABSENT",
+        "WIRE-SEM-342E16A8C2917C83-NULL",
+        "WIRE-SEM-342E16A8C2917C83-EMPTY",
+        "WIRE-SEM-342E16A8C2917C83-POPULATED",
+        "WIRE-SEM-342E16A8C2917C83-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-3563652C6EFB613B",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_unit_split/allOf/1/properties/event_type",
+      "schema_digest": "fb0a757382fb4b48d4d11e8c44f92d7fd5970ac6c7fa23dd43fb2c32c598836b",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventUnitSplit",
+            "schema_path": "#/components/schemas/corporate_action_event_unit_split",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_unit_split.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventUnitSplit"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventUnitSplit",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_unit_split.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventUnitSplit",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_unit_split.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventUnitSplit"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_unit_split.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_unit_split.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "unit_split_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "unit_split_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-3563652C6EFB613B-KNOWN-001",
+        "WIRE-SEM-3563652C6EFB613B-UNKNOWN",
+        "WIRE-SEM-3563652C6EFB613B-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-3E16F31A70F6CF5B",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_capital_gains_distribution/allOf/1/properties/event_type",
+      "schema_digest": "832972c054ee6e71bc33ae81724f890a25ce937e9f675fe1fc30126aea11b2e4",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventCapitalGainsDistribution",
+            "schema_path": "#/components/schemas/corporate_action_event_capital_gains_distribution",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_capital_gains_distribution.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventCapitalGainsDistribution"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventCapitalGainsDistribution",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_capital_gains_distribution.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventCapitalGainsDistribution",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_capital_gains_distribution.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventCapitalGainsDistribution"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_capital_gains_distribution.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_capital_gains_distribution.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "capital_gains_distribution_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "capital_gains_distribution_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-3E16F31A70F6CF5B-KNOWN-001",
+        "WIRE-SEM-3E16F31A70F6CF5B-UNKNOWN",
+        "WIRE-SEM-3E16F31A70F6CF5B-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-411CC8595E8073A8",
+      "api": "trading",
+      "schema_identity": "inline:LegacyCalendar:8ed56ba7eadf",
+      "schema_digest": "8ed56ba7eadf884972e56b8e7b8e36264d7101a4bd673c559606eeaf2c615844",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "dateType",
+            "schema_path": "inline:LegacyCalendar:8ed56ba7eadf",
+            "detail": "LegacyCalendar",
+            "location": {
+              "file": "internal/generated/trading/api_calendar.go",
+              "line": 263
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "TRADING",
+        "SETTLEMENT"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "TRADING",
+          "SETTLEMENT"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-411CC8595E8073A8-KNOWN-001",
+        "WIRE-SEM-411CC8595E8073A8-KNOWN-002",
+        "WIRE-SEM-411CC8595E8073A8-UNKNOWN",
+        "WIRE-SEM-411CC8595E8073A8-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-428A0CC19FD37886",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_cash_merger/allOf/1/properties/event_type",
+      "schema_digest": "21031fed454a679c3065f0817f3001280d117b8f20247a03ef6f67d77d360a1e",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventCashMerger",
+            "schema_path": "#/components/schemas/corporate_action_event_cash_merger",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_merger.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventCashMerger"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventCashMerger",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_merger.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventCashMerger",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_merger.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventCashMerger"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_merger.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_cash_merger.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "cash_merger_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "cash_merger_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-428A0CC19FD37886-KNOWN-001",
+        "WIRE-SEM-428A0CC19FD37886-UNKNOWN",
+        "WIRE-SEM-428A0CC19FD37886-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-442F3A3A4CB62B37",
+      "api": "trading",
+      "schema_identity": "inline:getAccountPortfolioHistory:2a8019a650f3",
+      "schema_digest": "2a8019a650f3d7a6069009279ffdd11a30728489193469849a55af58fcd1fafd",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "intradayReporting",
+            "schema_path": "inline:getAccountPortfolioHistory:2a8019a650f3",
+            "detail": "getAccountPortfolioHistory",
+            "location": {
+              "file": "internal/generated/trading/api_portfolio_history.go",
+              "line": 134
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "market_hours",
+        "extended_hours",
+        "continuous"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "market_hours",
+        "enum": [
+          "market_hours",
+          "extended_hours",
+          "continuous"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-442F3A3A4CB62B37-KNOWN-001",
+        "WIRE-SEM-442F3A3A4CB62B37-KNOWN-002",
+        "WIRE-SEM-442F3A3A4CB62B37-KNOWN-003",
+        "WIRE-SEM-442F3A3A4CB62B37-UNKNOWN",
+        "WIRE-SEM-442F3A3A4CB62B37-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-4500A7F0E77B8A5A",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/foreign",
+      "schema_digest": "1abbb069405c934a0fb9d00887f6a0b45a4558c498827b81e732a054467c717f",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CommonCDIVActivityV2",
+            "schema_path": "#/components/schemas/CommonCDIVActivityV2",
+            "location": {
+              "file": "internal/generated/trading/model_common_cdiv_activity_v2.go",
+              "line": 23
+            },
+            "type_identity": "trading.CommonCDIVActivityV2"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Foreign",
+            "json_name": "foreign",
+            "schema_path": "properties/foreign",
+            "location": {
+              "file": "internal/generated/trading/model_common_cdiv_activity_v2.go",
+              "line": 33
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "true",
+        "false"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Indicates if related to a non-US security. Serialized as the JSON strings `\"true\"` or `\"false\"`, not a JSON boolean.",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "example": "false",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-4500A7F0E77B8A5A-KNOWN-001",
+        "WIRE-SEM-4500A7F0E77B8A5A-KNOWN-002",
+        "WIRE-SEM-4500A7F0E77B8A5A-UNKNOWN",
+        "WIRE-SEM-4500A7F0E77B8A5A-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-4BD2DD63B436104C",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/Account/properties/options_approved_level",
+      "schema_digest": "77a27bb20a525f885897e93d6e6044a9e9206b6fccc07dd1b171f64afcfcf796",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "Account",
+            "schema_path": "#/components/schemas/Account",
+            "location": {
+              "file": "internal/generated/trading/model_account.go",
+              "line": 24
+            },
+            "type_identity": "trading.Account"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*int32",
+            "go_field": "OptionsApprovedLevel",
+            "json_name": "options_approved_level",
+            "schema_path": "properties/options_approved_level",
+            "location": {
+              "file": "internal/generated/trading/model_account.go",
+              "line": 63
+            },
+            "type_identity": "*int32"
+          }
+        ]
+      ],
+      "generated_type": "*int32",
+      "spec_enum_wire_values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": 4,
+      "spec_shape": {
+        "description": "The options trading level that was approved for this account.\n0=disabled, 1=Covered Call/Cash-Secured Put, 2=Long Call/Put, 3=Spreads/Straddles.\n",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "example": 3,
+        "type": "integer"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-4BD2DD63B436104C-KNOWN-001",
+        "WIRE-SEM-4BD2DD63B436104C-KNOWN-002",
+        "WIRE-SEM-4BD2DD63B436104C-KNOWN-003",
+        "WIRE-SEM-4BD2DD63B436104C-KNOWN-004",
+        "WIRE-SEM-4BD2DD63B436104C-UNKNOWN",
+        "WIRE-SEM-4BD2DD63B436104C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-4C8DEC463E24B63C",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/AccountConfigurations/properties/max_options_trading_level",
+      "schema_digest": "bac47a2dc7b1e06660bd6bd09badb13a157b7de0e494aadb26739ae0ed383aeb",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "AccountConfigurations",
+            "schema_path": "#/components/schemas/AccountConfigurations",
+            "location": {
+              "file": "internal/generated/trading/model_account_configurations.go",
+              "line": 22
+            },
+            "type_identity": "trading.AccountConfigurations"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*int32",
+            "go_field": "MaxOptionsTradingLevel",
+            "json_name": "max_options_trading_level",
+            "schema_path": "properties/max_options_trading_level",
+            "location": {
+              "file": "internal/generated/trading/model_account_configurations.go",
+              "line": 30
+            },
+            "type_identity": "*int32"
+          }
+        ]
+      ],
+      "generated_type": "*int32",
+      "spec_enum_wire_values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": 4,
+      "spec_shape": {
+        "description": "The desired maximum options trading level. 0=disabled, 1=Covered Call/Cash-Secured Put, 2=Long Call/Put, 3=Spreads/Straddles.",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-4C8DEC463E24B63C-KNOWN-001",
+        "WIRE-SEM-4C8DEC463E24B63C-KNOWN-002",
+        "WIRE-SEM-4C8DEC463E24B63C-KNOWN-003",
+        "WIRE-SEM-4C8DEC463E24B63C-KNOWN-004",
+        "WIRE-SEM-4C8DEC463E24B63C-UNKNOWN",
+        "WIRE-SEM-4C8DEC463E24B63C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-4EFB7260DFB4EC3E",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_name_change/allOf/1/properties/event_type",
+      "schema_digest": "6551dd3dfa23a6630d6fdb3456d6993cf867f9ccf6fbbb0d56004103aa323dff",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventNameChange",
+            "schema_path": "#/components/schemas/corporate_action_event_name_change",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_name_change.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventNameChange"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventNameChange",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_name_change.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventNameChange",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_name_change.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventNameChange"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_name_change.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_name_change.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "name_change_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "name_change_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-4EFB7260DFB4EC3E-KNOWN-001",
+        "WIRE-SEM-4EFB7260DFB4EC3E-UNKNOWN",
+        "WIRE-SEM-4EFB7260DFB4EC3E-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-502B1A9D8B53A1EA",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/news_image/properties/size",
+      "schema_digest": "57d95054ebd82397fd63d682b15cd3e92c567d6bf6dd259deb57a44e1bf4a72a",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "NewsImage",
+            "schema_path": "#/components/schemas/news_image",
+            "location": {
+              "file": "internal/generated/marketdata/model_news_image.go",
+              "line": 23
+            },
+            "type_identity": "marketdata.NewsImage"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Size",
+            "json_name": "size",
+            "schema_path": "properties/size",
+            "location": {
+              "file": "internal/generated/marketdata/model_news_image.go",
+              "line": 25
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "thumb",
+        "small",
+        "large"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Possible values for size are thumb, small and large.",
+        "enum": [
+          "thumb",
+          "small",
+          "large"
+        ],
+        "examples": [
+          "thumb"
+        ],
+        "minLength": 1,
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-502B1A9D8B53A1EA-KNOWN-001",
+        "WIRE-SEM-502B1A9D8B53A1EA-KNOWN-002",
+        "WIRE-SEM-502B1A9D8B53A1EA-KNOWN-003",
+        "WIRE-SEM-502B1A9D8B53A1EA-UNKNOWN",
+        "WIRE-SEM-502B1A9D8B53A1EA-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-51E5170EE7A3F427",
+      "api": "market_data",
+      "schema_identity": "inline:MostActives:8ab387e73f50",
+      "schema_digest": "8ab387e73f50e046cbf067e60c3bfea71d6d463d9711715f3b588b2d80b06848",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "by",
+            "schema_path": "inline:MostActives:8ab387e73f50",
+            "detail": "MostActives",
+            "location": {
+              "file": "internal/generated/marketdata/api_screener.go",
+              "line": 87
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "volume",
+        "trades"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "volume",
+        "enum": [
+          "volume",
+          "trades"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-51E5170EE7A3F427-KNOWN-001",
+        "WIRE-SEM-51E5170EE7A3F427-KNOWN-002",
+        "WIRE-SEM-51E5170EE7A3F427-UNKNOWN",
+        "WIRE-SEM-51E5170EE7A3F427-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-52F0CAEF638469BD",
+      "api": "trading",
+      "schema_identity": "inline:Calendar:6b2ae5aab4a3",
+      "schema_digest": "6b2ae5aab4a306bf3073c4acd86505141f097ede5f43eb4a86965e58eeff7246",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "timezone",
+            "schema_path": "inline:Calendar:6b2ae5aab4a3",
+            "detail": "Calendar",
+            "location": {
+              "file": "internal/generated/trading/api_calendar.go",
+              "line": 105
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "UTC"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "UTC"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-52F0CAEF638469BD-KNOWN-001",
+        "WIRE-SEM-52F0CAEF638469BD-UNKNOWN",
+        "WIRE-SEM-52F0CAEF638469BD-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-58C5618F9A5CA09C",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_reverse_split/allOf/1/properties/event_type",
+      "schema_digest": "9069c031716ced220cc0672e9dd24bb9122c977012724ba1d11dc940369a860b",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventReverseSplit",
+            "schema_path": "#/components/schemas/corporate_action_event_reverse_split",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reverse_split.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventReverseSplit"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventReverseSplit",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reverse_split.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventReverseSplit",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reverse_split.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventReverseSplit"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reverse_split.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_reverse_split.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "reverse_split_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "reverse_split_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-58C5618F9A5CA09C-KNOWN-001",
+        "WIRE-SEM-58C5618F9A5CA09C-UNKNOWN",
+        "WIRE-SEM-58C5618F9A5CA09C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-59EDA62B57D1BDCC",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_dividend/allOf/1/properties/event_type",
+      "schema_digest": "9e480495d4e857f33312c9a4998fd1f0c646f933de8ba8970890833cf9619cd3",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventStockDividend",
+            "schema_path": "#/components/schemas/corporate_action_event_stock_dividend",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_dividend.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventStockDividend"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventStockDividend",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_dividend.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventStockDividend",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_dividend.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventStockDividend"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_dividend.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_dividend.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "stock_dividend_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "stock_dividend_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-59EDA62B57D1BDCC-KNOWN-001",
+        "WIRE-SEM-59EDA62B57D1BDCC-UNKNOWN",
+        "WIRE-SEM-59EDA62B57D1BDCC-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-5AB38533832D9256",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_worthless_removal/allOf/1/properties/event_type",
+      "schema_digest": "c88a9fb00faca9806b58d0c585240381504e1b0291006ab29610f455e47a0101",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventWorthlessRemoval",
+            "schema_path": "#/components/schemas/corporate_action_event_worthless_removal",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_worthless_removal.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventWorthlessRemoval"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventWorthlessRemoval",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_worthless_removal.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventWorthlessRemoval",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_worthless_removal.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventWorthlessRemoval"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_worthless_removal.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_worthless_removal.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "worthless_removal_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "worthless_removal_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-5AB38533832D9256-KNOWN-001",
+        "WIRE-SEM-5AB38533832D9256-UNKNOWN",
+        "WIRE-SEM-5AB38533832D9256-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-63981EB40847A71C",
+      "api": "trading",
+      "schema_identity": "inline:getAccountActivitiesByActivityType:aa3d3f84f217",
+      "schema_digest": "aa3d3f84f2172500874e0db2c46e6198c2e3c944f432ea4371b1f1126f57c68a",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "direction",
+            "schema_path": "inline:getAccountActivitiesByActivityType:aa3d3f84f217",
+            "detail": "getAccountActivitiesByActivityType",
+            "location": {
+              "file": "internal/generated/trading/api_account_activities.go",
+              "line": 372
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "asc",
+        "desc"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "desc",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "example": "desc",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-63981EB40847A71C-KNOWN-001",
+        "WIRE-SEM-63981EB40847A71C-KNOWN-002",
+        "WIRE-SEM-63981EB40847A71C-UNKNOWN",
+        "WIRE-SEM-63981EB40847A71C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-6575A3FB76FC5A07",
+      "api": "trading",
+      "schema_identity": "inline:getAllOrders:efe9bcd26989",
+      "schema_digest": "efe9bcd269893dcee0c6b9dadef08216940618fb6d04beb53914a695a8bc93d3",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "status",
+            "schema_path": "inline:getAllOrders:efe9bcd26989",
+            "detail": "getAllOrders",
+            "location": {
+              "file": "internal/generated/trading/api_orders.go",
+              "line": 399
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "open",
+        "closed",
+        "all"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "open",
+          "closed",
+          "all"
+        ],
+        "example": "open",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-6575A3FB76FC5A07-KNOWN-001",
+        "WIRE-SEM-6575A3FB76FC5A07-KNOWN-002",
+        "WIRE-SEM-6575A3FB76FC5A07-KNOWN-003",
+        "WIRE-SEM-6575A3FB76FC5A07-UNKNOWN",
+        "WIRE-SEM-6575A3FB76FC5A07-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-6C43A1CE7BD824A8",
+      "api": "trading",
+      "schema_identity": "inline:get-options-contracts:b86a6ffff6e2",
+      "schema_digest": "b86a6ffff6e2b1fdaff5a64768475ae05adf4af345d0268d9da12af173700b99",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "status",
+            "schema_path": "inline:get-options-contracts:b86a6ffff6e2",
+            "detail": "get-options-contracts",
+            "location": {
+              "file": "internal/generated/trading/api_assets.go",
+              "line": 320
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "active",
+        "inactive"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "active",
+          "inactive"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-6C43A1CE7BD824A8-KNOWN-001",
+        "WIRE-SEM-6C43A1CE7BD824A8-KNOWN-002",
+        "WIRE-SEM-6C43A1CE7BD824A8-UNKNOWN",
+        "WIRE-SEM-6C43A1CE7BD824A8-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-6D37D0C3984E4700",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/LocateQuoteError/properties/code",
+      "schema_digest": "1bb4129499358b59b6f5c64d6053d3ae015672fb08891cccfd792d5dc832006a",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "LocateQuoteError",
+            "schema_path": "#/components/schemas/LocateQuoteError",
+            "location": {
+              "file": "internal/generated/trading/model_locate_quote_error.go",
+              "line": 23
+            },
+            "type_identity": "trading.LocateQuoteError"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Code",
+            "json_name": "code",
+            "schema_path": "properties/code",
+            "location": {
+              "file": "internal/generated/trading/model_locate_quote_error.go",
+              "line": 25
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "symbol_not_found",
+        "easy_to_borrow",
+        "threshold_security",
+        "corporate_action",
+        "quote_unavailable"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Error code.",
+        "enum": [
+          "symbol_not_found",
+          "easy_to_borrow",
+          "threshold_security",
+          "corporate_action",
+          "quote_unavailable"
+        ],
+        "example": "symbol_not_found",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-6D37D0C3984E4700-KNOWN-001",
+        "WIRE-SEM-6D37D0C3984E4700-KNOWN-002",
+        "WIRE-SEM-6D37D0C3984E4700-KNOWN-003",
+        "WIRE-SEM-6D37D0C3984E4700-KNOWN-004",
+        "WIRE-SEM-6D37D0C3984E4700-KNOWN-005",
+        "WIRE-SEM-6D37D0C3984E4700-UNKNOWN",
+        "WIRE-SEM-6D37D0C3984E4700-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-6E5741E1A8E691A7",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/type",
+      "schema_digest": "28a2c548b0a761d98414ecdb6b2392c644b690855575dee3e5b83d97856c7171",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "OptionDeliverable",
+            "schema_path": "#/components/schemas/OptionDeliverable",
+            "location": {
+              "file": "internal/generated/trading/model_option_deliverable.go",
+              "line": 23
+            },
+            "type_identity": "trading.OptionDeliverable"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Type",
+            "json_name": "type",
+            "schema_path": "properties/type",
+            "location": {
+              "file": "internal/generated/trading/model_option_deliverable.go",
+              "line": 39
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "cash",
+        "equity"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Type of deliverable, indicating whether it's cash or equity. For standard contracts, it is always \"equity\".\n",
+        "enum": [
+          "cash",
+          "equity"
+        ],
+        "example": "equity",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-6E5741E1A8E691A7-KNOWN-001",
+        "WIRE-SEM-6E5741E1A8E691A7-KNOWN-002",
+        "WIRE-SEM-6E5741E1A8E691A7-UNKNOWN",
+        "WIRE-SEM-6E5741E1A8E691A7-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-71C2CC72F564E24D",
+      "api": "market_data",
+      "schema_identity": "inline:News:189c8dccdc7b",
+      "schema_digest": "189c8dccdc7b47cc1ed1bef7a9bb45b11c503930028e9758b7742a8a252c90ed",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "sort",
+            "schema_path": "inline:News:189c8dccdc7b",
+            "detail": "News",
+            "location": {
+              "file": "internal/generated/marketdata/api_news.go",
+              "line": 135
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "asc",
+        "desc"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "desc",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-71C2CC72F564E24D-KNOWN-001",
+        "WIRE-SEM-71C2CC72F564E24D-KNOWN-002",
+        "WIRE-SEM-71C2CC72F564E24D-UNKNOWN",
+        "WIRE-SEM-71C2CC72F564E24D-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-7B7AB5489F69FBD8",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/ca_event_cash_dividend/allOf/1/properties/sub_type",
+      "schema_digest": "e8dcd64d57f8bb39ca137b0c0f88933a261affb73894a64e2c7200d1343894b2",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CaEventCashDividend",
+            "schema_path": "#/components/schemas/ca_event_cash_dividend",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 23
+            },
+            "type_identity": "marketdata.CaEventCashDividend"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CaEventCashDividend",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 23
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Currency",
+            "json_name": "currency",
+            "schema_path": "allOf/1/properties/currency",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 29
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Cusip",
+            "json_name": "cusip",
+            "schema_path": "allOf/1/properties/cusip",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 31
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DueBillOffDate",
+            "json_name": "due_bill_off_date",
+            "schema_path": "allOf/1/properties/due_bill_off_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 33
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DueBillOnDate",
+            "json_name": "due_bill_on_date",
+            "schema_path": "allOf/1/properties/due_bill_on_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 35
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "ExDate",
+            "json_name": "ex_date",
+            "schema_path": "allOf/1/properties/ex_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 37
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "bool",
+            "go_field": "Foreign",
+            "json_name": "foreign",
+            "schema_path": "allOf/1/properties/foreign",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 39
+            },
+            "type_identity": "bool"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Isin",
+            "json_name": "isin",
+            "schema_path": "allOf/1/properties/isin",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 41
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "PayableDate",
+            "json_name": "payable_date",
+            "schema_path": "allOf/1/properties/payable_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 43
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Rate",
+            "json_name": "rate",
+            "schema_path": "allOf/1/properties/rate",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 45
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "RecordDate",
+            "json_name": "record_date",
+            "schema_path": "allOf/1/properties/record_date",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 47
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "bool",
+            "go_field": "Special",
+            "json_name": "special",
+            "schema_path": "allOf/1/properties/special",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 49
+            },
+            "type_identity": "bool"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "SubType",
+            "json_name": "sub_type",
+            "schema_path": "allOf/1/properties/sub_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 51
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Symbol",
+            "json_name": "symbol",
+            "schema_path": "allOf/1/properties/symbol",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 53
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "SubType",
+            "json_name": "sub_type",
+            "schema_path": "allOf/1/properties/sub_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_ca_event_cash_dividend.go",
+              "line": 51
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "interest",
+        "return_of_capital"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Optional sub-classification of the dividend.",
+        "enum": [
+          "interest",
+          "return_of_capital"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-7B7AB5489F69FBD8-KNOWN-001",
+        "WIRE-SEM-7B7AB5489F69FBD8-KNOWN-002",
+        "WIRE-SEM-7B7AB5489F69FBD8-UNKNOWN",
+        "WIRE-SEM-7B7AB5489F69FBD8-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-7CD5FDD053C1A58E",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_spin_off/allOf/1/properties/event_type",
+      "schema_digest": "ab78714a9156505a30f1ce477f4b4ea51a39873a499423c498b27c22c14d04d6",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventSpinOff",
+            "schema_path": "#/components/schemas/corporate_action_event_spin_off",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_spin_off.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventSpinOff"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventSpinOff",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_spin_off.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventSpinOff",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_spin_off.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventSpinOff"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_spin_off.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_spin_off.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "spin_off_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "spin_off_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-7CD5FDD053C1A58E-KNOWN-001",
+        "WIRE-SEM-7CD5FDD053C1A58E-UNKNOWN",
+        "WIRE-SEM-7CD5FDD053C1A58E-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-7F27549E3ED6435D",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/CommonCDIVActivityV2/properties/special",
+      "schema_digest": "06d43a59d1c0fb3130fbccac2e7a399baee263cd753e9334097e14fc2df065c6",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CommonCDIVActivityV2",
+            "schema_path": "#/components/schemas/CommonCDIVActivityV2",
+            "location": {
+              "file": "internal/generated/trading/model_common_cdiv_activity_v2.go",
+              "line": 23
+            },
+            "type_identity": "trading.CommonCDIVActivityV2"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Special",
+            "json_name": "special",
+            "schema_path": "properties/special",
+            "location": {
+              "file": "internal/generated/trading/model_common_cdiv_activity_v2.go",
+              "line": 43
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "true",
+        "false"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Indicates if this is a special dividend. Serialized as the JSON strings `\"true\"` or `\"false\"`, not a JSON boolean.",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "example": "false",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-7F27549E3ED6435D-KNOWN-001",
+        "WIRE-SEM-7F27549E3ED6435D-KNOWN-002",
+        "WIRE-SEM-7F27549E3ED6435D-UNKNOWN",
+        "WIRE-SEM-7F27549E3ED6435D-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-870F215743892127",
+      "api": "trading",
+      "schema_identity": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+      "schema_digest": "b41885b37babe59988bb9f9271ffefdb1155a9372ee596fe1174c8b3d6d1aa8d",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "dateType",
+            "schema_path": "inline:get-v2-corporate_actions-announcements:b41885b37bab",
+            "detail": "get-v2-corporate_actions-announcements",
+            "location": {
+              "file": "internal/generated/trading/api_corporate_actions.go",
+              "line": 137
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "declaration_date",
+        "ex_date",
+        "record_date",
+        "payable_date"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "payable_date",
+        "enum": [
+          "declaration_date",
+          "ex_date",
+          "record_date",
+          "payable_date"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-870F215743892127-KNOWN-001",
+        "WIRE-SEM-870F215743892127-KNOWN-002",
+        "WIRE-SEM-870F215743892127-KNOWN-003",
+        "WIRE-SEM-870F215743892127-KNOWN-004",
+        "WIRE-SEM-870F215743892127-UNKNOWN",
+        "WIRE-SEM-870F215743892127-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-89C324E66E75D540",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/TravelRuleRequiredField/properties/value_type",
+      "schema_digest": "bdbf07c0ee954ed783bbc0a1ecfbb5c6006f49d30579b3efce29899f9fed2fc6",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "TravelRuleRequiredField",
+            "schema_path": "#/components/schemas/TravelRuleRequiredField",
+            "location": {
+              "file": "internal/generated/trading/model_travel_rule_required_field.go",
+              "line": 23
+            },
+            "type_identity": "trading.TravelRuleRequiredField"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "ValueType",
+            "json_name": "value_type",
+            "schema_path": "properties/value_type",
+            "location": {
+              "file": "internal/generated/trading/model_travel_rule_required_field.go",
+              "line": 28
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "string",
+        "bool"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "string",
+          "bool"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-89C324E66E75D540-KNOWN-001",
+        "WIRE-SEM-89C324E66E75D540-KNOWN-002",
+        "WIRE-SEM-89C324E66E75D540-UNKNOWN",
+        "WIRE-SEM-89C324E66E75D540-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-947C563C7ED3C890",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/destination",
+      "schema_digest": "4a0d83c01c2105c2d38d38986c0b972144aa514181f50410378921d2e1d691f9",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "AdvancedInstructions",
+            "schema_path": "#/components/schemas/AdvancedInstructions",
+            "location": {
+              "file": "internal/generated/trading/model_advanced_instructions.go",
+              "line": 23
+            },
+            "type_identity": "trading.AdvancedInstructions"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "Destination",
+            "json_name": "destination",
+            "schema_path": "properties/destination",
+            "location": {
+              "file": "internal/generated/trading/model_advanced_instructions.go",
+              "line": 27
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "NYSE",
+        "NASDAQ",
+        "ARCA",
+        "IEX",
+        "MEMX"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Target exchange for order execution",
+        "enum": [
+          "NYSE",
+          "NASDAQ",
+          "ARCA",
+          "IEX",
+          "MEMX"
+        ],
+        "example": "NYSE",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-947C563C7ED3C890-KNOWN-001",
+        "WIRE-SEM-947C563C7ED3C890-KNOWN-002",
+        "WIRE-SEM-947C563C7ED3C890-KNOWN-003",
+        "WIRE-SEM-947C563C7ED3C890-KNOWN-004",
+        "WIRE-SEM-947C563C7ED3C890-KNOWN-005",
+        "WIRE-SEM-947C563C7ED3C890-UNKNOWN",
+        "WIRE-SEM-947C563C7ED3C890-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-972642DA300205F2",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/LocateError/properties/code",
+      "schema_digest": "65358919f188dc6d6137bf60ba0b4dbba865730580042156375a1887249dc1bd",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "LocateError",
+            "schema_path": "#/components/schemas/LocateError",
+            "location": {
+              "file": "internal/generated/trading/model_locate_error.go",
+              "line": 23
+            },
+            "type_identity": "trading.LocateError"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "Code",
+            "json_name": "code",
+            "schema_path": "properties/code",
+            "location": {
+              "file": "internal/generated/trading/model_locate_error.go",
+              "line": 25
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "invalid_input",
+        "invalid_request_body",
+        "invalid_limit_price",
+        "invalid_symbols",
+        "symbol_not_found",
+        "security_not_found",
+        "insufficient_buying_power",
+        "easy_to_borrow",
+        "threshold_security",
+        "idempotency_key_conflict",
+        "quote_unavailable"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Machine-readable error code. Present on locate-specific 400 and create locate 422 errors.",
+        "enum": [
+          "invalid_input",
+          "invalid_request_body",
+          "invalid_limit_price",
+          "invalid_symbols",
+          "symbol_not_found",
+          "security_not_found",
+          "insufficient_buying_power",
+          "easy_to_borrow",
+          "threshold_security",
+          "idempotency_key_conflict",
+          "quote_unavailable"
+        ],
+        "example": "invalid_symbols",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-972642DA300205F2-KNOWN-001",
+        "WIRE-SEM-972642DA300205F2-KNOWN-002",
+        "WIRE-SEM-972642DA300205F2-KNOWN-003",
+        "WIRE-SEM-972642DA300205F2-KNOWN-004",
+        "WIRE-SEM-972642DA300205F2-KNOWN-005",
+        "WIRE-SEM-972642DA300205F2-KNOWN-006",
+        "WIRE-SEM-972642DA300205F2-KNOWN-007",
+        "WIRE-SEM-972642DA300205F2-KNOWN-008",
+        "WIRE-SEM-972642DA300205F2-KNOWN-009",
+        "WIRE-SEM-972642DA300205F2-KNOWN-010",
+        "WIRE-SEM-972642DA300205F2-KNOWN-011",
+        "WIRE-SEM-972642DA300205F2-UNKNOWN",
+        "WIRE-SEM-972642DA300205F2-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-97FE69F52446724C",
+      "api": "trading",
+      "schema_identity": "inline:getAllOrders:7c07f8fc161d/items",
+      "schema_digest": "fb918b58f2301e8f938d32bc07d93aea736fb4f44ad358322c932b55058690c3",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*[]string",
+            "go_field": "assetClass",
+            "schema_path": "inline:getAllOrders:7c07f8fc161d",
+            "detail": "getAllOrders",
+            "location": {
+              "file": "internal/generated/trading/api_orders.go",
+              "line": 427
+            }
+          },
+          {
+            "kind": "slice-element",
+            "go_type": "string",
+            "schema_path": "items",
+            "location": {
+              "file": "internal/generated/trading/api_orders.go",
+              "line": 427
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "us_equity",
+        "us_option",
+        "crypto",
+        "crypto_perp",
+        "treasury",
+        "corporate",
+        "global_equity",
+        "us_index",
+        "us_equity_chain",
+        "ipo",
+        "all"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "us_equity",
+          "us_option",
+          "crypto",
+          "crypto_perp",
+          "treasury",
+          "corporate",
+          "global_equity",
+          "us_index",
+          "us_equity_chain",
+          "ipo",
+          "all"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-97FE69F52446724C-KNOWN-001",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-002",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-003",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-004",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-005",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-006",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-007",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-008",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-009",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-010",
+        "WIRE-SEM-97FE69F52446724C-KNOWN-011",
+        "WIRE-SEM-97FE69F52446724C-UNKNOWN",
+        "WIRE-SEM-97FE69F52446724C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-A4498DF3930E778C",
+      "api": "trading",
+      "schema_identity": "inline:getAccountActivities:aa3d3f84f217",
+      "schema_digest": "aa3d3f84f2172500874e0db2c46e6198c2e3c944f432ea4371b1f1126f57c68a",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "direction",
+            "schema_path": "inline:getAccountActivities:aa3d3f84f217",
+            "detail": "getAccountActivities",
+            "location": {
+              "file": "internal/generated/trading/api_account_activities.go",
+              "line": 162
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "asc",
+        "desc"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "desc",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "example": "desc",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-A4498DF3930E778C-KNOWN-001",
+        "WIRE-SEM-A4498DF3930E778C-KNOWN-002",
+        "WIRE-SEM-A4498DF3930E778C-UNKNOWN",
+        "WIRE-SEM-A4498DF3930E778C-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-A71787C8D17634DB",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_rights_distribution/allOf/1/properties/event_type",
+      "schema_digest": "c132084240e0fff4d2f1c998d6f5387dd9659602f6d1e15b3a5e6d4dc8308fac",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventRightsDistribution",
+            "schema_path": "#/components/schemas/corporate_action_event_rights_distribution",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_rights_distribution.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventRightsDistribution"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventRightsDistribution",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_rights_distribution.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventRightsDistribution",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_rights_distribution.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventRightsDistribution"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_rights_distribution.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_rights_distribution.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "rights_distribution_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "rights_distribution_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-A71787C8D17634DB-KNOWN-001",
+        "WIRE-SEM-A71787C8D17634DB-UNKNOWN",
+        "WIRE-SEM-A71787C8D17634DB-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-A7D5E126515261B5",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/OptionDeliverable/properties/settlement_method",
+      "schema_digest": "f9346898acc21ac5cbe9839711ac35b5414ccca0105345734d4d63a4c9ba8768",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "OptionDeliverable",
+            "schema_path": "#/components/schemas/OptionDeliverable",
+            "location": {
+              "file": "internal/generated/trading/model_option_deliverable.go",
+              "line": 23
+            },
+            "type_identity": "trading.OptionDeliverable"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "SettlementMethod",
+            "json_name": "settlement_method",
+            "schema_path": "properties/settlement_method",
+            "location": {
+              "file": "internal/generated/trading/model_option_deliverable.go",
+              "line": 33
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "BTOB",
+        "CADF",
+        "CAFX",
+        "CCC"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Indicates the settlement method that will be used:\n- **BTOB**: Broker to Broker\n- **CADF**: Cash Difference\n- **CAFX**: Cash Fixed\n- **CCC**: Correspondent Clearing Corp\n",
+        "enum": [
+          "BTOB",
+          "CADF",
+          "CAFX",
+          "CCC"
+        ],
+        "example": "CCC",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-A7D5E126515261B5-KNOWN-001",
+        "WIRE-SEM-A7D5E126515261B5-KNOWN-002",
+        "WIRE-SEM-A7D5E126515261B5-KNOWN-003",
+        "WIRE-SEM-A7D5E126515261B5-KNOWN-004",
+        "WIRE-SEM-A7D5E126515261B5-UNKNOWN",
+        "WIRE-SEM-A7D5E126515261B5-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-AA1F09AE9F848FA5",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/cash_dividend/properties/sub_type",
+      "schema_digest": "2e59b4e222889f88d10a078cf31039afede9db55ac81ea572c545e93eab83232",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CashDividend",
+            "schema_path": "#/components/schemas/cash_dividend",
+            "location": {
+              "file": "internal/generated/marketdata/model_cash_dividend.go",
+              "line": 23
+            },
+            "type_identity": "marketdata.CashDividend"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "SubType",
+            "json_name": "sub_type",
+            "schema_path": "properties/sub_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_cash_dividend.go",
+              "line": 45
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "interest",
+        "return_of_capital"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Sub-type of the cash dividend.",
+        "enum": [
+          "interest",
+          "return_of_capital"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-AA1F09AE9F848FA5-KNOWN-001",
+        "WIRE-SEM-AA1F09AE9F848FA5-KNOWN-002",
+        "WIRE-SEM-AA1F09AE9F848FA5-UNKNOWN",
+        "WIRE-SEM-AA1F09AE9F848FA5-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-AEAD6F5858B51F38",
+      "api": "market_data",
+      "schema_identity": "inline:StockMetaConditions:39512ac0cb22",
+      "schema_digest": "39512ac0cb229f3f9cea477bf416e31af6086c06a26c8f1668f006a3519e9342",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "tape",
+            "schema_path": "inline:StockMetaConditions:39512ac0cb22",
+            "detail": "StockMetaConditions",
+            "location": {
+              "file": "internal/generated/marketdata/api_stock.go",
+              "line": 1972
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "A",
+        "B",
+        "C"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "A",
+          "B",
+          "C"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-AEAD6F5858B51F38-KNOWN-001",
+        "WIRE-SEM-AEAD6F5858B51F38-KNOWN-002",
+        "WIRE-SEM-AEAD6F5858B51F38-KNOWN-003",
+        "WIRE-SEM-AEAD6F5858B51F38-UNKNOWN",
+        "WIRE-SEM-AEAD6F5858B51F38-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-C125E3055A1963C4",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_merger/allOf/1/properties/event_type",
+      "schema_digest": "da7e134538b795fbc9139b6824228a9b70971fb99eb624e13ce57a7095e881d2",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventStockMerger",
+            "schema_path": "#/components/schemas/corporate_action_event_stock_merger",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_merger.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventStockMerger"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventStockMerger",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_merger.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventStockMerger",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_merger.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventStockMerger"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_merger.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_merger.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "stock_merger_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "stock_merger_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-C125E3055A1963C4-KNOWN-001",
+        "WIRE-SEM-C125E3055A1963C4-UNKNOWN",
+        "WIRE-SEM-C125E3055A1963C4-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-C1B543D0B484E657",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/OrderLeg/properties/legs",
+      "schema_digest": "8c25af7752363c15f5c06a72b9bfeb298e4235b4b66bee0f2f2d6390fbde3416",
+      "family": "nullable-collection-collapse",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "OrderLeg",
+            "schema_path": "#/components/schemas/OrderLeg",
+            "location": {
+              "file": "internal/generated/trading/model_order_leg.go",
+              "line": 24
+            },
+            "type_identity": "trading.OrderLeg"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "[]map[string]interface{}",
+            "go_field": "Legs",
+            "json_name": "legs",
+            "schema_path": "properties/legs",
+            "location": {
+              "file": "internal/generated/trading/model_order_leg.go",
+              "line": 49
+            },
+            "type_identity": "[]map[string]interface{}"
+          }
+        ]
+      ],
+      "generated_type": "[]map[string]interface{}",
+      "generated_enum_constants": [],
+      "spec_shape": {
+        "description": "Always null for an order leg; legs are not nested beyond one level. An empty array is accepted for generated-client compatibility.",
+        "example": null,
+        "items": {
+          "type": "object"
+        },
+        "maxItems": 0,
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "expected_static_behavior": "generated plain collection uses its zero or nil representation without an isSet wrapper",
+      "runtime_risk": "absent, explicit null, and empty collection states may collapse during decode, encode, or round trip",
+      "requirement_ids": [
+        "WIRE-SEM-C1B543D0B484E657-ABSENT",
+        "WIRE-SEM-C1B543D0B484E657-NULL",
+        "WIRE-SEM-C1B543D0B484E657-EMPTY",
+        "WIRE-SEM-C1B543D0B484E657-POPULATED",
+        "WIRE-SEM-C1B543D0B484E657-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-C52AFFFFC0F4DE39",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/ActivityV2DetailTRD/properties/execution_type",
+      "schema_digest": "b88b10453866ff371a1f8880393911b211e2f45e2709af818c20d113e60c25dc",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "ActivityV2DetailTRD",
+            "schema_path": "#/components/schemas/ActivityV2DetailTRD",
+            "location": {
+              "file": "internal/generated/trading/model_activity_v2_detail_trd.go",
+              "line": 23
+            },
+            "type_identity": "trading.ActivityV2DetailTRD"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "ExecutionType",
+            "json_name": "execution_type",
+            "schema_path": "properties/execution_type",
+            "location": {
+              "file": "internal/generated/trading/model_activity_v2_detail_trd.go",
+              "line": 35
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "fill",
+        "partial_fill",
+        "trade_correct",
+        "trade_bust"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "The execution type",
+        "enum": [
+          "fill",
+          "partial_fill",
+          "trade_correct",
+          "trade_bust"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-001",
+        "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-002",
+        "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-003",
+        "WIRE-SEM-C52AFFFFC0F4DE39-KNOWN-004",
+        "WIRE-SEM-C52AFFFFC0F4DE39-UNKNOWN",
+        "WIRE-SEM-C52AFFFFC0F4DE39-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-C9EB983B76C61C9D",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/DIVSPDActivityV2/allOf/1/properties/foreign",
+      "schema_digest": "1abbb069405c934a0fb9d00887f6a0b45a4558c498827b81e732a054467c717f",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "DIVSPDActivityV2",
+            "schema_path": "#/components/schemas/DIVSPDActivityV2",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 23
+            },
+            "type_identity": "trading.DIVSPDActivityV2"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "DIVSPDActivityV2",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 23
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "CashPayout",
+            "json_name": "cash_payout",
+            "schema_path": "allOf/1/properties/cash_payout",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 35
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Cusip",
+            "json_name": "cusip",
+            "schema_path": "allOf/1/properties/cusip",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 37
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DueBillOffDate",
+            "json_name": "due_bill_off_date",
+            "schema_path": "allOf/1/properties/due_bill_off_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 39
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "DueBillOnDate",
+            "json_name": "due_bill_on_date",
+            "schema_path": "allOf/1/properties/due_bill_on_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 41
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EntitledQty",
+            "json_name": "entitled_qty",
+            "schema_path": "allOf/1/properties/entitled_qty",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 43
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "ExDate",
+            "json_name": "ex_date",
+            "schema_path": "allOf/1/properties/ex_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 45
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Foreign",
+            "json_name": "foreign",
+            "schema_path": "allOf/1/properties/foreign",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 47
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "Isin",
+            "json_name": "isin",
+            "schema_path": "allOf/1/properties/isin",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 49
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "PayableDate",
+            "json_name": "payable_date",
+            "schema_path": "allOf/1/properties/payable_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 51
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Rate",
+            "json_name": "rate",
+            "schema_path": "allOf/1/properties/rate",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 53
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "*string",
+            "go_field": "RecordDate",
+            "json_name": "record_date",
+            "schema_path": "allOf/1/properties/record_date",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 55
+            },
+            "type_identity": "*string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Special",
+            "json_name": "special",
+            "schema_path": "allOf/1/properties/special",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 57
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "Symbol",
+            "json_name": "symbol",
+            "schema_path": "allOf/1/properties/symbol",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 59
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "Foreign",
+            "json_name": "foreign",
+            "schema_path": "allOf/1/properties/foreign",
+            "location": {
+              "file": "internal/generated/trading/model_divspd_activity_v2.go",
+              "line": 47
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "true",
+        "false"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "Indicates if related to a non-US security. Serialized as the JSON strings `\"true\"` or `\"false\"`, not a JSON boolean.",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "example": "false",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-C9EB983B76C61C9D-KNOWN-001",
+        "WIRE-SEM-C9EB983B76C61C9D-KNOWN-002",
+        "WIRE-SEM-C9EB983B76C61C9D-UNKNOWN",
+        "WIRE-SEM-C9EB983B76C61C9D-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-CED00690A1802AF2",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/AdvancedInstructions/properties/algorithm",
+      "schema_digest": "d96ed3b6856b4bae6fb79bca040409927b253a818ffe82dfab7240b440cf8972",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "AdvancedInstructions",
+            "schema_path": "#/components/schemas/AdvancedInstructions",
+            "location": {
+              "file": "internal/generated/trading/model_advanced_instructions.go",
+              "line": 23
+            },
+            "type_identity": "trading.AdvancedInstructions"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "Algorithm",
+            "json_name": "algorithm",
+            "schema_path": "properties/algorithm",
+            "location": {
+              "file": "internal/generated/trading/model_advanced_instructions.go",
+              "line": 25
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "DMA",
+        "TWAP",
+        "VWAP"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "The advanced routing algorithm to use for the order",
+        "enum": [
+          "DMA",
+          "TWAP",
+          "VWAP"
+        ],
+        "example": "DMA",
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-CED00690A1802AF2-KNOWN-001",
+        "WIRE-SEM-CED00690A1802AF2-KNOWN-002",
+        "WIRE-SEM-CED00690A1802AF2-KNOWN-003",
+        "WIRE-SEM-CED00690A1802AF2-UNKNOWN",
+        "WIRE-SEM-CED00690A1802AF2-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-CF5633C22C606927",
+      "api": "trading",
+      "schema_identity": "inline:getAccountPortfolioHistory:0ec711c8b68b",
+      "schema_digest": "0ec711c8b68b04d8ff4e70c0acb9089249658f357dabc874b178de7fd7a1ea48",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "*string",
+            "go_field": "pnlReset",
+            "schema_path": "inline:getAccountPortfolioHistory:0ec711c8b68b",
+            "detail": "getAccountPortfolioHistory",
+            "location": {
+              "file": "internal/generated/trading/api_portfolio_history.go",
+              "line": 144
+            }
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "no_reset",
+        "per_day"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "default": "per_day",
+        "enum": [
+          "no_reset",
+          "per_day"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-CF5633C22C606927-KNOWN-001",
+        "WIRE-SEM-CF5633C22C606927-KNOWN-002",
+        "WIRE-SEM-CF5633C22C606927-UNKNOWN",
+        "WIRE-SEM-CF5633C22C606927-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-D12EA41ACEAE0623",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/partial_call/properties/lottery_type",
+      "schema_digest": "d186bbebb6272dadb8955ec158b0d6d80b41ae0d58cbc2c7473bed6aac830026",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "PartialCall",
+            "schema_path": "#/components/schemas/partial_call",
+            "location": {
+              "file": "internal/generated/marketdata/model_partial_call.go",
+              "line": 23
+            },
+            "type_identity": "marketdata.PartialCall"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "LotteryType",
+            "json_name": "lottery_type",
+            "schema_path": "properties/lottery_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_partial_call.go",
+              "line": 34
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "original",
+        "supplemental"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "The type of lottery for the partial call.",
+        "enum": [
+          "original",
+          "supplemental"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-D12EA41ACEAE0623-KNOWN-001",
+        "WIRE-SEM-D12EA41ACEAE0623-KNOWN-002",
+        "WIRE-SEM-D12EA41ACEAE0623-UNKNOWN",
+        "WIRE-SEM-D12EA41ACEAE0623-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-E6B851E619E7C54B",
+      "api": "trading",
+      "schema_identity": "#/components/schemas/NonTradeActivities/properties/status",
+      "schema_digest": "a370d18fce371da3ad2f3b7ac750e3bcde9624ebfdcd7a1d3ba0dc28f5d153c5",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "NonTradeActivities",
+            "schema_path": "#/components/schemas/NonTradeActivities",
+            "location": {
+              "file": "internal/generated/trading/model_non_trade_activities.go",
+              "line": 23
+            },
+            "type_identity": "trading.NonTradeActivities"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "*string",
+            "go_field": "Status",
+            "json_name": "status",
+            "schema_path": "properties/status",
+            "location": {
+              "file": "internal/generated/trading/model_non_trade_activities.go",
+              "line": 46
+            },
+            "type_identity": "*string"
+          }
+        ]
+      ],
+      "generated_type": "*string",
+      "spec_enum_wire_values": [
+        "executed",
+        "correct",
+        "canceled"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "description": "The activity status.",
+        "enum": [
+          "executed",
+          "correct",
+          "canceled"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-E6B851E619E7C54B-KNOWN-001",
+        "WIRE-SEM-E6B851E619E7C54B-KNOWN-002",
+        "WIRE-SEM-E6B851E619E7C54B-KNOWN-003",
+        "WIRE-SEM-E6B851E619E7C54B-UNKNOWN",
+        "WIRE-SEM-E6B851E619E7C54B-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-F56B24AC7BBEEC3E",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_stock_and_cash_merger/allOf/1/properties/event_type",
+      "schema_digest": "7d08f3307bb1a17aca481dad292396977db7267e2a56b4264c129619a6a8c0f6",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventStockAndCashMerger",
+            "schema_path": "#/components/schemas/corporate_action_event_stock_and_cash_merger",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_and_cash_merger.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventStockAndCashMerger"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventStockAndCashMerger",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_and_cash_merger.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventStockAndCashMerger",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_and_cash_merger.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventStockAndCashMerger"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_and_cash_merger.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_stock_and_cash_merger.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "stock_and_cash_merger_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "stock_and_cash_merger_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-F56B24AC7BBEEC3E-KNOWN-001",
+        "WIRE-SEM-F56B24AC7BBEEC3E-UNKNOWN",
+        "WIRE-SEM-F56B24AC7BBEEC3E-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-F59AB62A7E4976AE",
+      "api": "market_data",
+      "schema_identity": "#/components/schemas/corporate_action_event_redemption/allOf/1/properties/event_type",
+      "schema_digest": "b3a8fe7c076f601ecd6d26530f8774c52ce38fbef306f3c010298e2276058fa2",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "type-declaration",
+            "go_type": "CorporateActionEventRedemption",
+            "schema_path": "#/components/schemas/corporate_action_event_redemption",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_redemption.go",
+              "line": 24
+            },
+            "type_identity": "marketdata.CorporateActionEventRedemption"
+          },
+          {
+            "kind": "allOf-branch",
+            "go_type": "CorporateActionEventRedemption",
+            "schema_path": "allOf/1",
+            "detail": "flattened branch",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_redemption.go",
+              "line": 24
+            }
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "CaEventRedemption",
+            "go_field": "Ca",
+            "json_name": "ca",
+            "schema_path": "allOf/1/properties/ca",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_redemption.go",
+              "line": 31
+            },
+            "type_identity": "marketdata.CaEventRedemption"
+          },
+          {
+            "kind": "allOf-flattened-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_redemption.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          },
+          {
+            "kind": "property-field",
+            "go_type": "string",
+            "go_field": "EventType",
+            "json_name": "event_type",
+            "schema_path": "allOf/1/properties/event_type",
+            "location": {
+              "file": "internal/generated/marketdata/model_corporate_action_event_redemption.go",
+              "line": 32
+            },
+            "type_identity": "string"
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "redemption_corporateaction_event"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "redemption_corporateaction_event"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-F59AB62A7E4976AE-KNOWN-001",
+        "WIRE-SEM-F59AB62A7E4976AE-UNKNOWN",
+        "WIRE-SEM-F59AB62A7E4976AE-ROUNDTRIP"
+      ]
+    },
+    {
+      "id": "WIRE-DELTA-FB2B49A038CC8595",
+      "api": "market_data",
+      "schema_identity": "inline:OptionMetaConditions:3297ab8c290e",
+      "schema_digest": "3297ab8c290ea6a3eaec709bf1253a566b23aaa6e4bba6c0c83a1862719f47bb",
+      "family": "unconstrained-primitive-enum",
+      "evidence_paths": [
+        [
+          {
+            "kind": "operation-parameter",
+            "go_type": "string",
+            "go_field": "ticktype",
+            "schema_path": "inline:OptionMetaConditions:3297ab8c290e",
+            "detail": "OptionMetaConditions",
+            "location": {
+              "file": "internal/generated/marketdata/api_option.go",
+              "line": 836
+            }
+          }
+        ]
+      ],
+      "generated_type": "string",
+      "spec_enum_wire_values": [
+        "trade",
+        "quote"
+      ],
+      "generated_enum_constants": [],
+      "unknown_sentinel": "__alpaca_wire_unknown_enum_sentinel__",
+      "spec_shape": {
+        "enum": [
+          "trade",
+          "quote"
+        ],
+        "type": "string"
+      },
+      "expected_static_behavior": "generated primitive field has no generated enum constants or static membership check",
+      "runtime_risk": "known and unknown wire values require generated runtime decode, encode, and round-trip qualification",
+      "requirement_ids": [
+        "WIRE-SEM-FB2B49A038CC8595-KNOWN-001",
+        "WIRE-SEM-FB2B49A038CC8595-KNOWN-002",
+        "WIRE-SEM-FB2B49A038CC8595-UNKNOWN",
+        "WIRE-SEM-FB2B49A038CC8595-ROUNDTRIP"
+      ]
+    }
+  ]
+}

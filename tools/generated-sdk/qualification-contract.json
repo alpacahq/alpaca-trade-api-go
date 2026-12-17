@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "sdk_owned_inputs": {
+    "generated_command": "cmd/alpaca-generated-client-conformance",
+    "source_manifest": "tools/generated-sdk/source-manifest.json",
+    "specs": "tools/generated-sdk/specs",
+    "registry": "tools/generated-sdk/inventory/spec-to-generated.json",
+    "embedded_registry": "cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json"
+  },
+  "command_capabilities": {
+    "generated_conformance_protocol": "stage2.generated-conformance.v1",
+    "embedded_registry_is_canonical_copy": true,
+    "supports_pinned_spec_registry": true,
+    "requires_process_boundary": true
+  },
+  "maintenance_capabilities": {
+    "canonical_registry_check": "make generated-sdk-registry-check",
+    "command_check": "make generated-sdk-command-check",
+    "source_manifest_check": "make generated-sdk-source-manifest-check",
+    "wire_qualification_check": "make generated-sdk-wire-check"
+  },
+  "invariants": [
+    "Qualification must not modify supplied checkouts.",
+    "Qualification reports must not contain credentials, response values, headers, request IDs, or account identifiers.",
+    "Exact source identities and release-gate policy belong in qualification run locks and reports, not in this contract."
+  ]
+}

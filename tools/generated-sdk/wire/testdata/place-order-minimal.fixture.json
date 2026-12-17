@@ -1,0 +1,60 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://trading.invalid/v2/orders",
+      "host": "trading.invalid",
+      "header": {
+        "APCA-API-KEY-ID": [
+          "baseline-key"
+        ],
+        "APCA-API-SECRET-KEY": [
+          "baseline-secret"
+        ],
+        "User-Agent": [
+          "$ALPACA_VERSION"
+        ]
+      },
+      "body": "{\"symbol\":\"AAPL\",\"qty\":\"1\",\"notional\":null,\"side\":\"buy\",\"type\":\"market\",\"time_in_force\":\"day\",\"limit_price\":null,\"extended_hours\":false,\"stop_price\":null,\"client_order_id\":\"\",\"order_class\":\"\",\"take_profit\":null,\"stop_loss\":null,\"trail_price\":null,\"trail_percent\":null,\"legs\":null}"
+    }
+  ],
+  "response_bodies_closed": [
+    true
+  ],
+  "result": {
+    "id": "order-minimal",
+    "client_order_id": "server-generated",
+    "created_at": "2026-01-02T14:00:00Z",
+    "updated_at": "2026-01-02T14:00:00Z",
+    "submitted_at": "2026-01-02T14:00:00Z",
+    "filled_at": null,
+    "expired_at": null,
+    "canceled_at": null,
+    "failed_at": null,
+    "replaced_at": null,
+    "replaced_by": null,
+    "replaces": null,
+    "asset_id": "asset-aapl",
+    "symbol": "AAPL",
+    "asset_class": "us_equity",
+    "order_class": "",
+    "type": "market",
+    "side": "buy",
+    "position_intent": "",
+    "time_in_force": "day",
+    "status": "accepted",
+    "notional": null,
+    "qty": "1",
+    "filled_qty": "0",
+    "filled_avg_price": null,
+    "limit_price": null,
+    "stop_price": null,
+    "trail_price": null,
+    "trail_percent": null,
+    "hwm": null,
+    "extended_hours": false,
+    "ratio_qty": null,
+    "legs": null
+  },
+  "error": null
+}

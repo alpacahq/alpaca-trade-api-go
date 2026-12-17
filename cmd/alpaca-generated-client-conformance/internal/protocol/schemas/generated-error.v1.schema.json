@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpaca.markets/stage2/generated-conformance/generated-error.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "message"],
+  "properties": {
+    "kind": {"enum": ["api", "transport", "decode"]},
+    "message": {"type": "string"},
+    "status_code": {"type": "integer", "minimum": 100, "maximum": 599},
+    "status": {"type": "string"},
+    "content_type": {"type": "string"},
+    "body": true,
+    "body_text": {"type": "string"},
+    "model": true
+  }
+}

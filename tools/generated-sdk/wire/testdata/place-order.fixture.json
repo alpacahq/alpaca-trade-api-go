@@ -1,0 +1,60 @@
+{
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://trading.invalid/v2/orders",
+      "host": "trading.invalid",
+      "header": {
+        "APCA-API-KEY-ID": [
+          "baseline-key"
+        ],
+        "APCA-API-SECRET-KEY": [
+          "baseline-secret"
+        ],
+        "User-Agent": [
+          "$ALPACA_VERSION"
+        ]
+      },
+      "body": "{\"symbol\":\"AAPL\",\"qty\":\"2.5\",\"notional\":null,\"side\":\"buy\",\"type\":\"limit\",\"time_in_force\":\"day\",\"limit_price\":\"189.12\",\"extended_hours\":true,\"stop_price\":null,\"client_order_id\":\"baseline-order-1\",\"order_class\":\"simple\",\"take_profit\":null,\"stop_loss\":null,\"trail_price\":null,\"trail_percent\":null,\"position_intent\":\"buy_to_open\",\"legs\":null}"
+    }
+  ],
+  "response_bodies_closed": [
+    true
+  ],
+  "result": {
+    "id": "order-1",
+    "client_order_id": "baseline-order-1",
+    "created_at": "2026-01-02T14:00:00Z",
+    "updated_at": "2026-01-02T14:00:00Z",
+    "submitted_at": "2026-01-02T14:00:00Z",
+    "filled_at": null,
+    "expired_at": null,
+    "canceled_at": null,
+    "failed_at": null,
+    "replaced_at": null,
+    "replaced_by": null,
+    "replaces": null,
+    "asset_id": "asset-aapl",
+    "symbol": "AAPL",
+    "asset_class": "us_equity",
+    "order_class": "simple",
+    "type": "limit",
+    "side": "buy",
+    "position_intent": "buy_to_open",
+    "time_in_force": "day",
+    "status": "accepted",
+    "notional": null,
+    "qty": "2.5",
+    "filled_qty": "0",
+    "filled_avg_price": null,
+    "limit_price": "189.12",
+    "stop_price": null,
+    "trail_price": null,
+    "trail_percent": null,
+    "hwm": null,
+    "extended_hours": true,
+    "ratio_qty": null,
+    "legs": null
+  },
+  "error": null
+}

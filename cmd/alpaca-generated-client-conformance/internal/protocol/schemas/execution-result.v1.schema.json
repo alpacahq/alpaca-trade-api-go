@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alpaca.markets/stage2/generated-conformance/execution-result.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "type", "api", "operationId", "invoked", "sdk_method", "generated_method", "parsed", "error"],
+  "properties": {
+    "protocol_version": {"const": "stage2.generated-conformance.v1"},
+    "type": {"const": "execution-result"},
+    "api": {"enum": ["trading", "data"]},
+    "operationId": {"type": "string", "minLength": 1},
+    "spec_version": {"type": "string"},
+    "endpoint_version": {"type": "string"},
+    "invoked": {"type": "boolean"},
+    "sdk_method": {"type": "string", "minLength": 1},
+    "generated_method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "service", "builder", "execute"],
+      "properties": {
+        "package": {"enum": ["trading", "marketdata"]},
+        "service": {"type": "string", "minLength": 1},
+        "builder": {"type": "string", "minLength": 1},
+        "execute": {"type": "string", "minLength": 1}
+      }
+    },
+    "parsed": true,
+    "error": {"type": ["string", "null"]},
+    "generated_error": {"$ref": "generated-error.v1.schema.json"},
+    "not_applicable": {"$ref": "not-applicable.v1.schema.json"},
+    "response_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status_code", "status", "headers"],
+      "properties": {
+        "status_code": {"type": "integer", "minimum": 100, "maximum": 599},
+        "status": {"type": "string", "minLength": 1},
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"invoked": {"const": true}}},
+      "then": {"required": ["response_metadata"]}
+    },
+    {
+      "if": {"required": ["not_applicable"]},
+      "then": {
+        "properties": {
+          "invoked": {"const": false},
+          "parsed": {"type": "null"},
+          "error": {"type": "null"}
+        }
+      }
+    }
+  ]
+}
