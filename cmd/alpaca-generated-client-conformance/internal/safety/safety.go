@@ -32,13 +32,18 @@ type Endpoint struct {
 	Client *http.Client
 }
 
+type loopbackTarget struct {
+	ip      net.IP
+	port    string
+	address string
+}
+
 func NewEndpoint(raw string) (Endpoint, error) {
-	host, port, err := parseEndpoint(raw)
+	target, err := parseEndpoint(raw)
 	if err != nil {
 		return Endpoint{}, err
 	}
-	address := net.JoinHostPort(host, port)
-	transport := newTransport(host, port, address)
+	transport := newTransport(target)
 	client := &http.Client{
 		Transport: transport,
 		Timeout:   ExecutionTimeout,
@@ -47,48 +52,52 @@ func NewEndpoint(raw string) (Endpoint, error) {
 		},
 	}
 	return Endpoint{
-		URL:    "http://" + address,
+		URL:    "http://" + target.address,
 		Client: client,
 	}, nil
 }
 
-func parseEndpoint(raw string) (string, string, error) {
+func parseEndpoint(raw string) (loopbackTarget, error) {
 	u, err := url.Parse(raw)
 	if err != nil {
-		return "", "", fmt.Errorf("parse base URL: %w", err)
+		return loopbackTarget{}, fmt.Errorf("parse base URL: %w", err)
 	}
 	if u.Scheme != "http" {
-		return "", "", errors.New("base URL scheme must be http")
+		return loopbackTarget{}, errors.New("base URL scheme must be http")
 	}
 	if u.User != nil {
-		return "", "", errors.New("base URL userinfo is forbidden")
+		return loopbackTarget{}, errors.New("base URL userinfo is forbidden")
 	}
 	if u.Fragment != "" || u.RawQuery != "" || (u.Path != "" && u.Path != "/") {
-		return "", "", errors.New(
+		return loopbackTarget{}, errors.New(
 			"base URL must not contain path, query, or fragment",
 		)
 	}
 	host := u.Hostname()
 	ip := net.ParseIP(host)
 	if ip == nil {
-		return "", "", errors.New(
+		return loopbackTarget{}, errors.New(
 			"base URL host must be a loopback IP literal",
 		)
 	}
 	if err := validateLoopbackHost(host, ip); err != nil {
-		return "", "", err
+		return loopbackTarget{}, err
 	}
 	port := u.Port()
 	if port == "" {
-		return "", "", errors.New(
+		return loopbackTarget{}, errors.New(
 			"base URL must include an explicit port",
 		)
 	}
 	portNumber, err := strconv.Atoi(port)
 	if err != nil || portNumber < 1 || portNumber > 65535 {
-		return "", "", errors.New("base URL port is invalid")
+		return loopbackTarget{}, errors.New("base URL port is invalid")
 	}
-	return host, port, nil
+	return loopbackTarget{
+		ip:      ip,
+		port:    port,
+		address: net.JoinHostPort(host, port),
+	}, nil
 }
 
 func validateLoopbackHost(host string, ip net.IP) error {
@@ -104,8 +113,7 @@ func validateLoopbackHost(host string, ip net.IP) error {
 	return nil
 }
 
-func newTransport(host, port, approvedAddress string) http.RoundTripper {
-	ip := net.ParseIP(host)
+func newTransport(target loopbackTarget) http.RoundTripper {
 	dialer := &net.Dialer{Timeout: time.Second, KeepAlive: -1}
 	transport := &http.Transport{
 		Proxy:                 nil,
@@ -125,14 +133,14 @@ func newTransport(host, port, approvedAddress string) http.RoundTripper {
 			}
 			requestIP := net.ParseIP(requestHost)
 			if requestIP == nil ||
-				!requestIP.Equal(ip) ||
-				requestPort != port {
+				!requestIP.Equal(target.ip) ||
+				requestPort != target.port {
 				return nil, fmt.Errorf(
 					"dial target %q differs from approved loopback endpoint",
 					address,
 				)
 			}
-			return dialer.DialContext(ctx, "tcp", approvedAddress)
+			return dialer.DialContext(ctx, "tcp", target.address)
 		},
 	}
 	return &limitTransport{base: transport}

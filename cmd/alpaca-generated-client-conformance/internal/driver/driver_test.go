@@ -22,9 +22,9 @@ func TestEveryRegistryIdentityResolvesToGeneratedMethods(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	clients := map[registry.API]reflect.Value{
-		registry.APITrading:    reflect.ValueOf(tr.NewAPIClient(tr.NewConfiguration())),
-		registry.APIMarketData: reflect.ValueOf(md.NewAPIClient(md.NewConfiguration())),
+	clients := map[protocol.API]reflect.Value{
+		protocol.APITrading: reflect.ValueOf(tr.NewAPIClient(tr.NewConfiguration())),
+		protocol.APIData:    reflect.ValueOf(md.NewAPIClient(md.NewConfiguration())),
 	}
 	for _, op := range reg.Operations {
 		t.Run(string(op.API)+"/"+string(op.OperationID), func(t *testing.T) {

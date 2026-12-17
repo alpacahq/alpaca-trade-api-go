@@ -28,6 +28,10 @@ GENERATED = {
     "trading": Path("internal/generated/trading"),
     "market_data": Path("internal/generated/marketdata"),
 }
+PROTOCOL_APIS = {
+    "trading": "trading",
+    "market_data": "data",
+}
 HTTP_METHODS = {"delete", "get", "head", "options", "patch", "post", "put", "trace"}
 REVIEWED_SSE = {
     ("trading", "subscribeToActivitiesSSE"),
@@ -199,8 +203,11 @@ def registry_digest(raw: bytes) -> str:
     registry = json.loads(raw)
     operations = []
     for source in registry["operations"]:
+        api = PROTOCOL_APIS.get(source["api"])
+        if api is None:
+            raise ValueError(f'unknown canonical registry api: {source["api"]!r}')
         operation = {
-            "api": source["api"],
+            "api": api,
             "operation_id": source["operation_id"],
             "method": source["method"],
             "path": source["path"],

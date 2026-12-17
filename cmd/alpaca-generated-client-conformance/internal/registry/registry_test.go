@@ -50,8 +50,8 @@ func TestOperationsFromInventoryRejectsNonJSONBody(t *testing.T) {
 	source := inventory{
 		Operations: []inventoryOperation{
 			{
-				operationCore: operationCore{
-					API:         APITrading,
+				Operation: Operation{
+					API:         "trading",
 					OperationID: "postExample",
 				},
 				Bodies: []inventoryBody{
@@ -65,6 +65,26 @@ func TestOperationsFromInventoryRejectsNonJSONBody(t *testing.T) {
 	}
 	if _, err := operationsFromInventory(source); err == nil || !strings.Contains(err.Error(), "application/json") {
 		t.Fatalf("non-JSON body error = %v, want application/json error", err)
+	}
+}
+
+func TestOperationsFromInventoryRejectsUnknownAPI(t *testing.T) {
+	t.Parallel()
+	for _, rawAPI := range []protocol.API{"", "data", "broker", "TRADING"} {
+		source := inventory{
+			Operations: []inventoryOperation{
+				{
+					Operation: Operation{
+						API:         rawAPI,
+						OperationID: "exampleOp",
+					},
+				},
+			},
+		}
+		if _, err := operationsFromInventory(source); err == nil ||
+			!strings.Contains(err.Error(), "unknown inventory API") {
+			t.Fatalf("inventory API %q error = %v, want unknown inventory API error", rawAPI, err)
+		}
 	}
 }
 
@@ -108,16 +128,16 @@ func TestSpecificationMetadataIsExact(t *testing.T) {
 
 func TestReviewedSSEIsScopedByAPI(t *testing.T) {
 	t.Parallel()
-	if !isReviewedSSE(APITrading, "subscribeToActivitiesSSE") {
+	if !isReviewedSSE(protocol.APITrading, "subscribeToActivitiesSSE") {
 		t.Fatal("expected trading subscribeToActivitiesSSE to be excluded")
 	}
-	if isReviewedSSE(APIMarketData, "subscribeToActivitiesSSE") {
-		t.Fatal("unexpectedly excluded subscribeToActivitiesSSE under market_data")
+	if isReviewedSSE(protocol.APIData, "subscribeToActivitiesSSE") {
+		t.Fatal("unexpectedly excluded subscribeToActivitiesSSE under data")
 	}
-	if !isReviewedSSE(APIMarketData, "SubscribeToCorporateActionsEventsSSE") {
-		t.Fatal("expected market_data SubscribeToCorporateActionsEventsSSE to be excluded")
+	if !isReviewedSSE(protocol.APIData, "SubscribeToCorporateActionsEventsSSE") {
+		t.Fatal("expected data SubscribeToCorporateActionsEventsSSE to be excluded")
 	}
-	if isReviewedSSE(APITrading, "SubscribeToCorporateActionsEventsSSE") {
+	if isReviewedSSE(protocol.APITrading, "SubscribeToCorporateActionsEventsSSE") {
 		t.Fatal("unexpectedly excluded SubscribeToCorporateActionsEventsSSE under trading")
 	}
 }

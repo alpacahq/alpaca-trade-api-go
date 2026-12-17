@@ -264,6 +264,66 @@ class RegistrySyncTest(unittest.TestCase):
             self.assertEqual(versions, self.SPEC_VERSIONS)
             self.assertEqual(seen_encodings, ["utf-8", "utf-8"])
 
+    def test_registry_digest_normalizes_market_data_api_and_rejects_unknown(self) -> None:
+        raw = json.dumps(
+            {
+                "schema_version": 1,
+                "operations": [
+                    {
+                        "api": "market_data",
+                        "operation_id": "Logos",
+                        "method": "GET",
+                        "path": "/v1beta1/logos/{symbol}",
+                        "service": "LogosAPIService",
+                        "builder_method": "Logos",
+                        "execute_method": "LogosExecute",
+                        "parameters": [],
+                        "bodies": [],
+                    }
+                ],
+            }
+        ).encode("utf-8")
+        expected = registry_sync.digest(
+            json.dumps(
+                [
+                    {
+                        "api": "data",
+                        "operation_id": "Logos",
+                        "method": "GET",
+                        "path": "/v1beta1/logos/{symbol}",
+                        "service": "LogosAPIService",
+                        "builder_method": "Logos",
+                        "execute_method": "LogosExecute",
+                        "applicable": True,
+                    }
+                ],
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        )
+        self.assertEqual(registry_sync.registry_digest(raw), expected)
+
+        bad = json.dumps(
+            {
+                "schema_version": 1,
+                "operations": [
+                    {
+                        "api": "data",
+                        "operation_id": "Logos",
+                        "method": "GET",
+                        "path": "/v1beta1/logos/{symbol}",
+                        "service": "LogosAPIService",
+                        "builder_method": "Logos",
+                        "execute_method": "LogosExecute",
+                        "parameters": [],
+                        "bodies": [],
+                    }
+                ],
+            }
+        ).encode("utf-8")
+        with self.assertRaisesRegex(ValueError, "unknown canonical registry api"):
+            registry_sync.registry_digest(bad)
+
     @staticmethod
     def write(root: Path, path: Path, raw: bytes) -> None:
         absolute = root / path

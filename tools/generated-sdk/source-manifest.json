@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "path": "cmd/alpaca-generated-client-conformance/guards_test.go",
+      "path": "cmd/alpaca-generated-client-conformance/conformance_test.go",
       "sha256": "07c22620ec834acec75457b06454b6e2a4e72ae890d28407954292d2a4723b1a",
       "size": 4124
     },
@@ -21,14 +21,14 @@
       "size": 18738
     },
     {
-      "path": "cmd/alpaca-generated-client-conformance/internal/driver/registry_test.go",
-      "sha256": "06d323f5049d55d6f1478e00f37ba0e3c4e4d98135c60f91c8099e35d6225905",
-      "size": 4686
+      "path": "cmd/alpaca-generated-client-conformance/internal/driver/driver_test.go",
+      "sha256": "5966edcca04449f031032258598a1e550ba92e1e03e8ddf61172ea25c8330656",
+      "size": 4680
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/protocol/protocol.go",
-      "sha256": "a24c0eb2c09ccf48b5c8c6afc500d88058e6bd3c9fa32b8f6442fb0520a59a0e",
-      "size": 14534
+      "sha256": "f4dab2da6c5d7173eabe084f19d10c9d0afa076b5409a6b2d2734d3c6c438f59",
+      "size": 14347
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/protocol/protocol_test.go",
@@ -72,13 +72,13 @@
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/registry/registry.go",
-      "sha256": "997ffcf99efdbe7654494ed97925b4377b0b1785c8a43fa76ad7d5e51b8579eb",
-      "size": 8744
+      "sha256": "d59fa1a4c644fd1f21ec386995b70519a87dc797f27f77bee9162483f1e8019c",
+      "size": 8717
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/registry/registry_test.go",
-      "sha256": "776e9db8713728e10ff29aa948698a3aae0de5cce5d1437b44cd8bdd25d20b95",
-      "size": 4377
+      "sha256": "d15ba6876ed5608f7d0f1c25fb030c19776b1c17a5bcdc8a7b5110c6f703da29",
+      "size": 4932
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/registry/spec-to-generated.json",
@@ -87,8 +87,8 @@
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/safety/safety.go",
-      "sha256": "f06c90969defeb08c164b0886cd9adff8ea22bc2bb8734712643511270e8b6de",
-      "size": 4917
+      "sha256": "5ba4a87ce8aa5b386d1cf2a433bd92fbda6d23313e9f06a9f10d4fa2c6452f29",
+      "size": 5082
     },
     {
       "path": "cmd/alpaca-generated-client-conformance/internal/safety/safety_test.go",
@@ -1729,5 +1729,5 @@
   "policy": "exact generated conformance command build inputs",
   "schema_version": 1,
   "status": "current",
-  "tree_sha256": "efcb5a6d0b0df1d79c975c3e6e759c9901388310883883d3f1e18b15140c9975"
+  "tree_sha256": "4cf63ce7b8b015f263336ab5e268019eb22ad23d7759d70db211474404f8c58e"
 }

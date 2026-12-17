@@ -10,36 +10,25 @@ import (
 	"slices"
 )
 
+const (
+	Version      = "stage2.generated-conformance.v1"
+	ExitSuccess  = 0
+	ExitInvalid  = 2
+	ExitUnknown  = 3
+	ExitInfra    = 4
+	MaxInputSize = 1 << 20
+)
+
 // API identifies the Alpaca API targeted by CLI flags and wire-protocol
 // envelopes. Valid values are APITrading ("trading") and APIData ("data").
 type API string
 
-// OperationID is an exact OpenAPI operationId from the pinned Trading or Market
-// Data specification (for example, "getAccount" or "Logos").
-type OperationID string
-
-// AuthAlternative selects an authentication scheme in case inputs. Valid
-// non-empty values are AuthAlternativeAPIKey ("api-key") and
-// AuthAlternativeBasic ("basic"); an omitted field defaults to API-key auth.
-type AuthAlternative string
-
 const (
-	Version                               = "stage2.generated-conformance.v1"
-	APITrading            API             = "trading"
-	APIData               API             = "data"
-	AuthAlternativeAPIKey AuthAlternative = "api-key"
-	AuthAlternativeBasic  AuthAlternative = "basic"
-	ExitSuccess                           = 0
-	ExitInvalid                           = 2
-	ExitUnknown                           = 3
-	ExitInfra                             = 4
-	MaxInputSize                          = 1 << 20
+	APITrading API = "trading"
+	APIData    API = "data"
 )
 
-var (
-	validAPIs             = []API{APITrading, APIData}
-	validAuthAlternatives = []AuthAlternative{AuthAlternativeAPIKey, AuthAlternativeBasic}
-)
+var validAPIs = []API{APITrading, APIData}
 
 // IsValid reports whether a is a recognized wire-protocol API identifier.
 func (a API) IsValid() bool {
@@ -57,6 +46,22 @@ func (a API) GeneratedPackage() string {
 		return ""
 	}
 }
+
+// OperationID is an exact OpenAPI operationId from the pinned Trading or Market
+// Data specification (for example, "getAccount" or "Logos").
+type OperationID string
+
+// AuthAlternative selects an authentication scheme in case inputs. Valid
+// non-empty values are AuthAlternativeAPIKey ("api-key") and
+// AuthAlternativeBasic ("basic"); an omitted field defaults to API-key auth.
+type AuthAlternative string
+
+const (
+	AuthAlternativeAPIKey AuthAlternative = "api-key"
+	AuthAlternativeBasic  AuthAlternative = "basic"
+)
+
+var validAuthAlternatives = []AuthAlternative{AuthAlternativeAPIKey, AuthAlternativeBasic}
 
 // IsValid reports whether a is a recognized non-empty auth_alternative value.
 func (a AuthAlternative) IsValid() bool {
