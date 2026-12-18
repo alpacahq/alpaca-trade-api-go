@@ -2,7 +2,7 @@ name: Go
 
 on:
   push:
-    branches: [master]
+    branches: [master, generated-sdk/beta]
   pull_request:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
       - name: Test
-        run: go test -cover -timeout 6s ./...
+        run: go test -race -cover -count=1 -timeout 2m ./...
       - name: Test generated SDK wire module
         run: go -C tools/generated-sdk test -race -cover -count=1 -timeout 2m -skip '^TestAuditedArtifactsAreComplete$' ./wire/...
   lint:
