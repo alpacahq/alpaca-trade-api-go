@@ -180,6 +180,7 @@ type AccountActivity struct {
 	Qty             decimal.Decimal `json:"qty"`
 	Side            string          `json:"side"`
 	Symbol          string          `json:"symbol"`
+	Cusip           string          `json:"cusip"`
 	LeavesQty       decimal.Decimal `json:"leaves_qty"`
 	CumQty          decimal.Decimal `json:"cum_qty"`
 	Date            civil.Date      `json:"date"`

@@ -5599,6 +5599,12 @@ func easyjson3e8ab7adDecodeGithubComAlpacahqAlpacaTradeApiGoV3Alpaca30(in *jlexe
 			} else {
 				out.Symbol = string(in.String())
 			}
+		case "cusip":
+			if in.IsNull() {
+				in.Skip()
+			} else {
+				out.Cusip = string(in.String())
+			}
 		case "leaves_qty":
 			if in.IsNull() {
 				in.Skip()
@@ -5716,6 +5722,11 @@ func easyjson3e8ab7adEncodeGithubComAlpacahqAlpacaTradeApiGoV3Alpaca30(out *jwri
 		const prefix string = ",\"symbol\":"
 		out.RawString(prefix)
 		out.String(string(in.Symbol))
+	}
+	{
+		const prefix string = ",\"cusip\":"
+		out.RawString(prefix)
+		out.String(string(in.Cusip))
 	}
 	{
 		const prefix string = ",\"leaves_qty\":"

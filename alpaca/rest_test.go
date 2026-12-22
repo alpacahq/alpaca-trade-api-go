@@ -1355,6 +1355,7 @@ func TestGetAccountActivities(t *testing.T) {
 				"date":             "2019-08-01",
 				"net_amount":       "5",
 				"symbol":           "AAPL",
+				"cusip":            "037833100",
 				"qty":              "2",
 				"per_share_amount": "100",
 				"status":           "executed",
@@ -1393,12 +1394,14 @@ func TestGetAccountActivities(t *testing.T) {
 	assert.Equal(t, decimal.NewFromInt(2), activity1.Qty)
 	assert.Equal(t, decimal.NewFromFloat32(0.51), activity1.PerShareAmount)
 	assert.Equal(t, "executed", activity1.Status)
+	assert.Empty(t, activity1.Cusip)
 	activity2 := activities[1]
 	assert.Equal(t, civil.Date{Year: 2019, Month: 8, Day: 1}, activity2.Date)
 	assert.Equal(t, "DIV", activity2.ActivityType)
 	assert.Equal(t, "20190801011955195::5f596936-6f23-4cef-bdf1-3806aae57dbd", activity2.ID)
 	assert.True(t, decimal.NewFromInt(5).Equal(activity2.NetAmount))
 	assert.Equal(t, "AAPL", activity2.Symbol)
+	assert.Equal(t, "037833100", activity2.Cusip)
 	assert.Equal(t, decimal.NewFromInt(2), activity2.Qty)
 	assert.Equal(t, decimal.NewFromInt(100), activity2.PerShareAmount)
 	assert.Equal(t, "executed", activity2.Status)
