@@ -138,6 +138,49 @@ func TestInvokeGeneratedTradingAndLegacySlashPreservation(t *testing.T) {
 	require.ErrorContains(t, decodeGeneratedTradingResponse(&http.Response{}, &nilRespAccount), "response body is nil")
 	assert.Empty(t, nilRespAccount.ID)
 
+	nilValue, err := decodeGeneratedTradingValue[Account](nil)
+	require.ErrorContains(t, err, "response body is nil")
+	assert.Nil(t, nilValue)
+	nilBodyValue, err := decodeGeneratedTradingValue[Account](&http.Response{})
+	require.ErrorContains(t, err, "response body is nil")
+	assert.Nil(t, nilBodyValue)
+	valueBody := &trackingBody{r: strings.NewReader(`{"id":"acc-generic","status":"ACTIVE"}`)}
+	decodedValue, err := decodeGeneratedTradingValue[Account](&http.Response{
+		StatusCode: http.StatusOK,
+		Body:       valueBody,
+	})
+	require.NoError(t, err)
+	require.NotNil(t, decodedValue)
+	assert.Equal(t, "acc-generic", decodedValue.ID)
+	assert.Equal(t, 1, valueBody.closeCalls)
+	assert.True(t, valueBody.eofBeforeClose)
+
+	nilSlice, err := decodeGeneratedTradingSlice[positionSlice](nil)
+	require.ErrorContains(t, err, "response body is nil")
+	assert.Nil(t, nilSlice)
+	nilBodySlice, err := decodeGeneratedTradingSlice[positionSlice](&http.Response{})
+	require.ErrorContains(t, err, "response body is nil")
+	assert.Nil(t, nilBodySlice)
+	nullSliceBody := &trackingBody{r: strings.NewReader("null")}
+	decodedNullSlice, err := decodeGeneratedTradingSlice[positionSlice](&http.Response{
+		StatusCode: http.StatusOK,
+		Body:       nullSliceBody,
+	})
+	require.NoError(t, err)
+	assert.Nil(t, decodedNullSlice)
+	assert.Equal(t, 1, nullSliceBody.closeCalls)
+	assert.True(t, nullSliceBody.eofBeforeClose)
+	emptySliceBody := &trackingBody{r: strings.NewReader("[]")}
+	decodedEmptySlice, err := decodeGeneratedTradingSlice[positionSlice](&http.Response{
+		StatusCode: http.StatusOK,
+		Body:       emptySliceBody,
+	})
+	require.NoError(t, err)
+	assert.NotNil(t, decodedEmptySlice)
+	assert.Empty(t, decodedEmptySlice)
+	assert.Equal(t, 1, emptySliceBody.closeCalls)
+	assert.True(t, emptySliceBody.eofBeforeClose)
+
 	assert.Panics(t, func() {
 		var zeroClient Client
 		_, _ = zeroClient.invokeGeneratedTrading(
@@ -168,6 +211,26 @@ func TestInvokeGeneratedTradingAndLegacySlashPreservation(t *testing.T) {
 			symbol: "BTC/USD",
 			want:   "/v2/assets/BTC/USD",
 		},
+		"pre-escaped crypto pair slash preserved": {
+			rawURL: "https://example.com/v2/assets/BTC%252FUSD",
+			symbol: "BTC%2FUSD",
+			want:   "/v2/assets/BTC%2FUSD",
+		},
+		"lowercase pre-escaped crypto pair slash preserved": {
+			rawURL: "https://example.com/v2/assets/BTC%252fUSD",
+			symbol: "BTC%2fUSD",
+			want:   "/v2/assets/BTC%2fUSD",
+		},
+		"pre-escaped crypto pair slash preserves encoded base path": {
+			rawURL: "https://example.com/proxy%2Ftenant/v2/assets/BTC%252FUSD",
+			symbol: "BTC%2FUSD",
+			want:   "/proxy%2Ftenant/v2/assets/BTC%2FUSD",
+		},
+		"already double-encoded crypto pair stays untouched": {
+			rawURL: "https://example.com/v2/assets/BTC%25252FUSD",
+			symbol: "BTC%252FUSD",
+			want:   "/v2/assets/BTC%25252FUSD",
+		},
 		"mid-segment suffix not rewritten": {
 			rawURL: "https://example.com/v2/assets/my-BTC%2FUSD",
 			symbol: "BTC/USD",
@@ -178,35 +241,70 @@ func TestInvokeGeneratedTradingAndLegacySlashPreservation(t *testing.T) {
 			symbol: "%2e%2e/orders",
 			want:   "/v2/assets/%252e%252e/orders",
 		},
+		"double-encoded dot segment with pre-escaped slash stays percent encoded": {
+			rawURL: "https://example.com/v2/assets/" + url.PathEscape("%2e%2e%2Forders"),
+			symbol: "%2e%2e%2Forders",
+			want:   "/v2/assets/%252e%252e%2Forders",
+		},
 		"parent traversal rejected": {
 			rawURL: "https://example.com/v2/assets/..%2Forders",
 			symbol: "../orders",
 			want:   "/v2/assets/..%2Forders",
+		},
+		"pre-escaped parent traversal rejected": {
+			rawURL: "https://example.com/v2/assets/..%252Forders",
+			symbol: "..%2Forders",
+			want:   "/v2/assets/..%252Forders",
 		},
 		"nested parent traversal rejected": {
 			rawURL: "https://example.com/v2/assets/BTC%2F..%2Faccount",
 			symbol: "BTC/../account",
 			want:   "/v2/assets/BTC%2F..%2Faccount",
 		},
+		"pre-escaped nested parent traversal rejected": {
+			rawURL: "https://example.com/v2/assets/BTC%252F..%252Faccount",
+			symbol: "BTC%2F..%2Faccount",
+			want:   "/v2/assets/BTC%252F..%252Faccount",
+		},
 		"current dot segment rejected": {
 			rawURL: "https://example.com/v2/assets/.%2FBTC",
 			symbol: "./BTC",
 			want:   "/v2/assets/.%2FBTC",
+		},
+		"pre-escaped current dot segment rejected": {
+			rawURL: "https://example.com/v2/assets/.%252FBTC",
+			symbol: ".%2FBTC",
+			want:   "/v2/assets/.%252FBTC",
 		},
 		"leading slash rejected": {
 			rawURL: "https://example.com/v2/assets/%2FBTC%2FUSD",
 			symbol: "/BTC/USD",
 			want:   "/v2/assets/%2FBTC%2FUSD",
 		},
+		"pre-escaped leading slash rejected": {
+			rawURL: "https://example.com/v2/assets/%252FBTC%252FUSD",
+			symbol: "%2FBTC%2FUSD",
+			want:   "/v2/assets/%252FBTC%252FUSD",
+		},
 		"trailing slash rejected": {
 			rawURL: "https://example.com/v2/assets/BTC%2FUSD%2F",
 			symbol: "BTC/USD/",
 			want:   "/v2/assets/BTC%2FUSD%2F",
 		},
+		"pre-escaped trailing slash rejected": {
+			rawURL: "https://example.com/v2/assets/BTC%252FUSD%252F",
+			symbol: "BTC%2FUSD%2F",
+			want:   "/v2/assets/BTC%252FUSD%252F",
+		},
 		"empty middle segment rejected": {
 			rawURL: "https://example.com/v2/assets/BTC%2F%2FUSD",
 			symbol: "BTC//USD",
 			want:   "/v2/assets/BTC%2F%2FUSD",
+		},
+		"pre-escaped empty middle segment rejected": {
+			rawURL: "https://example.com/v2/assets/BTC%252F%252FUSD",
+			symbol: "BTC%2F%2FUSD",
+			want:   "/v2/assets/BTC%252F%252FUSD",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
