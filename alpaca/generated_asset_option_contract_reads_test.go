@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -130,6 +132,11 @@ func TestLegacySymbolSlashesPreserveEncodedBasePathAndOtherSegments(t *testing.T
 			) {
 				requestURIs = append(requestURIs, request.RequestURI)
 				writer.Header().Set("Content-Type", "application/json")
+				if request.Method == http.MethodDelete &&
+					!strings.Contains(request.URL.Path, "/v2/positions/") {
+					writer.WriteHeader(http.StatusNoContent)
+					return
+				}
 				_, _ = writer.Write([]byte(`{}`))
 			}))
 			defer server.Close()
@@ -148,6 +155,30 @@ func TestLegacySymbolSlashesPreserveEncodedBasePathAndOtherSegments(t *testing.T
 			require.NoError(t, err)
 			_, err = client.GetPosition("BTC%2FUSD")
 			require.NoError(t, err)
+			_, err = client.ClosePosition("BTC/USD", ClosePositionRequest{
+				Qty: decimal.RequireFromString("0.125"),
+			})
+			require.NoError(t, err)
+			_, err = client.ClosePosition("BTC%2FUSD", ClosePositionRequest{
+				Qty: decimal.RequireFromString("0.125"),
+			})
+			require.NoError(t, err)
+			_, err = client.ClosePosition("BTC%2fUSD", ClosePositionRequest{
+				Qty: decimal.RequireFromString("0.125"),
+			})
+			require.NoError(t, err)
+			require.NoError(t, client.RemoveSymbolFromWatchlist(
+				"bad/id",
+				RemoveSymbolFromWatchlistRequest{Symbol: "BTC/USD"},
+			))
+			require.NoError(t, client.RemoveSymbolFromWatchlist(
+				"bad/id",
+				RemoveSymbolFromWatchlistRequest{Symbol: "BTC%2FUSD"},
+			))
+			require.NoError(t, client.RemoveSymbolFromWatchlist(
+				"bad/id",
+				RemoveSymbolFromWatchlistRequest{Symbol: "BTC%2fUSD"},
+			))
 
 			assert.Equal(t, []string{
 				basePath + "/v2/assets/BTC/USDT",
@@ -155,6 +186,12 @@ func TestLegacySymbolSlashesPreserveEncodedBasePathAndOtherSegments(t *testing.T
 				basePath + "/v2/assets/BTC%2fUSDT",
 				basePath + "/v2/positions/BTC/USD?symbol=BTC%2FUSD",
 				basePath + "/v2/positions/BTC%2FUSD?symbol=BTC%252FUSD",
+				basePath + "/v2/positions/BTC/USD?qty=0.125",
+				basePath + "/v2/positions/BTC%2FUSD?qty=0.125",
+				basePath + "/v2/positions/BTC%2fUSD?qty=0.125",
+				basePath + "/v2/watchlists/bad%2Fid/BTC/USD",
+				basePath + "/v2/watchlists/bad%2Fid/BTC%2FUSD",
+				basePath + "/v2/watchlists/bad%2Fid/BTC%2fUSD",
 			}, requestURIs)
 		})
 	}
