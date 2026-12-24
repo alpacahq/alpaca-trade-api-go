@@ -1,6 +1,7 @@
 package marketdata
 
 import (
+	"maps"
 	"net/http"
 	"net/url"
 
@@ -59,6 +60,14 @@ func appendGeneratedMultiPage[T any](
 		added += len(items)
 	}
 	return added
+}
+
+func appendGeneratedSnapshotPage[T any](
+	dst map[string]T,
+	page map[string]T,
+) int {
+	maps.Copy(dst, page)
+	return len(page)
 }
 
 func buildGeneratedPaginatedQuery(
@@ -135,4 +144,11 @@ func paginateGeneratedMultiMap[T any, P any, PP generatedMarketDataTargetPtr[P]]
 	extract func(*P) (map[string][]T, *string),
 ) (map[string][]T, error) {
 	return paginateGeneratedMap[[]T, P, PP](cfg, extract, appendGeneratedMultiPage[T])
+}
+
+func paginateGeneratedSnapshotMap[T any, P any, PP generatedMarketDataTargetPtr[P]](
+	cfg generatedMapPageConfig,
+	extract func(*P) (map[string]T, *string),
+) (map[string]T, error) {
+	return paginateGeneratedMap[T, P, PP](cfg, extract, appendGeneratedSnapshotPage[T])
 }

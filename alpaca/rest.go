@@ -495,30 +495,6 @@ func (c *Client) GetAsset(symbol string) (*Asset, error) {
 	return c.getAssetGenerated(symbol)
 }
 
-const (
-	optionContractsRequestsMaxLimit = 10000
-)
-
-func setQueryLimit(q url.Values, totalLimit, pageLimit, received, maxLimit int) {
-	limit := 0 // use server side default if unset
-	if pageLimit != 0 {
-		limit = pageLimit
-	}
-	if totalLimit != 0 {
-		remaining := totalLimit - received
-		if remaining <= 0 { // this should never happen
-			return
-		}
-		if (limit == 0 || limit > remaining) && remaining <= maxLimit {
-			limit = remaining
-		}
-	}
-
-	if limit != 0 {
-		q.Set("limit", strconv.Itoa(limit))
-	}
-}
-
 type GetOptionContractsRequest struct {
 	UnderlyingSymbols     string
 	ShowDeliverable       bool
@@ -538,92 +514,7 @@ type GetOptionContractsRequest struct {
 
 // GetOptionContracts returns the list of Option Contracts.
 func (c *Client) GetOptionContracts(req GetOptionContractsRequest) ([]OptionContract, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/options/contracts", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-
-	if req.UnderlyingSymbols != "" {
-		q.Set("underlying_symbols", req.UnderlyingSymbols)
-	}
-
-	q.Set("show_deliverables", strconv.FormatBool(req.ShowDeliverable))
-
-	if req.Status != "" {
-		q.Set("status", string(req.Status))
-	}
-
-	if !req.ExpirationDate.IsZero() {
-		q.Set("expiration_date", req.ExpirationDate.String())
-	}
-
-	if !req.ExpirationDateGTE.IsZero() {
-		q.Set("expiration_date_gte", req.ExpirationDateGTE.String())
-	}
-
-	if !req.ExpirationDateLTE.IsZero() {
-		q.Set("expiration_date_lte", req.ExpirationDateLTE.String())
-	}
-
-	if req.RootSymbol != "" {
-		q.Set("root_symbol", req.RootSymbol)
-	}
-
-	if req.Type != "" {
-		q.Set("type", string(req.Type))
-	}
-
-	if req.Style != "" {
-		q.Set("style", string(req.Style))
-	}
-
-	if !req.StrikePriceLTE.IsZero() {
-		q.Set("strike_price_lte", req.StrikePriceLTE.String())
-	}
-
-	if !req.StrikePriceGTE.IsZero() {
-		q.Set("strike_price_gte", req.StrikePriceGTE.String())
-	}
-
-	if req.PennyProgramIndicator {
-		q.Set("ppind", "true")
-	}
-
-	optionContracts := make([]OptionContract, 0)
-	for req.TotalLimit == 0 || len(optionContracts) < req.TotalLimit {
-		setQueryLimit(q,
-			req.TotalLimit,
-			req.PageLimit,
-			len(optionContracts),
-			optionContractsRequestsMaxLimit)
-
-		u.RawQuery = q.Encode()
-
-		resp, err := c.get(u)
-		if err != nil {
-			return nil, err
-		}
-
-		var response optionContractsResponse
-		decodeErr := unmarshal(resp, &response)
-		closeResp(resp)
-		if decodeErr != nil {
-			err = decodeErr
-			return nil, err
-		}
-
-		optionContracts = append(optionContracts, response.OptionContracts...)
-
-		if response.NextPageToken == nil {
-			break
-		}
-
-		q.Set("page_token", *response.NextPageToken)
-	}
-
-	return optionContracts, nil
+	return c.getOptionContractsGenerated(req)
 }
 
 // GetOptionContract returns an option contract by symbol or contract ID.

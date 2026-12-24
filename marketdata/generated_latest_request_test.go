@@ -218,4 +218,51 @@ func TestDirectReadsPreserveEmptyCollectionRequests(t *testing.T) {
 		_, err := c.GetFixedIncomeLatestPrices(nil)
 		require.NoError(t, err)
 	})
+
+	t.Run("option snapshots empty symbols", func(t *testing.T) {
+		c := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+		c.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+			assert.Equal(t, "/v1beta1/options/snapshots", request.URL.Path)
+			assert.False(t, request.URL.Query().Has("symbols"))
+			assert.False(t, request.URL.Query().Has("feed"))
+			assert.False(t, request.URL.Query().Has("limit"))
+			return mockResp(`{"snapshots":{}}`)(nil, request)
+		}
+		_, err := c.GetOptionSnapshots(nil, GetOptionSnapshotRequest{})
+		require.NoError(t, err)
+	})
+}
+
+func TestOptionChainPreservesClientDefaults(t *testing.T) {
+	c := NewClient(ClientOpts{
+		BaseURL:  "https://compat.invalid",
+		Feed:     Indicative,
+		Currency: "JPY",
+	})
+	c.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+		assert.Equal(t, "/v1beta1/options/snapshots/AAPL", request.URL.Path)
+		query := request.URL.Query()
+		assert.Equal(t, "indicative", query.Get("feed"))
+		assert.Equal(t, "JPY", query.Get("currency"))
+		assert.False(t, query.Has("limit"))
+		return mockResp(`{"snapshots":{}}`)(nil, request)
+	}
+
+	_, err := c.GetOptionChain("AAPL", GetOptionChainRequest{})
+	require.NoError(t, err)
+}
+
+func TestOptionChainRequestFeedOverridesClientDefault(t *testing.T) {
+	c := NewClient(ClientOpts{
+		BaseURL: "https://compat.invalid",
+		Feed:    Indicative,
+	})
+	c.do = func(_ *Client, request *http.Request) (*http.Response, error) {
+		assert.Equal(t, "/v1beta1/options/snapshots/AAPL", request.URL.Path)
+		assert.Equal(t, "opra", request.URL.Query().Get("feed"))
+		return mockResp(`{"snapshots":{}}`)(nil, request)
+	}
+
+	_, err := c.GetOptionChain("AAPL", GetOptionChainRequest{Feed: OPRA})
+	require.NoError(t, err)
 }
