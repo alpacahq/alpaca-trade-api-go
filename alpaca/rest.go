@@ -1,8 +1,6 @@
 package alpaca
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -167,22 +165,7 @@ type UpdateAccountConfigurationsRequest struct {
 
 // UpdateAccountConfigurations updates the account configs.
 func (c *Client) UpdateAccountConfigurations(req UpdateAccountConfigurationsRequest) (*AccountConfigurations, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/account/configurations", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.patch(u, req)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var configs AccountConfigurations
-	if err = unmarshal(resp, &configs); err != nil {
-		return nil, err
-	}
-	return &configs, nil
+	return c.updateAccountConfigurationsGenerated(req)
 }
 
 type GetAccountActivitiesRequest struct {
@@ -385,22 +368,7 @@ type StopLoss struct {
 
 // PlaceOrder submits an order request to buy or sell an asset.
 func (c *Client) PlaceOrder(req PlaceOrderRequest) (*Order, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/orders", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.post(u, req)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var order Order
-	if err = unmarshal(resp, &order); err != nil {
-		return nil, err
-	}
-	return &order, nil
+	return c.placeOrderGenerated(req)
 }
 
 // GetOrder submits a request to get an order by the order ID.
@@ -424,22 +392,7 @@ type ReplaceOrderRequest struct {
 
 // ReplaceOrder submits a request to replace an order by id
 func (c *Client) ReplaceOrder(orderID string, req ReplaceOrderRequest) (*Order, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/orders/%s", c.opts.BaseURL, apiVersion, orderID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.patch(u, req)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var order Order
-	if err = unmarshal(resp, &order); err != nil {
-		return nil, err
-	}
-	return &order, nil
+	return c.replaceOrderGenerated(orderID, req)
 }
 
 // CancelOrder submits a request to cancel an open order.
@@ -545,22 +498,7 @@ func (c *Client) GetWatchlists() ([]Watchlist, error) {
 }
 
 func (c *Client) CreateWatchlist(req CreateWatchlistRequest) (*Watchlist, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.post(u, req)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	watchlist := &Watchlist{}
-	if err = unmarshal(resp, watchlist); err != nil {
-		return nil, err
-	}
-	return watchlist, nil
+	return c.createWatchlistGenerated(req)
 }
 
 func (c *Client) GetWatchlist(watchlistID string) (*Watchlist, error) {
@@ -568,47 +506,13 @@ func (c *Client) GetWatchlist(watchlistID string) (*Watchlist, error) {
 }
 
 func (c *Client) UpdateWatchlist(watchlistID string, req UpdateWatchlistRequest) (*Watchlist, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists/%s", c.opts.BaseURL, apiVersion, watchlistID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.put(u, req)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	watchlist := &Watchlist{}
-	if err = unmarshal(resp, watchlist); err != nil {
-		return nil, err
-	}
-	return watchlist, nil
+	return c.updateWatchlistGenerated(watchlistID, req)
 }
 
 var ErrSymbolMissing = errors.New("symbol missing from request")
 
 func (c *Client) AddSymbolToWatchlist(watchlistID string, req AddSymbolToWatchlistRequest) (*Watchlist, error) {
-	if req.Symbol == "" {
-		return nil, ErrSymbolMissing
-	}
-
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists/%s", c.opts.BaseURL, apiVersion, watchlistID))
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.post(u, req)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	watchlist := &Watchlist{}
-	if err = unmarshal(resp, watchlist); err != nil {
-		return nil, err
-	}
-	return watchlist, nil
+	return c.addSymbolToWatchlistGenerated(watchlistID, req)
 }
 
 func (c *Client) RemoveSymbolFromWatchlist(watchlistID string, req RemoveSymbolFromWatchlistRequest) error {
@@ -904,48 +808,6 @@ func (c *Client) GetUSCorporates(req GetUSCorporatesRequest) ([]USCorporate, err
 
 func (c *Client) get(u *url.URL) (*http.Response, error) {
 	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return c.do(c, req)
-}
-
-func (c *Client) post(u *url.URL, data interface{}) (*http.Response, error) {
-	buf, err := json.Marshal(data)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, u.String(), bytes.NewReader(buf))
-	if err != nil {
-		return nil, err
-	}
-
-	return c.do(c, req)
-}
-
-func (c *Client) put(u *url.URL, data interface{}) (*http.Response, error) {
-	buf, err := json.Marshal(data)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, u.String(), bytes.NewReader(buf))
-	if err != nil {
-		return nil, err
-	}
-
-	return c.do(c, req)
-}
-
-func (c *Client) patch(u *url.URL, data interface{}) (*http.Response, error) {
-	buf, err := json.Marshal(data)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, u.String(), bytes.NewReader(buf))
 	if err != nil {
 		return nil, err
 	}
