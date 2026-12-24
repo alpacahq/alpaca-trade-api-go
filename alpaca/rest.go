@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
@@ -214,49 +213,7 @@ type CloseAllPositionsRequest struct {
 // It returns the list of orders that were created to close the positions.
 // If errors occur while closing some of the positions, the errors will also be returned (possibly among orders)
 func (c *Client) CloseAllPositions(req CloseAllPositionsRequest) ([]Order, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/positions", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	q.Set("cancel_orders", strconv.FormatBool(req.CancelOrders))
-	u.RawQuery = q.Encode()
-
-	resp, err := c.delete(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var closeAllPositions closeAllPositionsSlice
-	if err = unmarshal(resp, &closeAllPositions); err != nil {
-		return nil, err
-	}
-
-	var (
-		orders = make([]Order, 0, len(closeAllPositions))
-		errs   = make([]error, 0, len(closeAllPositions))
-	)
-	for _, capr := range closeAllPositions {
-		if capr.Status == http.StatusOK {
-			var order Order
-			if err := easyjson.Unmarshal(capr.Body, &order); err != nil {
-				return nil, err
-			}
-			orders = append(orders, order)
-			continue
-		}
-		var apiErr APIError
-		if err := easyjson.Unmarshal(capr.Body, &apiErr); err != nil {
-			return nil, err
-		}
-		apiErr.StatusCode = capr.Status
-		apiErr.RequestID = resp.Header.Get("X-Request-ID")
-		errs = append(errs, &apiErr)
-	}
-
-	return orders, errors.Join(errs...)
+	return c.closeAllPositionsGenerated(req)
 }
 
 type ClosePositionRequest struct {
@@ -271,31 +228,7 @@ type ClosePositionRequest struct {
 
 // ClosePosition liquidates the position for the given symbol at market price.
 func (c *Client) ClosePosition(symbol string, req ClosePositionRequest) (*Order, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/positions/%s", c.opts.BaseURL, apiVersion, symbol))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if !req.Qty.IsZero() {
-		q.Set("qty", req.Qty.String())
-	}
-	if !req.Percentage.IsZero() {
-		q.Set("percentage", req.Percentage.String())
-	}
-	u.RawQuery = q.Encode()
-
-	resp, err := c.delete(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var order Order
-	if err = unmarshal(resp, &order); err != nil {
-		return nil, err
-	}
-	return &order, nil
+	return c.closePositionGenerated(symbol, req)
 }
 
 // GetClock returns the current market clock.
@@ -397,39 +330,12 @@ func (c *Client) ReplaceOrder(orderID string, req ReplaceOrderRequest) (*Order, 
 
 // CancelOrder submits a request to cancel an open order.
 func (c *Client) CancelOrder(orderID string) error {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/orders/%s", c.opts.BaseURL, apiVersion, orderID))
-	if err != nil {
-		return err
-	}
-
-	resp, err := c.delete(u)
-	if err != nil {
-		return err
-	}
-
-	if err = verify(resp); err != nil {
-		return err
-	}
-	closeResp(resp)
-	return nil
+	return c.cancelOrderGenerated(orderID)
 }
 
 // CancelAllOrders submits a request to cancel all orders.
 func (c *Client) CancelAllOrders() error {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/orders", c.opts.BaseURL, apiVersion))
-	if err != nil {
-		return err
-	}
-
-	resp, err := c.delete(u)
-	if err != nil {
-		return err
-	}
-	if err = verify(resp); err != nil {
-		return err
-	}
-	closeResp(resp)
-	return nil
+	return c.cancelAllOrdersGenerated()
 }
 
 type GetAssetsRequest struct {
@@ -516,35 +422,11 @@ func (c *Client) AddSymbolToWatchlist(watchlistID string, req AddSymbolToWatchli
 }
 
 func (c *Client) RemoveSymbolFromWatchlist(watchlistID string, req RemoveSymbolFromWatchlistRequest) error {
-	if req.Symbol == "" {
-		return ErrSymbolMissing
-	}
-
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists/%s/%s", c.opts.BaseURL, apiVersion, watchlistID, req.Symbol))
-	if err != nil {
-		return err
-	}
-
-	resp, err := c.delete(u)
-	if err != nil {
-		return err
-	}
-	closeResp(resp)
-	return nil
+	return c.removeSymbolFromWatchlistGenerated(watchlistID, req)
 }
 
 func (c *Client) DeleteWatchlist(watchlistID string) error {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/watchlists/%s", c.opts.BaseURL, apiVersion, watchlistID))
-	if err != nil {
-		return err
-	}
-
-	resp, err := c.delete(u)
-	if err != nil {
-		return err
-	}
-	closeResp(resp)
-	return nil
+	return c.deleteWatchlistGenerated(watchlistID)
 }
 
 // GetAccount returns the user's account information
@@ -808,15 +690,6 @@ func (c *Client) GetUSCorporates(req GetUSCorporatesRequest) ([]USCorporate, err
 
 func (c *Client) get(u *url.URL) (*http.Response, error) {
 	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return c.do(c, req)
-}
-
-func (c *Client) delete(u *url.URL) (*http.Response, error) {
-	req, err := http.NewRequest(http.MethodDelete, u.String(), nil)
 	if err != nil {
 		return nil, err
 	}
