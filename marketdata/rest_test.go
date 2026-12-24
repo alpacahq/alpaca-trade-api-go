@@ -1535,7 +1535,12 @@ func TestGetCorporateActions(t *testing.T) {
 
 func TestLatestCryptoPerpBar(t *testing.T) {
 	c := DefaultClient
-	c.do = mockResp(`{"bars": {"BTC-PERP": {"c": 101785.3,"h": 101807.9,"l": 101762.8,"n": 314,"o": 101789.1,"t": "2024-12-19T09:52:00Z","v": 25.9751,"vw": 101783.9767854599}}}`)
+	const payload = `{"bars": {"BTC-PERP": {"c": 101785.3,"h": 101807.9,"l": 101762.8,` +
+		`"n": 314,"o": 101789.1,"t": "2024-12-19T09:52:00Z","v": 25.9751,"vw": 101783.9767854599}}}`
+	c.do = func(_ *Client, req *http.Request) (*http.Response, error) {
+		assert.Equal(t, "/v1beta1/crypto-perps/global/latest/bars", req.URL.Path)
+		return mockResp(payload)(nil, req)
+	}
 	got, err := c.GetLatestCryptoPerpBar("BTC-PERP", GetLatestCryptoBarRequest{})
 	require.NoError(t, err)
 	require.NotNil(t, got)
@@ -1611,6 +1616,39 @@ func TestLatestCryptoPerpQuotes(t *testing.T) {
 		AskSize:   38.655,
 	}, got["ETH-PERP"])
 	assert.Equal(t, 1.9428, got["BTC-PERP"].BidSize)
+}
+
+func TestLatestCryptoPerpMissingSymbol(t *testing.T) {
+	tests := []struct {
+		name      string
+		body      string
+		callTrade bool
+	}{
+		{name: "empty trades", body: `{"trades":{}}`, callTrade: true},
+		{name: "null trades", body: `{"trades":null}`, callTrade: true},
+		{name: "absent trade symbol", body: `{"trades":{"ETH-PERP":{}}}`, callTrade: true},
+		{name: "empty quotes", body: `{"quotes":{}}`},
+		{name: "null quotes", body: `{"quotes":null}`},
+		{name: "absent quote symbol", body: `{"quotes":{"ETH-PERP":{}}}`},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			client := NewClient(ClientOpts{BaseURL: "https://compat.invalid"})
+			client.do = func(_ *Client, req *http.Request) (*http.Response, error) {
+				assert.Contains(t, req.URL.Path, "/v1beta1/crypto-perps/global/latest/")
+				return mockResp(test.body)(nil, req)
+			}
+			if test.callTrade {
+				got, err := client.GetLatestCryptoPerpTrade("BTC-PERP", GetLatestCryptoTradeRequest{})
+				require.NoError(t, err)
+				assert.Nil(t, got)
+				return
+			}
+			got, err := client.GetLatestCryptoPerpQuote("BTC-PERP", GetLatestCryptoQuoteRequest{})
+			require.NoError(t, err)
+			assert.Nil(t, got)
+		})
+	}
 }
 
 func TestGetLatestCryptoPerpPricing(t *testing.T) {

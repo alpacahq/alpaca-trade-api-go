@@ -164,26 +164,7 @@ func (c *Client) GetLatestOptionTrade(symbol string, req GetLatestOptionTradeReq
 func (c *Client) GetLatestOptionTrades(
 	symbols []string, req GetLatestOptionTradeRequest,
 ) (map[string]OptionTrade, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/trades/latest", c.opts.BaseURL, optionPrefix))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestQueryRequest(u, baseLatestRequest{
-		Symbols: symbols,
-		Feed:    req.Feed,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var latestTradesResp latestOptionTradesResponse
-	if err = unmarshal(resp, &latestTradesResp); err != nil {
-		return nil, err
-	}
-	return latestTradesResp.Trades, nil
+	return c.getLatestOptionTradesGenerated(symbols, req)
 }
 
 type GetLatestOptionQuoteRequest struct {
@@ -207,26 +188,7 @@ func (c *Client) GetLatestOptionQuote(symbol string, req GetLatestOptionQuoteReq
 func (c *Client) GetLatestOptionQuotes(
 	symbols []string, req GetLatestOptionQuoteRequest,
 ) (map[string]OptionQuote, error) {
-	u, err := url.Parse(fmt.Sprintf("%s/%s/quotes/latest", c.opts.BaseURL, optionPrefix))
-	if err != nil {
-		return nil, err
-	}
-	c.setLatestQueryRequest(u, baseLatestRequest{
-		Symbols: symbols,
-		Feed:    req.Feed,
-	})
-
-	resp, err := c.get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer closeResp(resp)
-
-	var latestQuotesResp latestOptionQuotesResponse
-	if err = unmarshal(resp, &latestQuotesResp); err != nil {
-		return nil, err
-	}
-	return latestQuotesResp.Quotes, nil
+	return c.getLatestOptionQuotesGenerated(symbols, req)
 }
 
 type GetOptionSnapshotRequest struct {
