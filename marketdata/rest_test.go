@@ -1629,6 +1629,27 @@ func TestGetLatestCryptoPerpPricing(t *testing.T) {
 	}, *got)
 }
 
+func TestGetLatestCryptoPerpPricingData(t *testing.T) {
+	c := &Client{opts: ClientOpts{BaseURL: "https://data.alpaca.markets"}}
+	var gotPath string
+	var gotSymbols string
+	c.do = func(_ *Client, req *http.Request) (*http.Response, error) {
+		gotPath = req.URL.Path
+		gotSymbols = req.URL.Query().Get("symbols")
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(strings.NewReader(`{"pricing": {"BTC-PERP": {"t": "2024-12-19T09:33:36.311Z", "ft": "2024-12-19T10:33:36.311Z", "oi": 90.7367, "ip": 50702.8, "mp": 50652.3553, "fr": 0.000565699}}}`)),
+		}, nil
+	}
+
+	got, err := c.GetLatestCryptoPerpPricingData([]string{"BTC-PERP"}, GetLatestCryptoPerpPricingRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, "/v1beta1/crypto-perps/global/latest/pricing", gotPath)
+	assert.Equal(t, "BTC-PERP", gotSymbols)
+	require.Contains(t, got, "BTC-PERP")
+	assert.Equal(t, 50702.8, got["BTC-PERP"].IndexPrice)
+}
+
 func TestGetFixedIncomeLatestPrice(t *testing.T) {
 	c := DefaultClient
 
