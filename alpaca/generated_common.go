@@ -60,25 +60,72 @@ func decodeGeneratedTradingResponse(
 	return unmarshal(response, target)
 }
 
+type generatedTradingTargetPtr[T any] interface {
+	*T
+	easyjson.Unmarshaler
+}
+
+func decodeGeneratedTradingValue[T any, PT generatedTradingTargetPtr[T]](
+	response *http.Response,
+) (*T, error) {
+	var value T
+	if err := decodeGeneratedTradingResponse(response, PT(&value)); err != nil {
+		return nil, err
+	}
+	return &value, nil
+}
+
+func decodeGeneratedTradingSlice[S ~[]E, E any, PS generatedTradingTargetPtr[S]](
+	response *http.Response,
+) ([]E, error) {
+	var values S
+	if err := decodeGeneratedTradingResponse(response, PS(&values)); err != nil {
+		return nil, err
+	}
+	return values, nil
+}
+
+var (
+	legacySlashNormalizer = strings.NewReplacer(
+		"%2F", "/",
+		"%2f", "/",
+	)
+	legacyEscapedSlashRestorer = strings.NewReplacer(
+		"%2F", "/",
+		"%252F", "%2F",
+		"%252f", "%2f",
+	)
+)
+
+// preserveLegacySymbolSlashes restores literal '/' and pre-escaped '%2F'/'%2f'
+// separators in the trailing path segment. Callers invoke it only for symbol
+// path parameters that may carry slash-delimited crypto pairs; non-symbol
+// resource identifiers (orderID, watchlistID, announcementID, and OCC
+// symbolOrID) omit it and keep standard segment escaping.
 func preserveLegacySymbolSlashes(request *http.Request, symbol string) {
-	if request == nil ||
-		request.URL == nil ||
-		!strings.Contains(symbol, "/") ||
-		!hasSafeSlashSegments(symbol) {
+	if request == nil || request.URL == nil {
+		return
+	}
+	normalizedSymbol := legacySlashNormalizer.Replace(symbol)
+	if !strings.Contains(normalizedSymbol, "/") ||
+		!hasSafeSlashSegments(normalizedSymbol) {
 		return
 	}
 	escapedSymbol := url.PathEscape(symbol)
 	rawPath := request.URL.EscapedPath()
-	suffix := "/" + escapedSymbol
-	if !strings.HasSuffix(rawPath, suffix) {
+	rawSuffix := "/" + escapedSymbol
+	pathSuffix := "/" + symbol
+	if !strings.HasSuffix(rawPath, rawSuffix) ||
+		!strings.HasSuffix(request.URL.Path, pathSuffix) {
 		return
 	}
-	legacySymbol := strings.ReplaceAll(escapedSymbol, "%2F", "/")
-	request.URL.RawPath = strings.TrimSuffix(rawPath, suffix) + "/" + legacySymbol
+	legacySymbol := legacyEscapedSlashRestorer.Replace(escapedSymbol)
+	request.URL.Path = strings.TrimSuffix(request.URL.Path, pathSuffix) + "/" + normalizedSymbol
+	request.URL.RawPath = strings.TrimSuffix(rawPath, rawSuffix) + "/" + legacySymbol
 }
 
 func hasSafeSlashSegments(symbol string) bool {
-	for _, segment := range strings.Split(symbol, "/") {
+	for segment := range strings.SplitSeq(symbol, "/") {
 		if segment == "" || segment == "." || segment == ".." {
 			return false
 		}
